@@ -146,12 +146,27 @@ int main()
         // 5102: actual block, not a printed stats assertion.
         {
             Game g(catalog,{5102},{5201,5212});
+            auto const opening = g.match.ViewerSnapshot(1);
+            Check(opening.at("Players").at(0).at("SummonChoices").size() > 0 &&
+                  !g.match.ViewerSnapshot(2).at("Players").at(0).contains("SummonChoices"),
+                  "Summon costs and options belong only to their owner");
             int block=g.Summon(1,5102,"Normal",0);
             g.Next();
             int raid=g.Summon(2,5201,"Normal",0);
             g.Cast(2,5212,raid);
             g.Next(); g.Next();
-            g.Next({{raid,block}});
+            g.match.BeginRaid(2);
+            auto const defense = g.match.ViewerSnapshot(1);
+            Check(defense.at("DefenseOptions").at("AllowedPairs").size() == 1 &&
+                  defense.at("DefenseOptions").at("AllowedPairs").at(0).at("AttackerId") == raid &&
+                  defense.at("DefenseOptions").at("AllowedPairs").at(0).at("DefenderId") == block &&
+                  defense.at("DefenseOptions").at("DefenderLimits").at(std::to_string(block)) ==
+                      g.Unit(1,0).MaxBlocks &&
+                  !g.match.ViewerSnapshot(2).contains("DefenseOptions"),
+                  "Defender must receive legal pairs while attacker sees no defender options");
+            RejectUnchanged(g.match,[&]{g.match.AssignBlockers(1,{{raid,999999}});});
+            g.match.AssignBlockers(1,{{raid,block}});
+            g.CloseRaid(2);
             Check(g.Unit(1,0).Damage==1,"5102 must reduce incoming combat damage");
         }
         // 5103, 5114: recover actual spell instances, not exile/payment cards.

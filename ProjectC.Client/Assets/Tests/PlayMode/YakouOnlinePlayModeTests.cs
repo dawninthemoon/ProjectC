@@ -14,6 +14,7 @@ using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -320,6 +321,29 @@ namespace ProjectC.Tests
             Assert.IsTrue(_opponentBattle.GetComponent<YakouBattlePresenter>().Bind("OpponentHandImage", out enemyHand));
             Assert.IsTrue(enemyHand.Widgets.All(widget => widget.Hidden && widget.Card == null));
             yield return Capture("alpha02-local-second-screen");
+            typeof(ClientApp).GetProperty("Network").GetSetMethod(true).Invoke(app, new object[] { a });
+            _opponentBattle.SetActive(false);
+            _battle.SetActive(true);
+            yield return Send(a, new JObject { ["Type"] = "StartTurn" });
+            var normal = ((JArray)a.Yakou.State["Players"][0]["SummonChoices"])
+                .FirstOrDefault(choice => (string)choice["Method"] == "Normal" &&
+                    (int)choice["RequiredCount"] == 0);
+            Assert.IsNotNull(normal, "Alpha 02 opening hand needs a server-authorized normal summon");
+            int summonedId = (int)normal["CardId"];
+            Assert.IsTrue(_battle.GetComponent<YakouBattlePresenter>().Bind("YourHandImage", out CardZoneView ownHand));
+            ownHand.Widgets.First(widget => widget.Card?.Id == summonedId).OnPointerClick(null);
+            ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Normal"))).onClick.Invoke();
+            int summonSlot = (int)normal["AvailableSlots"][0];
+            Assert.IsTrue(_battle.GetComponent<YakouBattlePresenter>().Bind(
+                "YakouFieldSlot" + (summonSlot + 1), out Button slotButton));
+            Assert.IsTrue(slotButton.gameObject.activeInHierarchy);
+            yield return Capture("alpha02-field-slot-choice");
+            slotButton.onClick.Invoke();
+            yield return Until(() => !a.Yakou.Busy &&
+                (int?)a.Yakou.State["Players"][0]["FieldSlots"][summonSlot]?["Id"] == summonedId);
+            Assert.IsTrue(_battle.GetComponent<YakouBattlePresenter>().Bind("OwnFieldImage", out CardZoneView alphaField));
+            Assert.IsTrue(alphaField.Widgets.Any(widget => widget.Card?.Id == summonedId));
+            yield return Capture("alpha02-local-summoned-field");
         }
 
         [UnityTest]
@@ -436,8 +460,8 @@ namespace ProjectC.Tests
             Assert.AreEqual(2, selectedTargets.Count,
                 "Both friendly field cards must be selected before submitting the effect");
             yield return Capture("10-alpha-two-target-selection");
-            _battle.GetComponent<BattlePresenter>().EndTurn.onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui_battle_confirm_selection")).onClick.Invoke();
+            Assert.IsTrue(presenter.Bind("CardSelectionBar", out CardSelectionBar targetBar));
+            targetBar.ConfirmButton.onClick.Invoke();
             yield return Until(() => !a.Yakou.Busy && a.Yakou.State?["PendingSelection"] == null);
             Assert.AreEqual(0, (int)a.Yakou.State["Players"][0]["FieldSlots"][0]["AttackCounter"]);
             Assert.AreEqual(0, (int)a.Yakou.State["Players"][0]["FieldSlots"][1]["AttackCounter"]);
@@ -566,7 +590,9 @@ namespace ProjectC.Tests
             Assert.AreSame(Resources.Load<Sprite>("YakouCardSprite/CardSprite_" + selectedCard.Card.DefinitionId),
                 detailArtwork.sprite);
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Normal"))).onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui.yakou.action.field_slot", 1)).onClick.Invoke();
+            Assert.AreEqual(1, a.Yakou.Sequence, "Choosing a summon slot must not commit game state");
+            Assert.IsTrue(yakou.Bind("YakouFieldSlot1", out Button firstSlot));
+            firstSlot.onClick.Invoke();
             yield return Until(() => a.Yakou.Sequence == 2 && !a.Yakou.Busy);
             yield return Until(() => screen.Effects.ActiveSummons == 0);
             Assert.AreEqual(card, (int)a.Yakou.State["Players"][0]["FieldSlots"][0]["Id"]);
@@ -607,7 +633,8 @@ namespace ProjectC.Tests
             Assert.IsTrue(opponentUi.Bind("YourHandImage", out CardZoneView opponentHand));
             opponentHand.Widgets.Find(widget => widget.Card.Id == blocker).OnPointerClick(null);
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Normal")), _opponentBattle).onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui.yakou.action.field_slot", 1), _opponentBattle).onClick.Invoke();
+            Assert.IsTrue(opponentUi.Bind("YakouFieldSlot1", out Button opponentSlot));
+            opponentSlot.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && (int?)b.Yakou.State["Players"][1]["FieldSlots"][0]?["Id"] == blocker);
             yield return Until(() => opponentScreen.Effects.ActiveSummons == 0);
             yield return Send(b, new JObject { ["Type"] = "BeginRaid" });
@@ -623,13 +650,28 @@ namespace ProjectC.Tests
             Assert.AreEqual("AssignBlockers", (string)a.Yakou.State["Phase"]);
             Assert.IsTrue(opponentUi.Bind("OpponentFieldImage", out CardZoneView opponentEnemyField));
             Assert.IsTrue(opponentUi.Bind("OwnFieldImage", out CardZoneView opponentOwnField));
-            opponentEnemyField.Widgets.Find(widget => widget.Card.Id == card).OnPointerClick(null);
-            opponentOwnField.Widgets.Find(widget => widget.Card.Id == blocker).OnPointerClick(null);
+            Assert.IsTrue(opponentUi.Bind("DefenseAssignment", out DefenseAssignmentView defense));
+            Assert.IsTrue(defense.IsOpen);
+            var pointer = new PointerEventData(EventSystem.current)
+            {
+                button = PointerEventData.InputButton.Left,
+            };
+            defense.GetComponentsInChildren<DefenseCardHandle>(true)
+                .First(handle => handle.gameObject.activeInHierarchy && handle.Card?.Card?.Id == card)
+                .OnPointerClick(pointer);
+            defense.GetComponentsInChildren<DefenseCardHandle>(true)
+                .First(handle => handle.gameObject.activeInHierarchy && handle.Card?.Card?.Id == blocker)
+                .OnPointerClick(pointer);
+            Assert.AreEqual(blocker, defense.Draft.Assignments[card]);
+            Assert.AreEqual("AssignBlockers", (string)b.Yakou.State["Phase"],
+                "A local defense draft must not advance the server");
+            _battle.SetActive(false);
+            yield return Capture("alpha01-defense-assignment");
+            _battle.SetActive(true);
             yield return null;
             Assert.IsTrue(opponentUi.GetComponentsInChildren<DefenseBezierGraphic>(true)
                 .Any(line => line.gameObject.activeInHierarchy && !line.raycastTarget));
             opponentScreen.EndTurn.onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui.yakou.action.confirm_blockers"), _opponentBattle).onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && (string)b.Yakou.State["Phase"] == "RaidResponse");
             Assert.AreEqual(blocker, (int)b.Yakou.State["Attacks"][0]["BlockerId"]);
             int shield = (int)b.Yakou.State["Players"][1]["Hand"].First(item => (int)item["DefinitionId"] == 3016)["Id"];
@@ -753,38 +795,55 @@ namespace ProjectC.Tests
             var revealed = b.Yakou.State["PendingSelection"]["CandidateCards"][0];
             string revealedName = CardLibrary.LoadYakouResources().Find((int)revealed["DefinitionId"]).Name;
             int revealedId = (int)revealed["Id"];
-            opponentScreen.EndTurn.onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui.yakou.action.choose_candidate", revealedName), _opponentBattle).onClick.Invoke();
-            opponentScreen.EndTurn.onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui_battle_confirm_selection"), _opponentBattle).onClick.Invoke();
+            responseBar.GetComponentsInChildren<CardWidget>(true)
+                .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == revealedId)
+                .OnPointerClick(null);
+            responseBar.ConfirmButton.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && b.Yakou.State["PendingSelection"] == null);
             Assert.IsTrue(((JArray)b.Yakou.State["Players"][1]["Hand"]).Any(item => (int)item["Id"] == revealedId));
             int necromancer = (int)b.Yakou.State["Players"][1]["Hand"].First(item => (int)item["DefinitionId"] == 2002)["Id"];
             opponentHand.Widgets.Find(widget => widget.Card.Id == necromancer).OnPointerClick(null);
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Necromancy")), _opponentBattle).onClick.Invoke();
+            _battle.SetActive(false);
+            yield return Capture("alpha01-necromancy-cost-selection");
+            _battle.SetActive(true);
             var summon = ((JArray)b.Yakou.State["Players"][1]["SummonChoices"])
                 .First(item => (int)item["CardId"] == necromancer && (string)item["Method"] == "Necromancy");
             int material = (int)summon["Candidates"][0];
             Assert.IsTrue(opponentUi.Bind("YourGraveyardImage", out CardZoneView opponentGrave));
-            opponentGrave.Widgets.Find(widget => widget.Card.Id == material).OnPointerClick(null);
+            responseBar.GetComponentsInChildren<CardWidget>(true)
+                .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == material)
+                .OnPointerClick(null);
+            long beforeCostReconnect = b.Yakou.Sequence;
+            Assert.IsTrue(((JArray)b.Yakou.State["Players"][1]["Graveyard"])
+                .Any(item => (int)item["Id"] == material));
             b.DisconnectNetwork();
             b.ReconnectNetwork();
             yield return Until(() => b.Yakou.Bound && b.Yakou.State != null);
+            Assert.AreEqual(beforeCostReconnect, b.Yakou.Sequence,
+                "Unsubmitted necromancy costs must not alter the server state");
             opponentHand.Widgets.Find(widget => widget.Card.Id == necromancer).OnPointerClick(null);
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Necromancy")), _opponentBattle).onClick.Invoke();
-            opponentGrave.Widgets.Find(widget => widget.Card.Id == material).OnPointerClick(null);
+            responseBar.GetComponentsInChildren<CardWidget>(true)
+                .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == material)
+                .OnPointerClick(null);
+            responseBar.ConfirmButton.onClick.Invoke();
             int slot = (int)summon["AvailableSlots"][0];
-            ActionButton(YakouUiText.Get("ui.yakou.action.field_slot", slot + 1), _opponentBattle).onClick.Invoke();
+            Assert.IsTrue(opponentUi.Bind("YakouFieldSlot" + (slot + 1), out Button necromancySlot));
+            necromancySlot.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && b.Yakou.State["PendingSelection"] != null);
             int target = (int)b.Yakou.State["PendingSelection"]["Candidates"][0];
-            opponentGrave.Widgets.Find(widget => widget.Card.Id == target).OnPointerClick(null);
+            responseBar.GetComponentsInChildren<CardWidget>(true)
+                .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == target)
+                .OnPointerClick(null);
             b.DisconnectNetwork();
             b.ReconnectNetwork();
             yield return Until(() => b.Yakou.Bound && b.Yakou.State?["PendingSelection"] != null);
             Assert.IsNull(a.Yakou.State["PendingSelection"]);
-            opponentGrave.Widgets.Find(widget => widget.Card.Id == target).OnPointerClick(null);
-            opponentScreen.EndTurn.onClick.Invoke();
-            ActionButton(YakouUiText.Get("ui_battle_confirm_selection"), _opponentBattle).onClick.Invoke();
+            responseBar.GetComponentsInChildren<CardWidget>(true)
+                .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == target)
+                .OnPointerClick(null);
+            responseBar.ConfirmButton.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && b.Yakou.State["PendingSelection"] == null);
             Assert.IsTrue(((JArray)b.Yakou.State["Players"][1]["Hand"]).Any(item => (int)item["Id"] == target));
             _battle.SetActive(false);

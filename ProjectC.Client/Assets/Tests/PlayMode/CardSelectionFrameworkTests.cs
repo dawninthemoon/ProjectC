@@ -190,6 +190,27 @@ namespace ProjectC.Tests
             Assert.AreEqual(new Vector2(20, -80), DefenseBezierGraphic.Evaluate(new Vector2(3, 8), new Vector2(20, -80), 1));
         }
 
+        [Test]
+        public void DefenseDraftHonorsServerDefenderCapacityWithoutChangingRejectedAssignments()
+        {
+            var draft = new DefenseAssignmentDraft();
+            var request = new DefenseAssignmentRequest
+            {
+                AllowedPairs = new[] { Pair(60, 20), Pair(61, 20), Pair(62, 20) },
+                DefenderLimits = new Dictionary<int, int> { [20] = 2 },
+            };
+            draft.Refresh(request);
+            Assert.IsTrue(draft.Assign(60, 20));
+            Assert.IsTrue(draft.Assign(61, 20));
+            Assert.IsFalse(draft.Assign(62, 20));
+            CollectionAssert.AreEquivalent(new[] { 60, 61 }, draft.Assignments.Keys);
+            Assert.IsTrue(draft.Remove(60));
+            Assert.IsTrue(draft.Assign(62, 20));
+            request.DefenderLimits[20] = 1;
+            draft.Refresh(request);
+            Assert.AreEqual(1, draft.Assignments.Count);
+        }
+
         private static DefenseAssignmentPair Pair(int attacker, int defender) => new DefenseAssignmentPair
         { AttackerId = attacker, DefenderId = defender };
 

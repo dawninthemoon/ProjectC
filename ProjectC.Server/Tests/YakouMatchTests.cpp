@@ -1893,7 +1893,14 @@ int main()
             match.Summon(1, hand[1], "Devour", {hand[0]}, 0);
             match.Summon(1, hand[2], "Discard", {hand[3]}, 1);
             Check(match.Player(1).Graveyard.size() == 2, "Manifestation grave condition setup");
+            auto const availableForms = match.ViewerSnapshot(1).at("Players").at(0).at("ManifestChoices");
+            Check(availableForms.size() == 1 && availableForms.at(0).at("CardId") == hand[1] &&
+                  availableForms.at(0).at("DefinitionId") == 2102 &&
+                  !match.ViewerSnapshot(2).at("Players").at(0).contains("ManifestChoices"),
+                  "Eligible manifestation and its owner-only choice must be projected");
             match.Manifest(1, hand[1], 2102);
+            Check(match.ViewerSnapshot(1).at("Players").at(0).at("ManifestChoices").empty(),
+                  "A spent manifestation must disappear from the server choices");
             auto const& u = *match.Player(1).Field[0];
             Check(u.DefinitionId == 2102 && u.Attack() == 5 &&
                       u.MaxHp() == 7 && u.Countdown == 2 &&

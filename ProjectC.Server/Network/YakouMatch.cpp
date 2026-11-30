@@ -528,6 +528,49 @@ Json YakouMatch::ViewerSnapshot(int viewer) const
                 }
             }
             visiblePlayer["SummonChoices"] = std::move(summonChoices);
+            Json manifestChoices = Json::array();
+            if (phase_ == YakouPhase::Main && player.Id == ActivePlayer())
+            {
+                for (auto const& unit : player.Field)
+                {
+                    if (!unit)
+                    {
+                        continue;
+                    }
+                    auto const source = CardDefinition(unit->DefinitionId);
+                    Json const forms = source.contains("AllowedManifestations") &&
+                        source.at("AllowedManifestations").is_array()
+                        ? source.at("AllowedManifestations") : Json::array();
+                    for (auto const& form : forms)
+                    {
+                        int const definitionId = form.get<int>();
+                        try
+                        {
+                            YakouMatch probe = *this;
+                            probe.Manifest(player.Id, unit->InstanceId, definitionId);
+                            auto const target = CardDefinition(definitionId);
+                            auto const& cost = target.at("SummonCostJson").at("Manifestation");
+                            Json choice = {{"CardId", unit->InstanceId}, {"DefinitionId", definitionId}};
+                            if (cost.contains("Costs"))
+                            {
+                                choice["ResourceCosts"] = YakouParseTypedCost(cost.at("Costs")).Resources;
+                            }
+                            else
+                            {
+                                choice["KiCost"] = cost.at("Ki");
+                            }
+                            manifestChoices.push_back(std::move(choice));
+                        }
+                        catch (std::exception const&)
+                        {
+                            // The same authoritative manifest command rejects
+                            // this option; never advertise it as clickable.
+                            continue;
+                        }
+                    }
+                }
+            }
+            visiblePlayer["ManifestChoices"] = std::move(manifestChoices);
             Json paidSpells = Json::array();
             if (phase_ == YakouPhase::Main && player.Id == ActivePlayer() && pendingEffects_.empty())
             {
@@ -627,6 +670,25 @@ Json YakouMatch::ViewerSnapshot(int viewer) const
                    {"TurnNumber", turn_}, {"PriorityPlayerId", PriorityPlayer()},
                    {"WinnerPlayerId", winner_}, {"Players", std::move(players)},
                    {"Attacks", std::move(attacks)}};
+    if (phase_ == YakouPhase::AssignBlockers && viewer != ActivePlayer())
+    {
+        Json pairs = Json::array();
+        Json limits = Json::object();
+        for (auto const& defender : Player(viewer).Field)
+        {
+            if (!defender || defender->Hp() <= 0 || defender->MaxBlocks <= 0)
+            {
+                continue;
+            }
+            limits[std::to_string(defender->InstanceId)] = defender->MaxBlocks;
+            for (auto const& attack : attacks_)
+            {
+                pairs.push_back({{"AttackerId", attack.Card}, {"DefenderId", defender->InstanceId}});
+            }
+        }
+        result["DefenseOptions"] = {{"AllowedPairs", std::move(pairs)},
+                                     {"DefenderLimits", std::move(limits)}};
+    }
     if (!lastChainResolution_.empty())
     {
         Json resolution = Json::array();

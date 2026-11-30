@@ -20,6 +20,7 @@ namespace ProjectC.Client
         private CardGalleryView _gallery;
         private CardSelectionBar _responseBar;
         private YakouChainResolutionView _chainResolution;
+        private DefenseAssignmentView _defense;
         private readonly Dictionary<string, JObject> _responseChoices = new Dictionary<string, JObject>();
         private string _responseRequestId;
         private string[] _browseSelection = Array.Empty<string>();
@@ -37,9 +38,12 @@ namespace ProjectC.Client
         private TMP_Text _ownDeckCount, _enemyDeckCount, _ownGraveCount, _enemyGraveCount, _ownExileCount, _enemyExileCount;
         private JObject _state;
         private JObject _summonChoice;
+        private string _choiceMode;
+        private int _manifestSource;
+        private int _pendingSecondary;
+        private Button[] _fieldSlotButtons;
         private readonly HashSet<int> _materials = new HashSet<int>();
-        private readonly Dictionary<int, int> _blockers = new Dictionary<int, int>();
-        private int _selected, _attacker;
+        private int _selected;
         private string _responseType, _responseSelection;
         private JObject _responseOption;
         private int _responseCard, _responseTarget, _responseReplacement, _responseSecondary;
@@ -47,6 +51,7 @@ namespace ProjectC.Client
         private readonly HashSet<int> _pendingTargets = new HashSet<int>();
         private readonly HashSet<int> _responseCosts = new HashSet<int>();
         private RectTransform _lineRoot;
+        private DefenseBezierGraphic _lineTemplate;
         private readonly Dictionary<int, DefenseBezierGraphic> _defenseLines = new Dictionary<int, DefenseBezierGraphic>();
         private long _sequence = -1;
         private long _loggedSequence = -1;
@@ -54,6 +59,7 @@ namespace ProjectC.Client
         private readonly HashSet<int> _fieldEntries = new HashSet<int>();
         private readonly HashSet<int> _fieldChanges = new HashSet<int>();
         private const float DefaultFieldEntryDuration = .66f;
+        private const int YakouFieldSlotCount = 5;
         private const int PaidMapSpellDefinitionId = 3012;
 
         private void Awake()
@@ -75,6 +81,9 @@ namespace ProjectC.Client
                 || !this.Bind("OwnPlayerImage", out _ownPlayer) || !this.Bind("EnemyPlayerImage", out _enemyPlayer)
                 || !this.Bind("CardInspectorImage", out _detail) || !this.Bind("ContextActionImage", out _actions)
                 || !this.Bind("CardGalleryImage", out _gallery)
+                || !this.Bind("DefenseAssignment", out _defense)
+                || !this.Bind("YakouDefenseLines", out _lineRoot)
+                || !this.Bind("YakouDefenseLineTemplate", out _lineTemplate)
                 || !this.Bind("YakouChainResolution", out _chainResolution)
                 || !this.Bind("RejectionReasonText", out _feedback)
                 || !this.Bind("TimerText", out _turnNumberBadge)
@@ -89,6 +98,17 @@ namespace ProjectC.Client
             _gallery.InitializeYakou(_hand.CardPrefab, _detail, card => _detail.Show(card),
                 RestoreResponseSelection, ResponseVisibilityChanged);
             _responseBar = _gallery.SelectionBar;
+            _fieldSlotButtons = new Button[YakouFieldSlotCount];
+            for (int index = 0; index < _fieldSlotButtons.Length; ++index)
+            {
+                if (!_ownField.Bind("YakouFieldSlot" + (index + 1), out _fieldSlotButtons[index]))
+                {
+                    throw new InvalidOperationException("BattleScreen requires five authored Yakou field slot buttons.");
+                }
+                int slot = index;
+                _fieldSlotButtons[index].onClick.AddListener(() => ChooseFieldSlot(slot));
+                _fieldSlotButtons[index].gameObject.SetActive(false);
+            }
             _feedback.enableAutoSizing = true;
             _feedback.fontSizeMin = 14;
             _feedback.fontSizeMax = 19;
@@ -121,12 +141,6 @@ namespace ProjectC.Client
                 enemyResource.gameObject.SetActive(false);
             }
             _screen.Effects?.ResetFeedback();
-            var lineLayer = new GameObject("YakouDefenseLines", typeof(RectTransform));
-            _lineRoot = (RectTransform)lineLayer.transform;
-            _lineRoot.SetParent(transform, false);
-            _lineRoot.anchorMin = Vector2.zero;
-            _lineRoot.anchorMax = Vector2.one;
-            _lineRoot.offsetMin = _lineRoot.offsetMax = Vector2.zero;
             _detail.Show(null);
             _screen.EndTurn.onClick.AddListener(PrimaryActions);
             if (_screen.LogToggle != null && _log != null)
@@ -179,6 +193,10 @@ namespace ProjectC.Client
             {
                 line.gameObject.SetActive(false);
             }
+            if (_defense.IsOpen)
+            {
+                return;
+            }
             if (_state == null || (_state["Attacks"] is not JArray attacks))
             {
                 return;
@@ -186,7 +204,7 @@ namespace ProjectC.Client
             foreach (var attack in attacks)
             {
                 int attacker = (int)attack["AttackerId"];
-                int blocker = _blockers.TryGetValue(attacker, out int draft) ? draft : (int)attack["BlockerId"];
+                int blocker = (int)attack["BlockerId"];
                 var attacking = _ownField.Widgets.Concat(_enemyField.Widgets).FirstOrDefault(widget => widget.Card?.Id == attacker);
                 var defending = _ownField.Widgets.Concat(_enemyField.Widgets).FirstOrDefault(widget => widget.Card?.Id == blocker);
                 if (attacking == null || defending == null)
@@ -195,15 +213,8 @@ namespace ProjectC.Client
                 }
                 if (!_defenseLines.TryGetValue(attacker, out var line))
                 {
-                    var root = new GameObject("YakouDefenseLink", typeof(RectTransform), typeof(CanvasRenderer), typeof(DefenseBezierGraphic));
-                    var rect = (RectTransform)root.transform;
-                    rect.SetParent(_lineRoot, false);
-                    rect.anchorMin = Vector2.zero;
-                    rect.anchorMax = Vector2.one;
-                    rect.offsetMin = rect.offsetMax = Vector2.zero;
-                    line = root.GetComponent<DefenseBezierGraphic>();
-                    line.raycastTarget = false;
-                    line.color = new Color(1, .76f, .3f, 1);
+                    line = Instantiate(_lineTemplate, _lineRoot);
+                    line.name = "YakouDefenseLink" + attacker;
                     _defenseLines.Add(attacker, line);
                 }
                 line.gameObject.SetActive(true);
@@ -247,9 +258,10 @@ namespace ProjectC.Client
                 _chainResolution.Stop();
                 _sequence = _session.Sequence;
                 _summonChoice = null;
+                _choiceMode = null;
+                HideFieldSlots();
+                _defense.Close();
                 _materials.Clear();
-                _blockers.Clear();
-                _attacker = 0;
                 _responseType = null;
                 _responseOption = null;
                 _responseSelection = null;
@@ -263,11 +275,19 @@ namespace ProjectC.Client
                 _gallery.Close();
             }
             _state = _session.State;
+            if (!_session.Bound && _choiceMode != null &&
+                _state?["PendingSelection"] == null)
+            {
+                CancelLocalChoice();
+            }
             if (_state == null)
             {
                 _previousPublicState = null;
                 _loggedSequence = -1;
                 _summonChoice = null;
+                _choiceMode = null;
+                HideFieldSlots();
+                _defense.Close();
                 _materials.Clear();
                 _responseType = null;
                 _responseOption = null;
@@ -375,6 +395,8 @@ namespace ProjectC.Client
             RenderFeedback();
             UpdateHints();
             RenderResponseSelection(stack);
+            RenderPendingSelection();
+            RenderDefenseAssignment();
         }
 
         private void ShowFeedback(string message)
@@ -394,6 +416,10 @@ namespace ProjectC.Client
         private bool CanBrowseResponse() => _state != null &&
             ((string)_state["Phase"] == "SpellResponse" || (string)_state["Phase"] == "RaidResponse") &&
             _state["PendingSelection"] == null;
+
+        private bool CanBrowseSelection() => CanBrowseResponse() ||
+            _state?["PendingSelection"]?["Status"]?.ToString() == "Ready" ||
+            _summonChoice != null || _choiceMode == "Manifest";
 
         private Dictionary<int, CardView> VisibleCards()
         {
@@ -418,7 +444,7 @@ namespace ProjectC.Client
         {
             if (!CanBrowseResponse() || (int)_state["PriorityPlayerId"] != _session.Seat)
             {
-                if (_gallery.gameObject.activeSelf && !_browsingResponse)
+                if (_gallery.gameObject.activeSelf && !_browsingResponse && _choiceMode == null)
                 {
                     _gallery.Close();
                 }
@@ -506,7 +532,7 @@ namespace ProjectC.Client
 
         private void BrowseResponseZone(bool own, bool exile)
         {
-            if (!CanBrowseResponse() || !_responseBar.gameObject.activeInHierarchy ||
+            if (!CanBrowseSelection() || !_responseBar.gameObject.activeInHierarchy ||
                 !_responseBar.Hidden || _session.Busy)
             {
                 return;
@@ -531,9 +557,21 @@ namespace ProjectC.Client
             _responseRequestId = null;
             _hand.gameObject.SetActive(true);
             if (_state != null && !_session.Busy &&
-                (int)_state["PriorityPlayerId"] == _session.Seat)
+                (_choiceMode != null || (int)_state["PriorityPlayerId"] == _session.Seat))
             {
-                if (_responseType != null)
+                if (_choiceMode == "SummonCost")
+                {
+                    ShowSummonCost();
+                }
+                else if (_choiceMode == "Manifest")
+                {
+                    ShowManifestChoices(_manifestSource);
+                }
+                else if (_choiceMode == "Effect" || _choiceMode == "EffectSecondary")
+                {
+                    ShowPendingSelection();
+                }
+                else if (_responseType != null)
                 {
                     ShowResponsePart();
                 }
@@ -605,7 +643,8 @@ namespace ProjectC.Client
             else if (oldStack.Count > 0 && newStack.Count == 0)
             {
                 _log.Add(YakouUiText.Get("ui.yakou.log.response_resolved"));
-                if (after["PendingSelection"] == null && after["ChainResolution"] is JArray resolution)
+                if (isActiveAndEnabled && after["PendingSelection"] == null &&
+                    after["ChainResolution"] is JArray resolution)
                 {
                     _chainResolution.Play(resolution);
                 }
@@ -616,7 +655,10 @@ namespace ProjectC.Client
                 after["ChainResolution"] is JArray completedResolution &&
                 completedResolution.All(item => (string)item["Result"] != "PendingSelection"))
             {
-                _chainResolution.Play(completedResolution);
+                if (isActiveAndEnabled)
+                {
+                    _chainResolution.Play(completedResolution);
+                }
             }
         }
 
@@ -627,7 +669,7 @@ namespace ProjectC.Client
                 foreach (var widget in zone.Widgets)
                 {
                     int id = widget.Card?.Id ?? 0;
-                    if (_fieldEntries.Contains(id) && _screen.Effects != null)
+                    if (isActiveAndEnabled && _fieldEntries.Contains(id) && _screen.Effects != null)
                     {
                         _screen.Effects.Summon(zone, widget,
                             _screen.Effects.Settings?.SummonDuration ?? DefaultFieldEntryDuration);
@@ -648,9 +690,12 @@ namespace ProjectC.Client
             {
                 return;
             }
-            if (CanBrowseResponse())
+            if (CanBrowseSelection())
             {
-                BrowseResponseZone(own, true);
+                if (_responseBar.Hidden)
+                {
+                    BrowseResponseZone(own, true);
+                }
                 return;
             }
             var player = ((JArray)_state["Players"]).First(item => ((int)item["PlayerId"] == _session.Seat) == own);
@@ -706,9 +751,16 @@ namespace ProjectC.Client
             var pending = _state["PendingSelection"] as JObject;
             if (pending != null && (string)pending["Status"] == "Ready")
             {
-                if (((JArray)pending["Candidates"]).Values<int>().Contains(id))
+                var activeCandidates = pending[_choiceMode == "EffectSecondary"
+                    ? "SecondaryCandidates" : "Candidates"] as JArray ?? new JArray();
+                if (activeCandidates.Values<int>().Contains(id))
                 {
-                    if ((int?)pending["MaxCount"] > 1)
+                    if (_choiceMode == "EffectSecondary")
+                    {
+                        _pendingSecondary = id;
+                    }
+                    else if ((int?)pending["MaxCount"] > 1 &&
+                        (pending["SecondaryCandidates"] as JArray ?? new JArray()).Count == 0)
                     {
                         if (!_pendingTargets.Add(id))
                         {
@@ -726,7 +778,21 @@ namespace ProjectC.Client
                     _actions.gameObject.SetActive(false);
                     ShowFeedback(YakouUiText.Get("ui.yakou.feedback.target_selected"));
                     UpdateHints();
+                    if ((_choiceMode == "Effect" || _choiceMode == "EffectSecondary") &&
+                        _responseBar.gameObject.activeInHierarchy)
+                    {
+                        _responseBar.SetSelected(_choiceMode != "EffectSecondary" &&
+                            (int?)pending["MaxCount"] > 1 &&
+                            (pending["SecondaryCandidates"] as JArray ?? new JArray()).Count == 0
+                            ? _pendingTargets.Select(value => value.ToString())
+                            : new[] { id.ToString() });
+                    }
                 }
+                return;
+            }
+            if (_choiceMode == "Manifest" || _choiceMode == "SummonSlot" ||
+                _choiceMode == "EffectSlot" || _choiceMode == "EffectSecondary")
+            {
                 return;
             }
             if (_responseType != null && _responseSelection != null)
@@ -783,23 +849,15 @@ namespace ProjectC.Client
                         _materials.Remove(id);
                     }
                     UpdateHints();
-                    ShowSummonProgress(position);
+                    if (_choiceMode == "SummonCost")
+                    {
+                        _responseBar.SetSelected(_materials.Select(value => value.ToString()));
+                    }
                 }
                 return;
             }
             if ((string)_state["Phase"] == "AssignBlockers" && (int)_state["ActivePlayerId"] != _session.Seat)
             {
-                if (((JArray)_state["Attacks"]).Any(attack => (int)attack["AttackerId"] == id))
-                {
-                    _attacker = id;
-                    ShowFeedback(YakouUiText.Get("ui.yakou.feedback.choose_blocker"));
-                }
-                else if (_attacker != 0 && OwnFieldContains(id))
-                {
-                    _blockers[_attacker] = id;
-                    ShowFeedback(YakouUiText.Get("ui.yakou.feedback.blockers_count", _blockers.Count));
-                    _attacker = 0;
-                }
                 return;
             }
             var options = new List<KeyValuePair<string, Action>>();
@@ -818,7 +876,14 @@ namespace ProjectC.Client
                     {
                         _summonChoice = choice;
                         _materials.Clear();
-                        ShowSummonProgress(position);
+                        if ((int)choice["RequiredCount"] > 0)
+                        {
+                            ShowSummonCost();
+                        }
+                        else
+                        {
+                            ShowFieldSlots("SummonSlot", (JArray)choice["AvailableSlots"]);
+                        }
                         UpdateHints();
                     }));
                 }
@@ -885,13 +950,13 @@ namespace ProjectC.Client
             }
             if (ownMain && OwnFieldContains(id))
             {
-                var definition = CardPresentation.LibraryFor(card).Find(card.DefinitionId);
-                foreach (int form in definition?.AllowedManifestations ?? Array.Empty<int>())
+                var forms = (own["ManifestChoices"] as JArray ?? new JArray())
+                    .Where(choice => (int)choice["CardId"] == id).ToArray();
+                if (forms.Length > 0)
                 {
-                    int selectedForm = form;
                     options.Add(Option(YakouUiText.Get("ui.yakou.action.manifest",
-                        CardPresentation.LibraryFor(card).Find(form)?.Name),
-                        () => Send("Manifest", new JObject { ["CardId"] = id, ["DefinitionId"] = selectedForm })));
+                        CardPresentation.LibraryFor(card).Find((int)forms[0]["DefinitionId"])?.Name),
+                        () => ShowManifestChoices(id)));
                 }
                 if ((int?)own["Ki"] > 0)
                     options.Add(Option(YakouUiText.Get("ui.yakou.action.postpone"), () => Send("Postpone", new JObject { ["CardId"] = id })));
@@ -905,37 +970,348 @@ namespace ProjectC.Client
             return (own["FieldSlots"] as JArray).Any(card => card.Type != JTokenType.Null && (int)card["Id"] == id);
         }
 
-        private void ShowSummonProgress(Vector3 position)
+        private void ShowSummonCost()
         {
+            if (_summonChoice == null)
+            {
+                return;
+            }
             int required = (int)_summonChoice["RequiredCount"];
+            var visible = VisibleCards();
+            var items = ((JArray)_summonChoice["Candidates"]).Values<int>()
+                .Where(visible.ContainsKey).Select(id => new CardSelectionItem
+                {
+                    Key = id.ToString(), Card = visible[id],
+                    SourceKey = (string)_summonChoice["SourceZone"] == "FriendlyGraveyard"
+                        ? "ui.selection.own_grave"
+                        : (string)_summonChoice["SourceZone"] == "FriendlyField"
+                            ? "ui.selection.field_source" : "ui.selection.hand_source",
+                }).ToArray();
+            _choiceMode = "SummonCost";
+            _gallery.ShowYakouSelection(new CardSelectionRequest
+            {
+                RequestId = _session.Sequence + ":summon:" + _summonChoice["CardId"] + ":" + _summonChoice["Method"],
+                TitleKey = "ui.selection.cost_exact", TitleArguments = new object[] { required },
+                Items = items, MinCount = required, MaxCount = required,
+            }, key =>
+            {
+                _responseBar.Draft.Toggle(key);
+                _responseBar.SetSelected(_responseBar.Draft.Selected);
+                _materials.Clear();
+                foreach (string selected in _responseBar.Draft.Selected)
+                {
+                    _materials.Add(int.Parse(selected));
+                }
+                UpdateHints();
+            }, () =>
+            {
+                _materials.Clear();
+                foreach (string selected in _responseBar.Draft.Selected)
+                {
+                    _materials.Add(int.Parse(selected));
+                }
+                ShowFieldSlots("SummonSlot", (JArray)_summonChoice["AvailableSlots"]);
+            }, CancelLocalChoice);
+            _responseBar.SetSelected(_materials.Select(id => id.ToString()));
+            _hand.gameObject.SetActive(_responseBar.Hidden);
+            _screen.EndTurn.interactable = false;
             ShowFeedback(YakouUiText.Get("ui.yakou.feedback.summon_cost", _materials.Count, required) +
                 CostSuffix(_summonChoice["ResourceCosts"] as JObject));
-            var options = new List<KeyValuePair<string, Action>>();
-            if (_materials.Count == required)
+        }
+
+        private void ShowManifestChoices(int sourceId)
+        {
+            var own = ((JArray)_state["Players"]).First(player => (int)player["PlayerId"] == _session.Seat);
+            var source = Cards(own["FieldSlots"]).FirstOrDefault(card => card.Id == sourceId);
+            if (source == null)
             {
-                foreach (int slot in ((JArray)_summonChoice["AvailableSlots"]).Values<int>())
+                return;
+            }
+            var library = CardPresentation.LibraryFor(source);
+            var options = (own["ManifestChoices"] as JArray ?? new JArray())
+                .Where(choice => (int)choice["CardId"] == sourceId).ToArray();
+            _manifestSource = sourceId;
+            _choiceMode = "Manifest";
+            var items = options.Select(option =>
+            {
+                int definitionId = (int)option["DefinitionId"];
+                var definition = library.Find(definitionId);
+                return new CardSelectionItem
                 {
-                    int selectedSlot = slot;
-                    options.Add(Option(YakouUiText.Get("ui.yakou.action.field_slot", slot + 1), () => Send("Summon", new JObject
+                    Key = definitionId.ToString(),
+                    Card = new CardView { Yakou = true, Id = -definitionId, DefinitionId = definitionId,
+                        CardType = 0, Attack = definition.Attack, Hp = definition.MaxHp,
+                        MaxHp = definition.MaxHp },
+                    SourceLabel = option["KiCost"] != null
+                        ? BattleText.Get("ui.card.yokai_cost", (int)option["KiCost"])
+                        : YakouUiText.ResourceCosts(option["ResourceCosts"] as JObject),
+                };
+            }).ToArray();
+            _gallery.ShowYakouSelection(new CardSelectionRequest
+            {
+                RequestId = _session.Sequence + ":manifest:" + sourceId,
+                TitleKey = "ui.selection.targets_exact", TitleArguments = new object[] { 1 },
+                Items = items, MinCount = 1, MaxCount = 1,
+            }, key =>
+            {
+                _responseBar.Draft.Toggle(key);
+                _responseBar.SetSelected(_responseBar.Draft.Selected);
+            }, () => Send("Manifest", new JObject
+            {
+                ["CardId"] = sourceId,
+                ["DefinitionId"] = int.Parse(_responseBar.Draft.Selected.Single()),
+            }), CancelLocalChoice);
+            _hand.gameObject.SetActive(_responseBar.Hidden);
+            _screen.EndTurn.interactable = false;
+        }
+
+        private void RenderPendingSelection()
+        {
+            var pending = _state?["PendingSelection"] as JObject;
+            if (pending == null || (string)pending["Status"] != "Ready" || _browsingResponse ||
+                ((_choiceMode == "Effect" || _choiceMode == "EffectSecondary") && _gallery.gameObject.activeSelf))
+            {
+                return;
+            }
+            ShowPendingSelection();
+        }
+
+        private void ShowPendingSelection()
+        {
+            var pending = _state?["PendingSelection"] as JObject;
+            if (pending == null || (string)pending["Status"] != "Ready")
+            {
+                return;
+            }
+            bool secondary = _choiceMode == "EffectSecondary";
+            var candidates = pending[secondary ? "SecondaryCandidates" : "Candidates"] as JArray ?? new JArray();
+            var visible = VisibleCards();
+            foreach (var card in pending["CandidateCards"] as JArray ?? new JArray())
+            {
+                var view = Card(card);
+                visible[view.Id] = view;
+            }
+            int minimum = secondary ? 1 : (int)pending["MinCount"];
+            int maximum = secondary || (pending["SecondaryCandidates"] as JArray ?? new JArray()).Count > 0
+                ? 1 : (int)pending["MaxCount"];
+            var items = candidates.Values<int>().Where(visible.ContainsKey).Select(id => new CardSelectionItem
+            {
+                Key = id.ToString(), Card = visible[id],
+                SourceKey = (string)pending["SourceZone"] == "FriendlyGraveyard"
+                    ? "ui.selection.own_grave" : null,
+            }).ToArray();
+            _choiceMode = secondary ? "EffectSecondary" : "Effect";
+            _gallery.ShowYakouSelection(new CardSelectionRequest
+            {
+                RequestId = _session.Sequence + ":effect:" + (secondary ? "secondary" : "primary"),
+                TitleKey = minimum == maximum ? "ui.selection.targets_exact" : "ui.selection.targets",
+                TitleArguments = minimum == maximum ? new object[] { minimum } : new object[] { minimum, maximum },
+                Items = items, MinCount = minimum, MaxCount = maximum,
+                AllowCancel = false,
+            }, key =>
+            {
+                _responseBar.Draft.Toggle(key);
+                _responseBar.SetSelected(_responseBar.Draft.Selected);
+                _pendingTargets.Clear();
+                foreach (string selected in _responseBar.Draft.Selected)
+                {
+                    _pendingTargets.Add(int.Parse(selected));
+                }
+                if (maximum == 1 && _pendingTargets.Count > 0)
+                {
+                    if (secondary)
                     {
-                        ["CardId"] = (int)_summonChoice["CardId"], ["Method"] = (string)_summonChoice["Method"],
-                        ["Materials"] = new JArray(_materials), ["Slot"] = selectedSlot,
-                    })));
+                        _pendingSecondary = _pendingTargets.Single();
+                    }
+                    else
+                    {
+                        _pendingTarget = _pendingTargets.Single();
+                    }
+                }
+                UpdateHints();
+            }, () =>
+            {
+                var selected = _responseBar.Draft.Selected.Select(int.Parse).ToArray();
+                if (secondary)
+                {
+                    Send("ChooseEffect", new JObject
+                    {
+                        ["TargetIds"] = new JArray(_pendingTarget, selected.Single()),
+                    });
+                }
+                else if ((pending["SecondaryCandidates"] as JArray ?? new JArray()).Count > 0)
+                {
+                    _pendingTarget = selected.Single();
+                    _choiceMode = "EffectSecondary";
+                    ShowPendingSelection();
+                }
+                else if ((pending["AvailableSlots"] as JArray ?? new JArray()).Count > 0)
+                {
+                    _pendingTarget = selected.Single();
+                    ShowFieldSlots("EffectSlot", (JArray)pending["AvailableSlots"]);
+                }
+                else
+                {
+                    Send("ChooseEffect", maximum > 1
+                        ? new JObject { ["TargetIds"] = new JArray(selected.OrderBy(id => id)) }
+                        : new JObject { ["TargetId"] = selected.Length == 0 ? 0 : selected[0] });
+                }
+            }, null);
+            _responseBar.SetSelected(secondary
+                ? new[] { _pendingSecondary.ToString() }
+                : maximum > 1 ? _pendingTargets.Select(id => id.ToString())
+                    : new[] { _pendingTarget.ToString() });
+            _hand.gameObject.SetActive(_responseBar.Hidden);
+            _screen.EndTurn.interactable = false;
+        }
+
+        private void ShowFieldSlots(string mode, JArray available)
+        {
+            _choiceMode = mode;
+            _gallery.Close();
+            _hand.gameObject.SetActive(true);
+            var allowed = new HashSet<int>(available.Values<int>());
+            for (int index = 0; index < _fieldSlotButtons.Length; ++index)
+            {
+                var button = _fieldSlotButtons[index];
+                _ownField.Layout.GetSlot(index, _fieldSlotButtons.Length, out Vector2 point, out _);
+                ((RectTransform)button.transform).anchoredPosition = point;
+                button.gameObject.SetActive(allowed.Contains(index));
+            }
+            _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = BattleText.Get("ui_battle_cancel");
+            if (mode == "SummonSlot" && _summonChoice != null)
+            {
+                ShowFeedback(YakouUiText.Get("ui.yakou.feedback.summon_cost", _materials.Count,
+                    (int)_summonChoice["RequiredCount"]) + CostSuffix(_summonChoice["ResourceCosts"] as JObject));
+            }
+        }
+
+        private void ChooseFieldSlot(int slot)
+        {
+            if (_session.Busy || _state == null)
+            {
+                return;
+            }
+            if (_choiceMode == "SummonSlot" && _summonChoice != null &&
+                ((JArray)_summonChoice["AvailableSlots"]).Values<int>().Contains(slot))
+            {
+                Send("Summon", new JObject
+                {
+                    ["CardId"] = (int)_summonChoice["CardId"], ["Method"] = (string)_summonChoice["Method"],
+                    ["Materials"] = new JArray(_materials.OrderBy(id => id)), ["Slot"] = slot,
+                });
+            }
+            else if (_choiceMode == "EffectSlot" &&
+                (_state["PendingSelection"]?["AvailableSlots"] as JArray)?.Values<int>().Contains(slot) == true)
+            {
+                Send("ChooseEffect", new JObject { ["TargetId"] = _pendingTarget, ["Slot"] = slot });
+            }
+        }
+
+        private void HideFieldSlots()
+        {
+            if (_fieldSlotButtons == null)
+            {
+                return;
+            }
+            foreach (var button in _fieldSlotButtons)
+            {
+                if (button != null)
+                {
+                    button.gameObject.SetActive(false);
                 }
             }
-            options.Add(Option(YakouUiText.Get("ui_battle_cancel"), () =>
+        }
+
+        private void CancelLocalChoice()
+        {
+            _choiceMode = null;
+            _summonChoice = null;
+            _materials.Clear();
+            HideFieldSlots();
+            _gallery.Close();
+            _hand.gameObject.SetActive(true);
+            _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = YakouUiText.Get("ui.yakou.action.menu");
+            _screen.EndTurn.interactable = _session.Bound && !_session.Busy;
+            UpdateHints();
+        }
+
+        private void RenderDefenseAssignment()
+        {
+            if ((string)_state["Phase"] != "AssignBlockers" ||
+                (int)_state["ActivePlayerId"] == _session.Seat)
             {
-                _summonChoice = null;
-                _materials.Clear();
-                _actions.gameObject.SetActive(false);
-            }));
-            _actions.ShowChoices(position, options);
+                if (_defense.IsOpen)
+                {
+                    _defense.Close();
+                }
+                return;
+            }
+            var offered = _state["DefenseOptions"] as JObject;
+            if (offered == null)
+            {
+                throw new InvalidOperationException("Defending player requires server DefenseOptions.");
+            }
+            if (!_defense.IsOpen)
+            {
+                var request = new DefenseAssignmentRequest
+                {
+                    AllowedPairs = (offered["AllowedPairs"] as JArray ?? new JArray())
+                        .Select(pair => new DefenseAssignmentPair
+                        {
+                            AttackerId = (int)pair["AttackerId"], DefenderId = (int)pair["DefenderId"],
+                        }).ToArray(),
+                    Assignments = ((JArray)_state["Attacks"])
+                        .Where(attack => (int)attack["BlockerId"] > 0)
+                        .Select(attack => new DefenseAssignmentPair
+                        {
+                            AttackerId = (int)attack["AttackerId"], DefenderId = (int)attack["BlockerId"],
+                        }).ToArray(),
+                    DefenderLimits = (offered["DefenderLimits"] as JObject ?? new JObject())
+                        .Properties().ToDictionary(entry => int.Parse(entry.Name), entry => (int)entry.Value),
+                };
+                var enemy = ((JArray)_state["Players"]).First(player =>
+                    (int)player["PlayerId"] != _session.Seat);
+                foreach (var card in enemy["FieldSlots"] as JArray ?? new JArray())
+                {
+                    if (card.Type != JTokenType.Null && (int?)card["AttackCounter"] >= 0)
+                    {
+                        request.AttackCounters[(int)card["Id"]] = (int)card["AttackCounter"];
+                    }
+                }
+                _defense.ShowYakou(_screen, request, card => _detail.Show(card));
+            }
+            _defense.SetSubmitting(_session.Busy);
+            _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = BattleText.Get("ui.defense.confirm");
         }
 
         private void PrimaryActions()
         {
             if (_session.Busy || _state == null)
             {
+                return;
+            }
+            if (_defense.IsOpen && (string)_state["Phase"] == "AssignBlockers")
+            {
+                Send("AssignBlockers", new JObject
+                {
+                    ["Blockers"] = new JArray(_defense.Draft.Export().Select(pair => new JObject
+                    {
+                        ["Attacker"] = pair.AttackerId, ["Blocker"] = pair.DefenderId,
+                    })),
+                });
+                return;
+            }
+            if (_choiceMode == "EffectSlot")
+            {
+                HideFieldSlots();
+                _choiceMode = "Effect";
+                ShowPendingSelection();
+                return;
+            }
+            if (_choiceMode == "SummonSlot")
+            {
+                CancelLocalChoice();
                 return;
             }
             if (_browsingResponse)
@@ -1005,13 +1381,6 @@ namespace ProjectC.Client
                     BeginResponse("Redraw", 0);
                     SelectResponsePart("cost");
                 }));
-            }
-            if (phase == "AssignBlockers" && active != _session.Seat)
-            {
-                options.Add(Option(YakouUiText.Get("ui.yakou.action.confirm_blockers"), () => Send("AssignBlockers", new JObject
-                {
-                    ["Blockers"] = new JArray(_blockers.Select(pair => new JObject { ["Attacker"] = pair.Key, ["Blocker"] = pair.Value })),
-                })));
             }
             if (phase == "RaidResponse" && priority == _session.Seat)
             {
@@ -1231,7 +1600,8 @@ namespace ProjectC.Client
             var pending = _state["PendingSelection"] as JObject;
             if (pending != null && (string)pending["Status"] == "Ready")
             {
-                candidates = pending["Candidates"] as JArray;
+                candidates = pending[_choiceMode == "EffectSecondary"
+                    ? "SecondaryCandidates" : "Candidates"] as JArray;
             }
             else if (_summonChoice != null)
             {

@@ -113,6 +113,13 @@ def duel(port, first, second, reconnect=False):
             for i in range(2):
                 for key in ("Life", "Resources", "FieldSlots", "DeckCount", "HandCount"):
                     assert left["Players"][i][key] == right["Players"][i][key]
+            if left["Phase"] == "AssignBlockers":
+                defender = 2 - (left["ActivePlayerId"] - 1)
+                offered = states[defender - 1]["State"].get("DefenseOptions")
+                assert offered is not None
+                assert "DefenseOptions" not in states[left["ActivePlayerId"] - 1]["State"]
+                attack_ids = {attack["AttackerId"] for attack in left["Attacks"]}
+                assert all(pair["AttackerId"] in attack_ids for pair in offered["AllowedPairs"])
 
         verify()
         for index, deck in enumerate((first, second)):
