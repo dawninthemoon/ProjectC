@@ -172,7 +172,7 @@ namespace ProjectC.Client
                 var costs = visible ? CardPresentation.LibraryFor(card).Find(card.DefinitionId)?.ActivationYokaiCosts : null;
                 bool catalogMatches = ClientApp.Instance == null || string.IsNullOrEmpty(ClientApp.Instance.Network.CatalogProblem);
                 bool showCountdown = visible && card.Yakou && !hand && card.YakouCountdown >= 0;
-                bool showCost = hand && !card.Yakou && catalogMatches && costs != null && costs.Length > 0;
+                bool showCost = visible && hand && !card.Yakou && catalogMatches && costs != null && costs.Length > 0;
                 _cost.transform.parent.gameObject.SetActive(showCost || showCountdown);
                 _cost.text = showCountdown ? card.YakouCountdown.ToString() : showCost ? string.Join("/", costs) : "";
             }

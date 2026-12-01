@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace ProjectC.Client
 {
-    public sealed class BattleEffectsView : MonoBehaviour
+    public sealed partial class BattleEffectsView : MonoBehaviour
     {
         public CanvasGroup TurnGroup,
             PopupGroup,
@@ -85,11 +85,7 @@ namespace ProjectC.Client
                     target = costs.Items[0].transform;
                 }
             }
-            var popup = Instantiate(_numberPopupPrefab, _flightRoot);
-            popup.transform.position = target.TransformPoint(((RectTransform)target).rect.center);
-            var text = popup.GetComponentInChildren<TMP_Text>();
-            text.text = label;
-            text.color = color;
+            var popup = CreateNumberPopup(target.TransformPoint(((RectTransform)target).rect.center), label, color);
             Destroy(popup, NumberLifetime);
         }
 
@@ -151,6 +147,7 @@ namespace ProjectC.Client
             BindReferences();
             ++turnGeneration;
             ++_feedbackGeneration;
+            StopMotion();
             StopAllCoroutines();
             _vfx?.ResetEffects();
             _popupRoutine = null;
@@ -349,8 +346,7 @@ namespace ProjectC.Client
                     float progress = elapsed / duration;
                     float u = Settings?.Ease(progress) ?? Mathf.SmoothStep(0, 1, progress);
                     start = DrawOrigin(zone);
-                    Vector3 control = (start + end) * .5f + Vector3.up * arc;
-                    rect.localPosition = (1 - u) * (1 - u) * start + 2 * (1 - u) * u * control + u * u * end;
+                    rect.localPosition = ArcPosition(start, end, u, Vector3.up * arc);
                     Quaternion destinationRotation = Quaternion.Inverse(_flightRoot.rotation) * zone.Content.rotation * rotation;
                     rect.localRotation = Quaternion.Slerp(startRotation, destinationRotation, u);
                     float scale = Mathf.Lerp(DeckScale, 1, u)

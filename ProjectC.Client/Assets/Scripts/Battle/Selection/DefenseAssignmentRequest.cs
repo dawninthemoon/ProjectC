@@ -16,6 +16,7 @@ namespace ProjectC.Client
         public DefenseAssignmentPair[] AllowedPairs = Array.Empty<DefenseAssignmentPair>();
         public DefenseAssignmentPair[] Assignments = Array.Empty<DefenseAssignmentPair>();
         public Dictionary<int, int> AttackCounters = new Dictionary<int, int>();
+        public Dictionary<int, int> DefenderLimits = new Dictionary<int, int>();
         public bool AllowSharedDefender;
     }
 
@@ -24,13 +25,23 @@ namespace ProjectC.Client
         private DefenseAssignmentRequest _request;
         private readonly Dictionary<int, int> _assignments = new Dictionary<int, int>();
         public IReadOnlyDictionary<int, int> Assignments => _assignments;
-        public bool CanAssign(int attacker, int defender) => _request != null
-            && _request.AllowedPairs.Any(pair => pair.AttackerId == attacker && pair.DefenderId == defender);
+        public bool CanAssign(int attacker, int defender)
+        {
+            if (_request == null || !_request.AllowedPairs.Any(pair => pair.AttackerId == attacker && pair.DefenderId == defender))
+            {
+                return false;
+            }
+            int limit = _request.DefenderLimits.TryGetValue(defender, out int capacity)
+                ? capacity : _request.AllowSharedDefender ? int.MaxValue : 1;
+            return limit == 1 || _assignments.Count(pair => pair.Key != attacker && pair.Value == defender) < limit;
+        }
 
         public void Refresh(DefenseAssignmentRequest request)
         {
             if (request == null || request.AllowedPairs == null || request.Assignments == null || request.AttackCounters == null
+                || request.DefenderLimits == null
                 || request.Assignments.Any(pair => pair == null) || request.AttackCounters.Values.Any(value => value < 0)
+                || request.DefenderLimits.Values.Any(value => value < 1)
                 || request.AllowedPairs.Any(pair => pair == null || pair.AttackerId == pair.DefenderId
                     || pair.AttackerId <= 0 || pair.DefenderId <= 0))
             {
@@ -44,16 +55,18 @@ namespace ProjectC.Client
                     _assignments.Remove(pair.Key);
                 }
             }
-            if (!request.AllowSharedDefender)
+            var uses = new Dictionary<int, int>();
+            foreach (var pair in _assignments.ToArray())
             {
-                var used = new HashSet<int>();
-                foreach (var pair in _assignments.ToArray())
+                int limit = request.DefenderLimits.TryGetValue(pair.Value, out int capacity)
+                    ? capacity : request.AllowSharedDefender ? int.MaxValue : 1;
+                uses.TryGetValue(pair.Value, out int count);
+                if (count >= limit)
                 {
-                    if (!used.Add(pair.Value))
-                    {
-                        _assignments.Remove(pair.Key);
-                    }
+                    _assignments.Remove(pair.Key);
+                    continue;
                 }
+                uses[pair.Value] = count + 1;
             }
         }
 
@@ -77,7 +90,17 @@ namespace ProjectC.Client
                 _assignments.Remove(attacker);
                 return true;
             }
-            if (!_request.AllowSharedDefender)
+            int limit = _request.DefenderLimits.TryGetValue(defender, out int capacity)
+                ? capacity : _request.AllowSharedDefender ? int.MaxValue : 1;
+            if (limit > 1 && _assignments.Count(pair => pair.Key != attacker && pair.Value == defender) >= limit)
+            {
+                return false;
+            }
+            if (_assignments.TryGetValue(attacker, out int prior) && prior != defender)
+            {
+                _assignments.Remove(attacker);
+            }
+            if (limit == 1)
             {
                 foreach (var pair in _assignments.Where(pair => pair.Value == defender).ToArray())
                 {

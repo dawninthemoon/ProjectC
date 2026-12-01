@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace ProjectC.Client
 {
-    // UI-only defense draft. No network command is invented for the unfinished server feature.
+    // The draft is local until the owning presenter submits an authoritative command.
     [DefaultExecutionOrder(100)]
     public sealed class DefenseAssignmentView : MonoBehaviour
     {
@@ -24,6 +24,10 @@ namespace ProjectC.Client
         private DefenseCardHandle _source;
         private DefenseAssignmentRequest _request;
         private BattlePresenter _presenter;
+        private bool _yakou;
+        private Action<CardView> _inspect;
+        private RectTransform _handleTemplate;
+        private DefenseBezierGraphic _lineTemplate;
         private IDisposable _scope;
         private BattlePrimaryActionOverride _primaryAction;
         private bool _submitting;
@@ -34,6 +38,7 @@ namespace ProjectC.Client
 
         public void Show(BattlePresenter presenter, DefenseAssignmentRequest request)
         {
+            _yakou = false;
             bool refreshing = IsOpen;
             _presenter = presenter != null ? presenter : throw new ArgumentNullException(nameof(presenter));
             _draft.Refresh(request);
@@ -76,15 +81,54 @@ namespace ProjectC.Client
             RefreshLines();
         }
 
+        public void ShowYakou(BattlePresenter presenter, DefenseAssignmentRequest request, Action<CardView> inspect)
+        {
+            _yakou = true;
+            _presenter = presenter != null ? presenter : throw new ArgumentNullException(nameof(presenter));
+            _inspect = inspect;
+            bool refreshing = IsOpen;
+            _draft.Refresh(request);
+            if (!refreshing)
+            {
+                _draft.Restore(request.Assignments);
+            }
+            _request = request;
+            _submitting = false;
+            if (!this.Bind("DefenseLines", out _lineRoot) || !this.Bind("DefenseHandles", out _handleRoot)
+                || !this.Bind("DefenseHandleTemplate", out _handleTemplate)
+                || !this.Bind("DefenseLineTemplate", out _lineTemplate))
+            {
+                throw new InvalidOperationException("Yakou defense requires authored handle and line templates.");
+            }
+            ClearHandles();
+            foreach (var card in presenter.EnemyField.Widgets)
+            {
+                AddHandle(card, true);
+            }
+            foreach (var card in presenter.OwnField.Widgets)
+            {
+                AddHandle(card, false);
+            }
+            IsOpen = true;
+            gameObject.SetActive(true);
+            RefreshLines();
+        }
+
         private void AddHandle(CardWidget card, bool attacker)
         {
             if (card.Card == null)
             {
                 return;
             }
-            var root = new GameObject("DefenseCard_" + card.Card.Id, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(DefenseCardHandle));
-            root.transform.SetParent(_handleRoot, false);
-            root.GetComponent<Image>().color = Color.clear;
+            var root = _yakou ? Instantiate(_handleTemplate, _handleRoot).gameObject
+                : new GameObject("DefenseCard_" + card.Card.Id, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(DefenseCardHandle));
+            if (!_yakou)
+            {
+                root.transform.SetParent(_handleRoot, false);
+                root.GetComponent<Image>().color = Color.clear;
+            }
+            root.name = "DefenseCard_" + card.Card.Id;
+            root.SetActive(true);
             var handle = root.GetComponent<DefenseCardHandle>();
             handle.View = this;
             handle.Card = card;
@@ -92,43 +136,67 @@ namespace ProjectC.Client
             _handles.Add(handle);
             if (_request.AttackCounters.TryGetValue(card.Card.Id, out int counter))
             {
-                var tag = new GameObject("AttackCounter", typeof(RectTransform), typeof(CanvasRenderer), typeof(SelectionFrameGraphic));
-                var rect = (RectTransform)tag.transform;
-                rect.SetParent(root.transform, false);
-                rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
-                rect.anchoredPosition = new Vector2(0, 4);
-                rect.sizeDelta = new Vector2(60, 30);
-                var graphic = tag.GetComponent<SelectionFrameGraphic>();
-                graphic.color = new Color(.16f, .12f, .13f);
-                graphic.Border = counter <= 1 ? new Color(.85f, .21f, .17f) : new Color(.9f, .77f, .56f);
-                graphic.raycastTarget = false;
-                var text = new GameObject("AttackCounterValue", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
-                var label = text.GetComponent<TMP_Text>();
-                label.rectTransform.SetParent(rect, false);
-                label.rectTransform.anchorMin = Vector2.zero;
-                label.rectTransform.anchorMax = Vector2.one;
-                label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
-                label.text = counter.ToString();
-                label.fontSize = 25;
-                label.alignment = TextAlignmentOptions.Center;
-                label.raycastTarget = false;
-                BattleText.StyleValue(label);
-                _counters[card.Card.Id] = label;
+                if (_yakou)
+                {
+                    if (!root.transform.Bind("AttackCounterValue", out TMP_Text authoredCounter))
+                    {
+                        throw new InvalidOperationException("Defense handle requires an attack counter.");
+                    }
+                    authoredCounter.text = counter.ToString();
+                    authoredCounter.transform.parent.gameObject.SetActive(true);
+                    _counters[card.Card.Id] = authoredCounter;
+                }
+                else
+                {
+                    var tag = new GameObject("AttackCounter", typeof(RectTransform), typeof(CanvasRenderer), typeof(SelectionFrameGraphic));
+                    var rect = (RectTransform)tag.transform;
+                    rect.SetParent(root.transform, false);
+                    rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+                    rect.anchoredPosition = new Vector2(0, 4);
+                    rect.sizeDelta = new Vector2(60, 30);
+                    var graphic = tag.GetComponent<SelectionFrameGraphic>();
+                    graphic.color = new Color(.16f, .12f, .13f);
+                    graphic.Border = counter <= 1 ? new Color(.85f, .21f, .17f) : new Color(.9f, .77f, .56f);
+                    graphic.raycastTarget = false;
+                    var text = new GameObject("AttackCounterValue", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+                    var label = text.GetComponent<TMP_Text>();
+                    label.rectTransform.SetParent(rect, false);
+                    label.rectTransform.anchorMin = Vector2.zero;
+                    label.rectTransform.anchorMax = Vector2.one;
+                    label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+                    label.text = counter.ToString();
+                    label.fontSize = 25;
+                    label.alignment = TextAlignmentOptions.Center;
+                    label.raycastTarget = false;
+                    BattleText.StyleValue(label);
+                    _counters[card.Card.Id] = label;
+                }
             }
             if (!attacker)
             {
-                var shield = new GameObject("AssignedShield", typeof(RectTransform), typeof(CanvasRenderer), typeof(SelectionFrameGraphic));
-                var rect = (RectTransform)shield.transform;
-                rect.SetParent(root.transform, false);
-                rect.anchorMin = rect.anchorMax = Vector2.one;
-                rect.anchoredPosition = new Vector2(-8, -20);
-                rect.sizeDelta = new Vector2(36, 42);
-                var graphic = shield.GetComponent<SelectionFrameGraphic>();
-                graphic.Shape = SelectionFrameGraphic.FrameShape.Shield;
-                graphic.color = new Color(.74f, .22f, .15f);
-                graphic.Border = new Color(1, .83f, .48f);
-                graphic.raycastTarget = false;
-                _shields[card.Card.Id] = shield;
+                if (_yakou)
+                {
+                    if (!root.transform.Bind("AssignedShield", out RectTransform authoredShield))
+                    {
+                        throw new InvalidOperationException("Defense handle requires a shield.");
+                    }
+                    _shields[card.Card.Id] = authoredShield.gameObject;
+                }
+                else
+                {
+                    var shield = new GameObject("AssignedShield", typeof(RectTransform), typeof(CanvasRenderer), typeof(SelectionFrameGraphic));
+                    var rect = (RectTransform)shield.transform;
+                    rect.SetParent(root.transform, false);
+                    rect.anchorMin = rect.anchorMax = Vector2.one;
+                    rect.anchoredPosition = new Vector2(-8, -20);
+                    rect.sizeDelta = new Vector2(36, 42);
+                    var graphic = shield.GetComponent<SelectionFrameGraphic>();
+                    graphic.Shape = SelectionFrameGraphic.FrameShape.Shield;
+                    graphic.color = new Color(.74f, .22f, .15f);
+                    graphic.Border = new Color(1, .83f, .48f);
+                    graphic.raycastTarget = false;
+                    _shields[card.Card.Id] = shield;
+                }
             }
         }
 
@@ -166,11 +234,14 @@ namespace ProjectC.Client
                     int value = _request.AttackCounters[id];
                     counter.color = value <= 1 ? new Color(1, .42f, .28f) : new Color(1, .95f, .8f);
                     var group = counter.GetComponent<CanvasGroup>();
-                    if (group == null)
+                    if (group == null && !_yakou)
                     {
                         group = counter.gameObject.AddComponent<CanvasGroup>();
                     }
-                    group.alpha = value == 0 ? .8f + .2f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.2f) : 1;
+                    if (group != null)
+                    {
+                        group.alpha = value == 0 ? .8f + .2f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2 / 1.2f) : 1;
+                    }
                 }
             }
             RefreshLines();
@@ -187,7 +258,17 @@ namespace ProjectC.Client
         }
 
         public void SetSubmitting(bool submitting) => _submitting = submitting;
-        public void Inspect(CardView card) => _presenter.InspectCard(card);
+        public void Inspect(CardView card)
+        {
+            if (_yakou)
+            {
+                _inspect?.Invoke(card);
+            }
+            else
+            {
+                _presenter.InspectCard(card);
+            }
+        }
 
         public void Select(DefenseCardHandle handle)
         {
@@ -295,6 +376,13 @@ namespace ProjectC.Client
 
         private DefenseBezierGraphic CreateLine(string name)
         {
+            if (_yakou)
+            {
+                var authored = Instantiate(_lineTemplate, _lineRoot);
+                authored.name = name;
+                authored.gameObject.SetActive(true);
+                return authored;
+            }
             var root = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(DefenseBezierGraphic));
             var rect = (RectTransform)root.transform;
             rect.SetParent(_lineRoot, false);
@@ -326,7 +414,7 @@ namespace ProjectC.Client
 
         public void Close()
         {
-            if (_presenter != null)
+            if (_presenter != null && !_yakou)
             {
                 _presenter.Client.ViewInvalidated -= Close;
             }

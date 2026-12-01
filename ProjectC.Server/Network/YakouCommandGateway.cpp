@@ -206,6 +206,7 @@ Json YakouCommandGateway::Execute(int authenticatedPlayer, Json const& command)
         throw std::invalid_argument("Invalid authenticated seat");
     bool accepted = false;
     YakouMatch candidate = match_;
+    candidate.BeginPresentationBatch();
     try
     {
         Apply(candidate, authenticatedPlayer, command);

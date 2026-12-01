@@ -13,6 +13,7 @@ namespace ProjectC.Client
         private TMP_Text _ownDeck, _ownGrave, _ownExile, _enemyDeck, _enemyGrave, _enemyExile, _enemyYokai;
         private RectTransform _enemyYokaiPanel;
         private bool _bound;
+        private bool _crestsOnly;
 
         private void Awake()
         {
@@ -45,12 +46,23 @@ namespace ProjectC.Client
             _bound = true;
         }
 
+        public void UseResourceCrestsOnly()
+        {
+            Initialize();
+            _crestsOnly = true;
+            _enemyYokaiPanel.gameObject.SetActive(false);
+            _specialCosts.gameObject.SetActive(false);
+        }
+
         public void Render(PlayerView own, PlayerView enemy, int maximum)
         {
             Initialize();
-            _enemyYokaiPanel.gameObject.SetActive(maximum > 0);
-            _costs[0] = new BattleCostDisplay(_yokaiCost, own.YokaiPower, maximum);
-            _specialCosts.Render(maximum > 0 ? _costs : Array.Empty<BattleCostDisplay>());
+            if (!_crestsOnly)
+            {
+                _enemyYokaiPanel.gameObject.SetActive(maximum > 0);
+                _costs[0] = new BattleCostDisplay(_yokaiCost, own.YokaiPower, maximum);
+                _specialCosts.Render(maximum > 0 ? _costs : Array.Empty<BattleCostDisplay>());
+            }
             _ownDeck.text = own.DeckCount.ToString();
             _ownGrave.text = (own.Graveyard?.Length ?? 0).ToString();
             _ownExile.text = ((own.Exile?.Length ?? 0) + own.HiddenExileCount).ToString();

@@ -20,6 +20,63 @@ ONMYO, BLOOD = "Alpha02Onmyoryo", "Alpha02BloodOni"
 RESOURCE_BY_DECK = {ONMYO: "Spirit", BLOOD: "Blood"}
 
 
+def personal_decks(port):
+    first = list(DECKS[ONMYO])
+    first[-1] = 5205  # Spirit plus Blood, with no archetype restriction.
+    second = list(DECKS[BLOOD])
+    peers = [Peer(port), Peer(port)]
+    try:
+        a, b = peers
+        bad = [
+            (first[:-1], "DeckCardCount"),
+            ([5101] * 4 + first[4:], "DeckCopyLimit"),
+            (first[:-1] + [999999], "DeckUnknownCard"),
+            (first[:-1] + [0], "DeckUnknownCard"),
+            (first[:-1] + [2 ** 63], "DeckUnknownCard"),
+            (first[:-1] + [2101], "DeckIneligibleCard"),
+            (first[:-2] + [2003, 5205], "DeckResourceLimit"),
+            (first[:-1] + [{"Id": 5205, "Attack": 999}], "DeckUnknownCard"),
+        ]
+        for cards, reason in bad:
+            a.send("YakouCreate", Cards=cards)
+            rejected = expect(a, "YakouRejected")
+            assert rejected["Payload"]["Reason"] == reason, (reason, rejected)
+        a.send("YakouCreate", Cards=first)
+        created = expect(a, "YakouCreated")
+        room = created["MatchId"]
+        token = created["Payload"]["ResumeToken"]
+        assert created["Payload"]["DeckId"] == "Personal"
+        opening = expect(a, "YakouSnapshot")["Payload"]
+        assert opening["State"]["Players"][0]["Resources"].keys() == {"Spirit", "Blood"}
+        assert not (collections.Counter(c["DefinitionId"] for c in opening["State"]["Players"][0]["Hand"])
+                    - collections.Counter(first))
+        b.send("YakouJoin", MatchId=room, Cards=first[:-2] + [2003, 5205])
+        assert expect(b, "YakouRejected")["Payload"]["Reason"] == "DeckResourceLimit"
+        b.send("YakouJoin", MatchId=room, Cards=second)
+        joined = expect(b, "YakouJoined")
+        assert joined["Payload"]["DeckId"] == "Personal"
+        snapshot_a = expect(a, "YakouSnapshot")["Payload"]
+        snapshot_b = expect(b, "YakouSnapshot")["Payload"]
+        assert snapshot_a["State"]["Players"][0]["Hand"] == opening["State"]["Players"][0]["Hand"]
+        assert snapshot_b["State"]["Players"][1]["Resources"].keys() == {"Blood"}
+        assert not snapshot_b["State"]["Players"][0]["Hand"]
+        a.close()
+        peers[0] = Peer(port)
+        a = peers[0]
+        a.send("YakouResume", MatchId=room, ResumeToken=token)
+        resumed = expect(a, "YakouResumed")
+        assert resumed["Payload"]["DeckId"] == "Personal"
+        restored = expect(a, "YakouSnapshot")["Payload"]
+        assert restored["State"]["Players"][0]["Hand"] == opening["State"]["Players"][0]["Hand"]
+        assert restored["State"]["Players"][0]["Resources"].keys() == {"Spirit", "Blood"}
+        b.send("YakouLeave", MatchId=room)
+        expect(a, "YakouClosed")
+        expect(b, "YakouClosed")
+    finally:
+        for peer in peers:
+            peer.close()
+
+
 def duel(port, first, second, reconnect=False):
     peers = [Peer(port), Peer(port)]
     resume_tokens = []
@@ -37,6 +94,42 @@ def duel(port, first, second, reconnect=False):
         resume_tokens.append(joined["Payload"]["ResumeToken"])
         states = [expect(p, "YakouSnapshot")["Payload"] for p in peers]
         assert states[0]["State"]["Players"][0]["Hand"] == opening, "joining changed seat one's shuffled hand"
+
+        def verify_motion(before, payload):
+            left, right = (item["State"]["BattleEvents"] for item in states)
+            assert len(left) == len(right)
+            for first, second in zip(left, right):
+                if first["Type"] == "Draw":
+                    owner, enemy = (first, second) if first["Player"] == 1 else (second, first)
+                    assert "Card" in owner and set(enemy) == {"Type", "Player"}
+                    assert owner["Card"]["Id"] in {
+                        c["Id"] for c in states[owner["Player"] - 1]["State"]["Players"][owner["Player"] - 1]["Hand"]
+                    }
+                    seen.add("PrivateDraw")
+                else:
+                    assert first == second
+
+            kinds = [event["Type"] for event in left]
+            if payload["Type"] == "Summon":
+                summon = next(event for event in left if event["Type"] == "Summon")
+                assert summon["Card"]["Id"] == payload["CardId"] and summon["Slot"] == payload["Slot"]
+                payments = [event["Card"]["Id"] for event in left[:kinds.index("Summon")]
+                            if event["Type"] in ("Discard", "Necromancy", "Devour")]
+                assert payments == payload["Materials"]
+            if payload["Type"] == "BeginSpellResponse":
+                spell = next(event for event in left if event["Type"] == "Spell")
+                assert spell["Card"]["Id"] == payload["CardId"]
+            if payload["Type"] == "ResolveRaid" and before["Attacks"]:
+                assert kinds[0] == "Raid"
+                seen.add("RaidMotion")
+                if "Health" in kinds:
+                    assert kinds.index("Raid") < kinds.index("Health")
+                for event in left:
+                    if event["Type"] == "Destroy":
+                        assert any(health["Type"] == "Health" and health["CardId"] == event["Card"]["Id"]
+                                   for health in left[:left.index(event)])
+            if "Chain" in kinds:
+                assert kinds[0] == "Chain"
 
         def verify():
             left, right = (item["State"] for item in states)
@@ -56,8 +149,16 @@ def duel(port, first, second, reconnect=False):
             for i in range(2):
                 for key in ("Life", "Resources", "FieldSlots", "DeckCount", "HandCount"):
                     assert left["Players"][i][key] == right["Players"][i][key]
+            if left["Phase"] == "AssignBlockers":
+                defender = 2 - (left["ActivePlayerId"] - 1)
+                offered = states[defender - 1]["State"].get("DefenseOptions")
+                assert offered is not None
+                assert "DefenseOptions" not in states[left["ActivePlayerId"] - 1]["State"]
+                attack_ids = {attack["AttackerId"] for attack in left["Attacks"]}
+                assert all(pair["AttackerId"] in attack_ids for pair in offered["AllowedPairs"])
 
         verify()
+        assert all("BattleEvents" not in item["State"] for item in states)
         for index, deck in enumerate((first, second)):
             hand = states[index]["State"]["Players"][index]["Hand"]
             assert len(hand) == 5
@@ -85,6 +186,7 @@ def duel(port, first, second, reconnect=False):
                 assert resumed["Payload"]["ResumeToken"] != token
                 states = [expect(p,"YakouSnapshot")["Payload"] for p in peers]
                 assert states[0]["Sequence"] == seq
+                assert all("BattleEvents" not in item["State"] for item in states)
                 verify()
                 state = states[0]["State"]
 
@@ -183,9 +285,18 @@ def duel(port, first, second, reconnect=False):
             assert result["Sequence"]==seq
             states=[expect(p,"YakouSnapshot")["Payload"] for p in peers]
             verify()
+            verify_motion(state, payload)
+            if phase=="SpellResponse" and state["ResponseStack"] and \
+                    states[0]["State"]["Phase"]!="SpellResponse":
+                expected=state["ResponseStack"]
+                results=states[0]["State"].get("ChainResolution",[])
+                assert len(results)==len(expected), (expected,results)
+                assert [event["Card"]["Id"] for event in results]==[link["Card"]["Id"] for link in reversed(expected)]
+                assert results==states[1]["State"]["ChainResolution"]
 
         final=states[0]["State"]
         assert final["Phase"]=="Finished" and final["WinnerPlayerId"] in (1,2), final["Phase"]
+        assert {"PrivateDraw", "RaidMotion"} <= seen
         assert any(isinstance(x,int) and 5101 <= x <= 5218 for x in seen)
         print(f"{first} vs {second}: winner={final['WinnerPlayerId']}, turns={final['TurnNumber']}, commands={seq}, exercised={sorted(map(str,seen))}")
         peers[1].send("YakouLeave",MatchId=room)
@@ -218,6 +329,7 @@ if __name__=="__main__":
                     time.sleep(.05)
             tokens.extend(duel(port,ONMYO,BLOOD,True))
             tokens.extend(duel(port,BLOOD,ONMYO))
+            personal_decks(port)
         finally:
             proc.terminate()
             try:

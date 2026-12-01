@@ -23,7 +23,7 @@ public:
     void Unbind(std::string const& connectionKey);
     [[nodiscard]] Json Dispatch(std::string const& connectionKey,
                                 std::string const& requestId, Json const& command);
-    [[nodiscard]] Json Snapshot(std::string const& connectionKey) const;
+    [[nodiscard]] Json Snapshot(std::string const& connectionKey, bool includeBattleEvents = false) const;
 
     [[nodiscard]] YakouMatch const& Match() const { return gateway_.Match(); }
     [[nodiscard]] std::uint64_t Sequence() const { return sequence_; }

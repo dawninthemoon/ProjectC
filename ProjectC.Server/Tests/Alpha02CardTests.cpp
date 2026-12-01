@@ -146,12 +146,27 @@ int main()
         // 5102: actual block, not a printed stats assertion.
         {
             Game g(catalog,{5102},{5201,5212});
+            auto const opening = g.match.ViewerSnapshot(1);
+            Check(opening.at("Players").at(0).at("SummonChoices").size() > 0 &&
+                  !g.match.ViewerSnapshot(2).at("Players").at(0).contains("SummonChoices"),
+                  "Summon costs and options belong only to their owner");
             int block=g.Summon(1,5102,"Normal",0);
             g.Next();
             int raid=g.Summon(2,5201,"Normal",0);
             g.Cast(2,5212,raid);
             g.Next(); g.Next();
-            g.Next({{raid,block}});
+            g.match.BeginRaid(2);
+            auto const defense = g.match.ViewerSnapshot(1);
+            Check(defense.at("DefenseOptions").at("AllowedPairs").size() == 1 &&
+                  defense.at("DefenseOptions").at("AllowedPairs").at(0).at("AttackerId") == raid &&
+                  defense.at("DefenseOptions").at("AllowedPairs").at(0).at("DefenderId") == block &&
+                  defense.at("DefenseOptions").at("DefenderLimits").at(std::to_string(block)) ==
+                      g.Unit(1,0).MaxBlocks &&
+                  !g.match.ViewerSnapshot(2).contains("DefenseOptions"),
+                  "Defender must receive legal pairs while attacker sees no defender options");
+            RejectUnchanged(g.match,[&]{g.match.AssignBlockers(1,{{raid,999999}});});
+            g.match.AssignBlockers(1,{{raid,block}});
+            g.CloseRaid(2);
             Check(g.Unit(1,0).Damage==1,"5102 must reduce incoming combat damage");
         }
         // 5103, 5114: recover actual spell instances, not exile/payment cards.
@@ -259,6 +274,13 @@ int main()
             g.match.RespondWithNegation(1,g.Id(1,5118),{});
             g.match.PassSpellResponse(2);
             g.match.PassSpellResponse(1);
+            auto const resolution = g.match.ViewerSnapshot(1).at("ChainResolution");
+            Check(resolution.size() == 2 &&
+                  resolution[0].at("Card").at("DefinitionId") == 5118 &&
+                  resolution[0].at("Result") == "Resolved" &&
+                  resolution[1].at("Card").at("DefinitionId") == 5211 &&
+                  resolution[1].at("Result") == "Negated",
+                  "Public chain results must follow actual LIFO negation without private targets");
             Check(g.match.Player(2).Life==20&&g.Resource(2,"Blood")==0&&
                   g.Resource(1,"Spirit")==2,"5118 negate and 5109 refund");
         }
@@ -315,7 +337,14 @@ int main()
             Game g(catalog,{5201,5212,5208},{5202},0,0);
             int material=g.Summon(1,5201,"Normal",0);
             g.Cast(1,5212,material);
-            g.Summon(1,5208,"Devour",0,{material});
+            g.match.BeginPresentationBatch();
+            int const consumer = g.Summon(1,5208,"Devour",0,{material});
+            auto const events = g.match.BattleEvents(2);
+            Check(events.at(0).at("Type") == "Devour" &&
+                  events.at(0).at("Card").at("Id") == material &&
+                  events.at(0).at("Slot") == 0 && events.at(0).at("DestinationSlot") == 0 &&
+                  events.at(1).at("Type") == "Summon" && events.at(1).at("Card").at("Id") == consumer,
+                  "Devour payment must precede summon, even when it vacates the destination");
             Check(g.Unit(1,0).Attack()==4&&g.Unit(1,0).MaxHp()==6&&
                   g.Unit(1,0).Damage==0&&g.Unit(1,0).Countdown==2&&
                   Has(g.match.Player(1).Graveyard,material),"5208 wounded Devour and stats");
@@ -377,7 +406,13 @@ int main()
             RejectUnchanged(g.match,[&]{g.match.BeginSpellResponse(1,curse,enemy,{},enemy);});
             g.Cast(1,5216,enemy,{},friendly);
             Check(g.Unit(2,0).Damage==2&&g.Resource(1,"Blood")==4,"5216 must read friendly wound");
+            g.match.BeginPresentationBatch();
             g.Cast(1,5213,friendly);
+            auto const events = g.match.BattleEvents(2);
+            auto const heal = std::find_if(events.begin(), events.end(),
+                [](auto const& event) { return event.at("Type") == "Health"; });
+            Check(heal != events.end() && heal->at("Delta") == 2 &&
+                  heal->at("CardId") == friendly, "Motion must display the actual recovered health");
             Check(g.Unit(1,0).Damage==0&&g.Resource(1,"Blood")==3,"5213 must heal two");
         }
         // 5217: paid discard is excluded from the recovery candidate set.
