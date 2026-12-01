@@ -75,6 +75,10 @@ int main()
         auto proto = YakouPrototype::Load(
             std::filesystem::path(DefaultDataDirectory()) / "YakouPrototype");
 
+        // Keep independent scenarios in separate call frames. MSVC Debug can
+        // otherwise reserve the aggregate local/temporary storage of this large
+        // test driver at entry, exceeding the default Windows thread stack.
+        [&]()
         {
             auto alpha = proto;
             alpha.Config["deck.maxSpecialResourceTypes"] = 2;
@@ -141,8 +145,8 @@ int main()
             try { (void)YakouDeckResourceTypes(alpha.Cards, alpha.Config, deck); }
             catch (std::runtime_error const&) { rejected = true; }
             Check(rejected, "Third distinct special resource must reject deck");
-        }
-
+        }();
+        [&]()
         {
             auto alpha = proto;
             alpha.Config["deck.maxSpecialResourceTypes"] = 2;
@@ -193,8 +197,8 @@ int main()
             (void)match.SummonAndRunAutomaticTriggers(1,consumer,"Resource",{},1);
             Check(match.Player(1).Resources.at("Blood").Current == 0,
                   "Blood resource is spendable after damage");
-        }
-
+        }();
+        [&]()
         {
             auto alpha = YakouPrototype::LoadAuthoringSnapshot(
                 std::filesystem::path(DefaultDataDirectory()) / "Alpha02" / "AuthoringSnapshot.json",true);
@@ -301,76 +305,80 @@ int main()
                 return m.ServerStateHash();
             };
             Check(runSearch() == runSearch(),"Deck search shuffle must replay deterministically");
-        }
-        for (auto const& [deckIndex, defenderId, reduction] :
-             std::vector<std::tuple<std::size_t, int, int>>{{0, 2006, 1}, {3, 4016, 2}})
+        }();
+        [&]()
         {
-            std::array<std::vector<int>, 2> const decks{
-                SampleDeck(proto, 2, {3003}), SampleDeck(proto, deckIndex, {defenderId})};
-            YakouMatch match(proto, 1, decks);
-            int const raider = match.Player(1).Hand[0];
-            int const blocker = match.Player(2).Hand[0];
-            std::vector<YakouReplayCommand> commands;
-            auto record = [&](YakouReplayOperation operation, int player)
+            for (auto const& [deckIndex, defenderId, reduction] :
+                 std::vector<std::tuple<std::size_t, int, int>>{{0, 2006, 1}, {3, 4016, 2}})
             {
-                YakouReplayCommand value;
-                value.Operation = operation;
-                value.Player = player;
-                commands.push_back(value);
-            };
-            for (int step = 0; step < 16 && match.Phase() != YakouPhase::AssignBlockers; ++step)
-            {
-                int const active = match.ActivePlayer();
-                match.StartTurn(active);
-                record(YakouReplayOperation::StartTurn, active);
-                if (active == 1 && !match.Player(1).Field[0])
+                std::array<std::vector<int>, 2> const decks{
+                    SampleDeck(proto, 2, {3003}), SampleDeck(proto, deckIndex, {defenderId})};
+                YakouMatch match(proto, 1, decks);
+                int const raider = match.Player(1).Hand[0];
+                int const blocker = match.Player(2).Hand[0];
+                std::vector<YakouReplayCommand> commands;
+                auto record = [&](YakouReplayOperation operation, int player)
                 {
-                    match.Summon(1, raider, "Normal", {}, 0);
-                    auto& command = commands.emplace_back();
-                    command.Operation = YakouReplayOperation::Summon;
-                    command.Player = 1;
-                    command.CardId = raider;
-                    command.Method = "Normal";
-                }
-                if (active == 2 && !match.Player(2).Field[0])
+                    YakouReplayCommand value;
+                    value.Operation = operation;
+                    value.Player = player;
+                    commands.push_back(value);
+                };
+                for (int step = 0; step < 16 && match.Phase() != YakouPhase::AssignBlockers; ++step)
                 {
-                    match.Summon(2, blocker, "Normal", {}, 0);
-                    auto& command = commands.emplace_back();
-                    command.Operation = YakouReplayOperation::Summon;
-                    command.Player = 2;
-                    command.CardId = blocker;
-                    command.Method = "Normal";
+                    int const active = match.ActivePlayer();
+                    match.StartTurn(active);
+                    record(YakouReplayOperation::StartTurn, active);
+                    if (active == 1 && !match.Player(1).Field[0])
+                    {
+                        match.Summon(1, raider, "Normal", {}, 0);
+                        auto& command = commands.emplace_back();
+                        command.Operation = YakouReplayOperation::Summon;
+                        command.Player = 1;
+                        command.CardId = raider;
+                        command.Method = "Normal";
+                    }
+                    if (active == 2 && !match.Player(2).Field[0])
+                    {
+                        match.Summon(2, blocker, "Normal", {}, 0);
+                        auto& command = commands.emplace_back();
+                        command.Operation = YakouReplayOperation::Summon;
+                        command.Player = 2;
+                        command.CardId = blocker;
+                        command.Method = "Normal";
+                    }
+                    match.BeginRaid(active);
+                    record(YakouReplayOperation::BeginRaid, active);
                 }
-                match.BeginRaid(active);
-                record(YakouReplayOperation::BeginRaid, active);
+                Check(match.Phase() == YakouPhase::AssignBlockers &&
+                          match.ActivePlayer() == 1 && match.Attacks()[0].Card == raider,
+                      "Defensive authored cards must reach a real raid");
+                auto const beforeWrongBlock = match.ServerStateHash();
+                Reject([&] { match.AssignBlockers(1, {{raider, blocker}}); });
+                Check(match.ServerStateHash() == beforeWrongBlock,
+                      "Attacking player cannot assign the defender's blocker");
+                match.AssignBlockers(2, {{raider, blocker}});
+                auto& assignment = commands.emplace_back();
+                assignment.Operation = YakouReplayOperation::AssignBlockers;
+                assignment.Player = 2;
+                assignment.Blockers = {{raider, blocker}};
+                match.PassRaidResponse(2);
+                record(YakouReplayOperation::PassRaidResponse, 2);
+                match.PassRaidResponse(1);
+                record(YakouReplayOperation::PassRaidResponse, 1);
+                match.ResolveRaid(2);
+                record(YakouReplayOperation::ResolveRaid, 2);
+                Check(match.Player(2).Field[0] &&
+                          match.Player(2).Field[0]->Hp() == 5 - (4 - reduction) &&
+                          match.ViewerSnapshot(1).at("Players")[1].at("FieldSlots")[0]
+                              .at("Hp") == 5 - (4 - reduction),
+                      "Blocker must reduce the raider's actual combat damage once");
+                auto const replay = ReplayYakou(proto, 1, decks, commands);
+                Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
+                      "Defensive blocker combat must replay deterministically");
             }
-            Check(match.Phase() == YakouPhase::AssignBlockers &&
-                      match.ActivePlayer() == 1 && match.Attacks()[0].Card == raider,
-                  "Defensive authored cards must reach a real raid");
-            auto const beforeWrongBlock = match.ServerStateHash();
-            Reject([&] { match.AssignBlockers(1, {{raider, blocker}}); });
-            Check(match.ServerStateHash() == beforeWrongBlock,
-                  "Attacking player cannot assign the defender's blocker");
-            match.AssignBlockers(2, {{raider, blocker}});
-            auto& assignment = commands.emplace_back();
-            assignment.Operation = YakouReplayOperation::AssignBlockers;
-            assignment.Player = 2;
-            assignment.Blockers = {{raider, blocker}};
-            match.PassRaidResponse(2);
-            record(YakouReplayOperation::PassRaidResponse, 2);
-            match.PassRaidResponse(1);
-            record(YakouReplayOperation::PassRaidResponse, 1);
-            match.ResolveRaid(2);
-            record(YakouReplayOperation::ResolveRaid, 2);
-            Check(match.Player(2).Field[0] &&
-                      match.Player(2).Field[0]->Hp() == 5 - (4 - reduction) &&
-                      match.ViewerSnapshot(1).at("Players")[1].at("FieldSlots")[0]
-                          .at("Hp") == 5 - (4 - reduction),
-                  "Blocker must reduce the raider's actual combat damage once");
-            auto const replay = ReplayYakou(proto, 1, decks, commands);
-            Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
-                  "Defensive blocker combat must replay deterministically");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 Deck(proto, {3007, 2005}), Deck(proto, {2001})};
@@ -405,7 +413,8 @@ int main()
             auto const replay = ReplayYakou(proto, 1, decks, {start, summon});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "2005 discard trigger must replay deterministically");
-        }
+        }();
+        [&]()
         {
             // A necromancy-paid 2005 must trigger after the counterspell
             // chain closes, rather than invalidate an otherwise legal cost.
@@ -482,7 +491,8 @@ int main()
             auto const replay = ReplayYakou(fixture, 1, decks, commands);
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "Deferred cost trigger must replay deterministically");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 SampleDeck(proto, 2, {3001, 3007, 3011, 3003}),
@@ -550,58 +560,62 @@ int main()
                  make(YakouReplayOperation::PassSpellResponse, 1), chooseSecond});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "3007 discard and 3011 spell selection must replay deterministically");
-        }
-        for (auto const& [deckIndex, materialDefinition, devourDefinition] :
-             std::vector<std::tuple<std::size_t, int, int>>{{0, 2001, 2008}, {2, 3003, 3005}})
+        }();
+        [&]()
         {
-            std::array<std::vector<int>, 2> const decks{
-                SampleDeck(proto, deckIndex, {materialDefinition, devourDefinition}),
-                SampleDeck(proto, 0, {})};
-            YakouMatch match(proto, 1, decks);
-            match.StartTurn(1);
-            int const material = match.Player(1).Hand[0];
-            int const devour = match.Player(1).Hand[1];
-            (void)match.SummonAndRunAutomaticTriggers(1, material, "Normal", {}, 0);
-            int const deckBefore = static_cast<int>(match.Player(1).Deck.size());
-            auto const beforeBadMaterial = match.ServerStateHash();
-            Reject([&] { (void)match.SummonAndRunAutomaticTriggers(
-                1, devour, "Devour", {match.Player(1).Hand[2]}, 0); });
-            Check(match.ServerStateHash() == beforeBadMaterial,
-                  "Devour cannot spend a hand card instead of a field monster");
-            (void)match.SummonAndRunAutomaticTriggers(1, devour, "Devour", {material}, 0);
-            Check(match.Player(1).Field[0] &&
-                      match.Player(1).Field[0]->InstanceId == devour &&
-                      std::find(match.Player(1).Graveyard.begin(),
-                                match.Player(1).Graveyard.end(), material) !=
-                          match.Player(1).Graveyard.end(),
-                  "Devour must put the material into graveyard and occupy its slot");
-            if (devourDefinition == 2008)
+            for (auto const& [deckIndex, materialDefinition, devourDefinition] :
+                 std::vector<std::tuple<std::size_t, int, int>>{{0, 2001, 2008}, {2, 3003, 3005}})
             {
-                Check(static_cast<int>(match.Player(1).Deck.size()) == deckBefore - 1,
-                      "2008 must mill one card after its actual Devour summon");
+                std::array<std::vector<int>, 2> const decks{
+                    SampleDeck(proto, deckIndex, {materialDefinition, devourDefinition}),
+                    SampleDeck(proto, 0, {})};
+                YakouMatch match(proto, 1, decks);
+                match.StartTurn(1);
+                int const material = match.Player(1).Hand[0];
+                int const devour = match.Player(1).Hand[1];
+                (void)match.SummonAndRunAutomaticTriggers(1, material, "Normal", {}, 0);
+                int const deckBefore = static_cast<int>(match.Player(1).Deck.size());
+                auto const beforeBadMaterial = match.ServerStateHash();
+                Reject([&] { (void)match.SummonAndRunAutomaticTriggers(
+                    1, devour, "Devour", {match.Player(1).Hand[2]}, 0); });
+                Check(match.ServerStateHash() == beforeBadMaterial,
+                      "Devour cannot spend a hand card instead of a field monster");
+                (void)match.SummonAndRunAutomaticTriggers(1, devour, "Devour", {material}, 0);
+                Check(match.Player(1).Field[0] &&
+                          match.Player(1).Field[0]->InstanceId == devour &&
+                          std::find(match.Player(1).Graveyard.begin(),
+                                    match.Player(1).Graveyard.end(), material) !=
+                              match.Player(1).Graveyard.end(),
+                      "Devour must put the material into graveyard and occupy its slot");
+                if (devourDefinition == 2008)
+                {
+                    Check(static_cast<int>(match.Player(1).Deck.size()) == deckBefore - 1,
+                          "2008 must mill one card after its actual Devour summon");
+                }
+                else
+                {
+                    Check(static_cast<int>(match.Player(1).Deck.size()) == deckBefore &&
+                              match.Player(1).Field[0]->Countdown == 2,
+                          "3005 must reduce its printed attack countdown after Devour");
+                }
+                YakouReplayCommand start;
+                start.Operation = YakouReplayOperation::StartTurn;
+                start.Player = 1;
+                YakouReplayCommand summon;
+                summon.Operation = YakouReplayOperation::SummonAndRunAutomaticTriggers;
+                summon.Player = 1;
+                summon.CardId = material;
+                summon.Method = "Normal";
+                auto eat = summon;
+                eat.CardId = devour;
+                eat.Method = "Devour";
+                eat.Cards = {material};
+                auto const replay = ReplayYakou(proto, 1, decks, {start, summon, eat});
+                Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
+                      "Authored Devour trigger must replay with identical final state");
             }
-            else
-            {
-                Check(static_cast<int>(match.Player(1).Deck.size()) == deckBefore &&
-                          match.Player(1).Field[0]->Countdown == 2,
-                      "3005 must reduce its printed attack countdown after Devour");
-            }
-            YakouReplayCommand start;
-            start.Operation = YakouReplayOperation::StartTurn;
-            start.Player = 1;
-            YakouReplayCommand summon;
-            summon.Operation = YakouReplayOperation::SummonAndRunAutomaticTriggers;
-            summon.Player = 1;
-            summon.CardId = material;
-            summon.Method = "Normal";
-            auto eat = summon;
-            eat.CardId = devour;
-            eat.Method = "Devour";
-            eat.Cards = {material};
-            auto const replay = ReplayYakou(proto, 1, decks, {start, summon, eat});
-            Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
-                  "Authored Devour trigger must replay with identical final state");
-        }
+        }();
+        [&]()
         {
             // 3006 is authored but absent from all three sample decks. A
             // copied test catalog puts it into a legal deck without changing
@@ -766,7 +780,8 @@ int main()
             auto const healedReplay = ReplayYakou(fixture, 1, decks, commands);
             Check(healedReplay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "3014 response choice and healing must replay exactly");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 Deck(proto, {2001, 2003}), Deck(proto, {2001})};
@@ -816,7 +831,8 @@ int main()
             auto const replay = ReplayYakou(proto, 1, decks, {start, summon, necro, choose});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "2003 necromancy and selected countdown effect must replay exactly");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 Deck(proto, {2001, 2007, 2009}), Deck(proto, {2001})};
@@ -895,7 +911,8 @@ int main()
             auto const replay = ReplayYakou(proto, 1, decks, commands);
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "2007 cost, conditioned raid damage and turn order must replay exactly");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 Deck(proto, {2001, 2009, 3013}), Deck(proto, {2001})};
@@ -960,40 +977,44 @@ int main()
                 {start, summon, cast, passTwo, passOne, paid, passTwo, passOne, choose});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "3013 paid response and private salvage must replay exactly");
-        }
-        for (auto const& [deckIndex, definition] :
-             std::vector<std::pair<std::size_t, int>>{{0, 3001}, {1, 4001}})
+        }();
+        [&]()
         {
-            std::array<std::vector<int>, 2> const decks{
-                SampleDeck(proto, deckIndex, {definition}), SampleDeck(proto, 0, {})};
-            YakouMatch match(proto, 1, decks);
-            match.StartTurn(1);
-            int const card = match.Player(1).Hand[0];
-            int const deckBefore = static_cast<int>(match.Player(1).Deck.size());
-            auto const hashBefore = match.ServerStateHash();
-            Reject([&] { (void)match.SummonAndRunAutomaticTriggers(
-                2, card, "Normal", {}, 0); });
-            Check(match.ServerStateHash() == hashBefore,
-                  "Opponent cannot summon the authored mill monster");
-            (void)match.SummonAndRunAutomaticTriggers(1, card, "Normal", {}, 0);
-            Check(match.Player(1).Field[0] &&
-                      match.Player(1).Field[0]->InstanceId == card &&
-                      static_cast<int>(match.Player(1).Deck.size()) == deckBefore - 1 &&
-                      match.Player(1).Graveyard.size() == 1 &&
-                      match.ViewerSnapshot(2).at("Players")[0].at("Graveyard").size() == 1,
-                  "Authored mill monster must move one own deck card into public graveyard");
-            YakouReplayCommand start;
-            start.Operation = YakouReplayOperation::StartTurn;
-            start.Player = 1;
-            YakouReplayCommand summon;
-            summon.Operation = YakouReplayOperation::SummonAndRunAutomaticTriggers;
-            summon.Player = 1;
-            summon.CardId = card;
-            summon.Method = "Normal";
-            auto const replay = ReplayYakou(proto, 1, decks, {start, summon});
-            Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
-                  "Authored mill monster must replay with the same hidden deck order");
-        }
+            for (auto const& [deckIndex, definition] :
+                 std::vector<std::pair<std::size_t, int>>{{0, 3001}, {1, 4001}})
+            {
+                std::array<std::vector<int>, 2> const decks{
+                    SampleDeck(proto, deckIndex, {definition}), SampleDeck(proto, 0, {})};
+                YakouMatch match(proto, 1, decks);
+                match.StartTurn(1);
+                int const card = match.Player(1).Hand[0];
+                int const deckBefore = static_cast<int>(match.Player(1).Deck.size());
+                auto const hashBefore = match.ServerStateHash();
+                Reject([&] { (void)match.SummonAndRunAutomaticTriggers(
+                    2, card, "Normal", {}, 0); });
+                Check(match.ServerStateHash() == hashBefore,
+                      "Opponent cannot summon the authored mill monster");
+                (void)match.SummonAndRunAutomaticTriggers(1, card, "Normal", {}, 0);
+                Check(match.Player(1).Field[0] &&
+                          match.Player(1).Field[0]->InstanceId == card &&
+                          static_cast<int>(match.Player(1).Deck.size()) == deckBefore - 1 &&
+                          match.Player(1).Graveyard.size() == 1 &&
+                          match.ViewerSnapshot(2).at("Players")[0].at("Graveyard").size() == 1,
+                      "Authored mill monster must move one own deck card into public graveyard");
+                YakouReplayCommand start;
+                start.Operation = YakouReplayOperation::StartTurn;
+                start.Player = 1;
+                YakouReplayCommand summon;
+                summon.Operation = YakouReplayOperation::SummonAndRunAutomaticTriggers;
+                summon.Player = 1;
+                summon.CardId = card;
+                summon.Method = "Normal";
+                auto const replay = ReplayYakou(proto, 1, decks, {start, summon});
+                Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
+                      "Authored mill monster must replay with the same hidden deck order");
+            }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 Deck(proto, {2009}), Deck(proto, {2001})};
@@ -1035,7 +1056,8 @@ int main()
                                             {start, cast, passTwo, passOne});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "2009 spell resolution must replay with identical hidden deck order");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 SampleDeck(proto, 1, {4001, 4007}), SampleDeck(proto, 0, {})};
@@ -1087,33 +1109,37 @@ int main()
                                             {start, summon, cast, passTwo, passOne, choose});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "4007 mill and countdown selection must replay deterministically");
-        }
-        for (int definition : {4008, 4009})
+        }();
+        [&]()
         {
-            // Both authored vanilla monsters share the normal-summon path.
-            YakouMatch match(proto, 1,
-                {SampleDeck(proto, 2, {definition}), SampleDeck(proto, 0, {})});
-            int const card = match.Player(1).Hand[0];
-            auto const beforeTurn = match.ServerStateHash();
-            Reject([&] { match.Summon(1, card, "Normal", {}, 0); });
-            Check(match.ServerStateHash() == beforeTurn,
-                  "Vanilla summon before turn start must reject atomically");
-            match.StartTurn(1);
-            auto const beforeCost = match.ServerStateHash();
-            Reject([&] { match.Summon(1, card, "Normal", {match.Player(1).Hand[1]}, 0); });
-            Check(match.ServerStateHash() == beforeCost,
-                  "Vanilla normal summon cannot charge an unauthored material");
-            match.Summon(1, card, "Normal", {}, 0);
-            Check(match.Player(1).Field[0] &&
-                      match.Player(1).Field[0]->InstanceId == card &&
-                      std::find(match.Player(1).Hand.begin(), match.Player(1).Hand.end(), card) ==
-                          match.Player(1).Hand.end(),
-                  "Vanilla monster must move from hand into its field slot");
-            auto const beforeDuplicate = match.ServerStateHash();
-            Reject([&] { match.Summon(1, card, "Normal", {}, 1); });
-            Check(match.ServerStateHash() == beforeDuplicate,
-                  "Already summoned vanilla card must reject atomically");
-        }
+            for (int definition : {4008, 4009})
+            {
+                // Both authored vanilla monsters share the normal-summon path.
+                YakouMatch match(proto, 1,
+                    {SampleDeck(proto, 2, {definition}), SampleDeck(proto, 0, {})});
+                int const card = match.Player(1).Hand[0];
+                auto const beforeTurn = match.ServerStateHash();
+                Reject([&] { match.Summon(1, card, "Normal", {}, 0); });
+                Check(match.ServerStateHash() == beforeTurn,
+                      "Vanilla summon before turn start must reject atomically");
+                match.StartTurn(1);
+                auto const beforeCost = match.ServerStateHash();
+                Reject([&] { match.Summon(1, card, "Normal", {match.Player(1).Hand[1]}, 0); });
+                Check(match.ServerStateHash() == beforeCost,
+                      "Vanilla normal summon cannot charge an unauthored material");
+                match.Summon(1, card, "Normal", {}, 0);
+                Check(match.Player(1).Field[0] &&
+                          match.Player(1).Field[0]->InstanceId == card &&
+                          std::find(match.Player(1).Hand.begin(), match.Player(1).Hand.end(), card) ==
+                              match.Player(1).Hand.end(),
+                      "Vanilla monster must move from hand into its field slot");
+                auto const beforeDuplicate = match.ServerStateHash();
+                Reject([&] { match.Summon(1, card, "Normal", {}, 1); });
+                Check(match.ServerStateHash() == beforeDuplicate,
+                      "Already summoned vanilla card must reject atomically");
+            }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 SampleDeck(proto, 1, {2001, 4002, 4003, 4005, 4006, 4001, 4001}),
@@ -1149,7 +1175,8 @@ int main()
             (void)insufficient.SummonAndRunAutomaticTriggers(1, source, "Discard", {cost}, 0);
             Check(insufficient.PendingEffects().empty(),
                   "Conditional salvage must not queue below the post-cost graveyard threshold");
-        }
+        }();
+        [&]()
         {
             YakouMatch discarded(proto, 1,
                 {SampleDeck(proto, 1, {4003, 2001}), SampleDeck(proto, 0, {})});
@@ -1181,7 +1208,8 @@ int main()
                       necromantic.Player(1).Deck.size() == beforeSummonDeck - 1 &&
                       necromantic.PendingEffects().empty(),
                   "Necromancy-summoned pursuer must exile two costs and automatically mill one");
-        }
+        }();
+        [&]()
         {
             auto match = YakouMatch(proto, 1,
                 {SampleDeck(proto, 1, {2001, 4006, 4003, 4005, 4007, 2002, 2001}),
@@ -1219,7 +1247,8 @@ int main()
                 1, failedSpell, 64, {onlyMaterial}); });
             Check(insufficient.ServerStateHash() == unchanged,
                   "No eligible post-payment monster must reject without spending necromancy cost");
-        }
+        }();
+        [&]()
         {
             auto fixture = proto;
             auto& guardCards = fixture.Decks["Decks"][3]["Cards"];
@@ -1255,7 +1284,8 @@ int main()
             Check(std::find(match.Player(1).Hand.begin(), match.Player(1).Hand.end(), selected) !=
                       match.Player(1).Hand.end(),
                   "Selected spell must move from graveyard into its owner's hand");
-        }
+        }();
+        [&]()
         {
             YakouMatch match(proto, 1,
                 {SampleDeck(proto, 2, {4008, 4013, 4009, 3016, 3007}),
@@ -1279,7 +1309,8 @@ int main()
             Check(match.Phase() == YakouPhase::AssignBlockers &&
                       match.Attacks().size() == 1 && match.Attacks()[0].Card == monster,
                   "A freshly summoned monster may raid when server countdown reaches zero");
-        }
+        }();
+        [&]()
         {
             YakouMatch match(proto, 1,
                 {SampleDeck(proto, 3, {4008, 4015}),
@@ -1316,7 +1347,8 @@ int main()
             (void)match.ResolveSelectedEffectAndRunAutomaticTriggers(1, patient);
             Check(match.Player(1).Field[0]->Damage == 0 && match.PendingEffects().empty(),
                   "Selected monster must heal exactly the available two damage");
-        }
+        }();
+        [&]()
         {
             YakouMatch match(proto, 1,
                 {SampleDeck(proto, 2, {4008, 4010, 4014, 3005, 3007}),
@@ -1352,34 +1384,38 @@ int main()
             match.BeginRaid(1);
             Check(match.Attacks().size() == 2,
                   "Both server-ready monsters must join the declared raid");
-        }
-        for (auto const& [deckIndex, materialDefinition, devourDefinition] :
-             std::vector<std::tuple<std::size_t, int, int>>{{1, 4001, 4004}, {2, 4008, 4011}})
+        }();
+        [&]()
         {
-            YakouMatch match(proto, 1,
-                {SampleDeck(proto, deckIndex, {materialDefinition, devourDefinition}),
-                 SampleDeck(proto, 0, {})});
-            match.StartTurn(1);
-            int const material = match.Player(1).Hand[0];
-            int const devour = match.Player(1).Hand[1];
-            (void)match.SummonAndRunAutomaticTriggers(1, material, "Normal", {}, 0);
-            int const inheritedAttack = match.Player(1).Field[0]->Attack();
-            int const inheritedHp = match.Player(1).Field[0]->MaxHp();
-            (void)match.SummonAndRunAutomaticTriggers(1, devour, "Devour", {material}, 0);
-            auto const& unit = *match.Player(1).Field[0];
-            auto const definition = std::find_if(proto.Cards["Cards"].begin(),
-                proto.Cards["Cards"].end(), [&](Json const& card) {
-                    return card.at("Id") == devourDefinition;
-                });
-            Check(definition != proto.Cards["Cards"].end() &&
-                      unit.InstanceId == devour && unit.WasDevourSummoned &&
-                      unit.Attack() == definition->at("Attack").get<int>() + inheritedAttack &&
-                      unit.MaxHp() == definition->at("MaxHp").get<int>() + inheritedHp &&
-                      unit.Countdown == definition->at("AttackInterval").get<int>() - 1 &&
-                      std::find(match.Player(1).Graveyard.begin(), match.Player(1).Graveyard.end(), material) !=
-                          match.Player(1).Graveyard.end(),
-                  "Authored devour must inherit printed stats before self countdown reduction");
-        }
+            for (auto const& [deckIndex, materialDefinition, devourDefinition] :
+                 std::vector<std::tuple<std::size_t, int, int>>{{1, 4001, 4004}, {2, 4008, 4011}})
+            {
+                YakouMatch match(proto, 1,
+                    {SampleDeck(proto, deckIndex, {materialDefinition, devourDefinition}),
+                     SampleDeck(proto, 0, {})});
+                match.StartTurn(1);
+                int const material = match.Player(1).Hand[0];
+                int const devour = match.Player(1).Hand[1];
+                (void)match.SummonAndRunAutomaticTriggers(1, material, "Normal", {}, 0);
+                int const inheritedAttack = match.Player(1).Field[0]->Attack();
+                int const inheritedHp = match.Player(1).Field[0]->MaxHp();
+                (void)match.SummonAndRunAutomaticTriggers(1, devour, "Devour", {material}, 0);
+                auto const& unit = *match.Player(1).Field[0];
+                auto const definition = std::find_if(proto.Cards["Cards"].begin(),
+                    proto.Cards["Cards"].end(), [&](Json const& card) {
+                        return card.at("Id") == devourDefinition;
+                    });
+                Check(definition != proto.Cards["Cards"].end() &&
+                          unit.InstanceId == devour && unit.WasDevourSummoned &&
+                          unit.Attack() == definition->at("Attack").get<int>() + inheritedAttack &&
+                          unit.MaxHp() == definition->at("MaxHp").get<int>() + inheritedHp &&
+                          unit.Countdown == definition->at("AttackInterval").get<int>() - 1 &&
+                          std::find(match.Player(1).Graveyard.begin(), match.Player(1).Graveyard.end(), material) !=
+                              match.Player(1).Graveyard.end(),
+                      "Authored devour must inherit printed stats before self countdown reduction");
+            }
+        }();
+        [&]()
         {
             YakouMatch match(proto, 1,
                 {SampleDeck(proto, 2, {4008}), SampleDeck(proto, 3, {4016})});
@@ -1403,7 +1439,8 @@ int main()
             match.ResolveRaid(2);
             Check(match.Player(2).Field[0] && match.Player(2).Field[0]->Damage == 1,
                   "Stone-wall blocker must reduce three incoming combat damage by two");
-        }
+        }();
+        [&]()
         {
             auto match = YakouMatch(proto, 1,
                 {SampleDeck(proto, 0, {2001}), SampleDeck(proto, 3, {4008, 4018})});
@@ -1449,7 +1486,8 @@ int main()
             match.ResolveRaid(2);
             Check(match.Player(2).Field[0] && match.Player(2).Field[0]->Damage == 0,
                   "Authored all-blocker response must prevent first combat damage");
-        }
+        }();
+        [&]()
         {
             std::array<std::vector<int>, 2> const decks{
                 SampleDeck(proto, 2, {4008, 4012, 4009, 4013, 3007}),
@@ -1517,7 +1555,8 @@ int main()
             Check(ReplayYakou(proto, 1, decks, replay).FinalState.ServerStateHash() ==
                       match.ServerStateHash(),
                   "Two-target spell must replay deterministically");
-        }
+        }();
+        [&]()
         {
             auto counterDeck = SampleDeck(proto, 1, {4001, 4007});
             counterDeck.pop_back();
@@ -1565,7 +1604,8 @@ int main()
                       std::any_of(match.Journal().begin(), match.Journal().end(),
                           [](std::string const& entry) { return entry.starts_with("SpellNegated:"); }),
                   "Necromancy counterspell must negate the answered spell effect");
-        }
+        }();
+        [&]()
         {
             auto match = YakouMatch(proto, 1,
                 {SampleDeck(proto, 0, {2001}),
@@ -1631,7 +1671,8 @@ int main()
             match.ResolveRaid(2);
             Check(match.Player(2).Field[0] && match.Player(2).Field[0]->Damage == 0,
                   "New blocker must receive the authored first-damage reduction");
-        }
+        }();
+        [&]()
         {
             auto guardDeck = SampleDeck(proto, 3, {4019});
             guardDeck.pop_back();
@@ -1662,7 +1703,8 @@ int main()
             match.ResolveRaid(2);
             Check(match.Player(2).Field[1] && match.Player(2).Field[1]->Damage == 2,
                   "Mirror guardian must reduce only the blocked raider's current combat attack");
-        }
+        }();
+        [&]()
         {
             // Keep the cross-platform replay fixture independent of changing
             // presentation-only description arguments in the authored catalog.
@@ -1731,7 +1773,8 @@ int main()
             Check(privateVariant.FinalState.ViewerSnapshot(1) == original.FinalState.ViewerSnapshot(1) &&
                       privateVariant.FinalState.ServerStateHash() != original.FinalState.ServerStateHash(),
                   "Replay hash must include private state even though viewer snapshots do not");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2001, 2008, 3008, 3007, 2009}, {2002, 2004});
             auto const one = match.ViewerSnapshot(1);
@@ -1767,7 +1810,8 @@ int main()
                       visible.at("Players")[0].at("FieldSlots")[2].at("Id") == card &&
                       visible.at("Players")[0].at("FieldSlots")[2].at("AttackCounter") == 2,
                   "Public field cards and fixed slots must be projected to either viewer");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {}, {});
             for (int step = 0; step < 100 && match.Phase() != YakouPhase::Finished; ++step)
@@ -1782,7 +1826,8 @@ int main()
             Check(match.Phase() == YakouPhase::Finished && match.WinnerPlayer() == 1 &&
                       match.ViewerSnapshot(1).at("WinnerPlayerId") == 1,
                   "Deck exhaustion must finish the game and identify the opposing winner");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2001, 2008, 3008, 3007, 2009}, {});
             Check(match.Player(1).Hand.size() == 5 && match.Player(1).Ki == 3,
@@ -1839,7 +1884,8 @@ int main()
             match.BeginRaid(1);
             Check(match.Phase() == YakouPhase::TurnStart && match.ActivePlayer() == 2,
                   "No-ready-attacker turn should pass");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2001, 3007, 2002, 2005, 2009}, {});
             match.StartTurn(1);
@@ -1866,7 +1912,8 @@ int main()
                       match.Player(1).NormalSummons == 1 &&
                       match.Player(1).Field[3]->Countdown == 2,
                   "Necromancy paid into Exile and did not use normal summon");
-        }
+        }();
+        [&]()
         {
             auto changed = proto;
             for (auto& card : changed.Cards["Cards"])
@@ -1884,7 +1931,8 @@ int main()
                       match.Player(1).Field[0]->MaxHp() == 6 &&
                       match.Player(1).Graveyard.size() == 3,
                   "Devour 2 must use two distinct allies");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2001, 2008, 2004, 2005, 2009}, {});
             match.StartTurn(1);
@@ -1918,7 +1966,8 @@ int main()
             match.Redraw(1, {hand[4]});
             Check(match.Player(1).Ki == 0, "Redraw Ki cost");
             Reject([&] { match.Redraw(1, {match.Player(1).Hand[0]}); });
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2005, 3007, 2001, 2009, 2002},
                                      {2001, 2005, 2009, 2002, 2007});
@@ -1959,7 +2008,8 @@ int main()
                       match.Player(2).Field[4]->Hp() == 1 &&
                       match.Player(2).Life == 19,
                   "Sequential battle, persistent damage and unblocked hero hit");
-        }
+        }();
+        [&]()
         {
             // Raid-trigger attack bonuses and blocker-trigger damage reduction
             // must affect this combat before simultaneous damage is applied.
@@ -2013,7 +2063,8 @@ int main()
                 Check(match.PendingEffects().empty(),
                       "Resolved combat-only triggers must not remain queued");
             }
-        }
+        }();
+        [&]()
         {
             // Unknown combat trigger operations must be rejected without any
             // damage, turn advancement or partial trigger consumption.
@@ -2046,7 +2097,8 @@ int main()
             Check(match.ServerStateHash() == before &&
                       match.Phase() == YakouPhase::RaidResponse,
                   "Unsupported combat effect must fail before any state mutation");
-        }
+        }();
+        [&]()
         {
             // Use the real card 2102 kill-trigger shape on a short-countdown
             // normal monster fixture to exercise the combat event without
@@ -2128,7 +2180,8 @@ int main()
                                    { return line.find("CombatKillCountdown:") == 0; }),
                       "No combat-kill effect should resolve without a destroyed enemy");
             }
-        }
+        }();
+        [&]()
         {
             // The devoured source is in the graveyard when its effect resolves;
             // its event context must still identify the actual consuming monster.
@@ -2154,7 +2207,8 @@ int main()
                   "The graveyard source effect must adjust only its consuming monster");
             match.ResolvePendingEffect(1); // Consuming monster's own authored mill.
             Check(match.PendingEffects().empty(), "Both distinct devour triggers should resolve");
-        }
+        }();
+        [&]()
         {
             // A while-on-field passive comes from the defender's authored
             // definition; it permits two distinct attackers in one raid.
@@ -2189,7 +2243,8 @@ int main()
             match.AssignBlockers(2, {{hand[0], blocker}, {hand[1], blocker}});
             Check(match.Attacks()[0].Blocker == blocker && match.Attacks()[1].Blocker == blocker,
                   "Both attackers must be assignable to the two-block defender");
-        }
+        }();
+        [&]()
         {
             auto changed = proto;
             auto& cards = changed.Decks["Decks"][0]["Cards"];
@@ -2215,7 +2270,8 @@ int main()
             Check(match.Player(1).Hand == hand && !match.Player(1).Field[0] &&
                       match.Player(1).NormalSummons == 0,
                   "Unsupported passive must reject a summon before any state change");
-        }
+        }();
+        [&]()
         {
             // Authoritative effect resolution: two-card mill and targeted timer
             // reduction must apply only after an accepted resolution command.
@@ -2250,7 +2306,8 @@ int main()
             Check(match.Player(1).Field[0]->Countdown ==
                       std::max(0, previous - 1) && match.PendingEffects().empty(),
                   "Friendly target countdown must decrease and consume trigger");
-        }
+        }();
+        [&]()
         {
             // Separately defined cards sharing an authored name key share the
             // same name-scoped effect allowance, even if their IDs differ.
@@ -2276,7 +2333,8 @@ int main()
             Reject([&] { match.ResolvePendingEffect(1, hand[0]); });
             Check(match.Player(1).Field[0]->Countdown == before && !match.PendingEffects().empty(),
                   "Shared-name effect limit rejection must leave state and trigger intact");
-        }
+        }();
+        [&]()
         {
             // Declining an optional trigger is not an activation and must not
             // consume that printed card name's per-turn effect allowance.
@@ -2299,7 +2357,8 @@ int main()
             match.ResolvePendingEffect(1, hand[0]);
             Check(match.Player(1).Field[0]->Countdown == 0 && match.PendingEffects().empty(),
                   "A declined optional effect must not prevent a later valid activation");
-        }
+        }();
+        [&]()
         {
             // Salvage is validated against the authoritative graveyard and the
             // authored monster/archetype filters, not client-supplied card data.
@@ -2335,14 +2394,16 @@ int main()
                       std::find(match.Player(1).Graveyard.begin(), match.Player(1).Graveyard.end(), hand[4]) ==
                           match.Player(1).Graveyard.end() && match.PendingEffects().empty(),
                   "Valid salvage must move the selected authored monster to hand");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2004, 2001, 2009, 3007, 2002}, {});
             match.StartTurn(1);
             match.Summon(1, match.Player(1).Hand[0], "Normal", {}, 0);
             Check(match.PendingEffects().empty(),
                   "An unmet authored graveyard condition must not enqueue a trigger");
-        }
+        }();
+        [&]()
         {
             auto match = Make(proto, {2001, 2004, 2009, 3007, 2002}, {});
             match.StartTurn(1);
@@ -2359,7 +2420,8 @@ int main()
             Check(std::find(match.Player(1).Hand.begin(), match.Player(1).Hand.end(), selected) !=
                       match.Player(1).Hand.end() && match.PendingEffects().empty(),
                   "Conditional salvage must move only the selected legal card");
-        }
+        }();
+        [&]()
         {
             auto changed = proto;
             for (auto& card : changed.Cards["Cards"])
@@ -2377,7 +2439,8 @@ int main()
             Check(match.Player(1).Hand == hand && !match.Player(1).Field[0] &&
                       match.Player(1).NormalSummons == 0 && match.Journal() == journal,
                   "A late unsupported trigger condition must roll back the entire summon");
-        }
+        }();
+        [&]()
         {
             // Future authored costs must not be ignored by a partially
             // implemented operation or its candidate-query path.
@@ -2399,7 +2462,8 @@ int main()
             Check(match.Player(1).Deck == deck && match.Player(1).Graveyard.empty() &&
                       match.PendingEffects().size() == 1,
                   "An unsupported authored cost must not be silently omitted");
-        }
+        }();
+        [&]()
         {
             // The authored deck-top choice is exercised in a local trigger
             // fixture until spell activation and its response window exist.
@@ -2460,7 +2524,8 @@ int main()
                       remaining.back() == deck[2] && match.Player(1).Hand.back() == deck[1] &&
                       match.PendingEffects().empty(),
                   "Unchosen cards must reach the deck bottom in their original order");
-        }
+        }();
+        [&]()
         {
             // Exercise the authored manifestation countdown operation while
             // keeping its original action intact in a local trigger fixture.
@@ -2488,7 +2553,8 @@ int main()
             match.ResolvePendingEffect(1);
             Check(match.Player(1).Field[0]->Countdown == 1 && match.PendingEffects().empty(),
                   "Authored set-countdown operation must apply to the same field instance");
-        }
+        }();
+        [&]()
         {
             // Damage originates in actual simultaneous combat, then healing
             // reduces accumulated damage without restoring beyond printed HP.
@@ -2539,7 +2605,8 @@ int main()
             match.ResolvePendingEffect(1, hand[0]);
             Check(match.Player(1).Field[0]->Damage == 0 && match.Player(1).Field[0]->Hp() == 3,
                   "Healing must remove accumulated damage without overhealing");
-        }
+        }();
+        [&]()
         {
             // The resolver must never silently treat an unsupported authored
             // operation (Salvage) as an empty effect.
@@ -2559,7 +2626,8 @@ int main()
             Check(match.PendingEffects().size() == count &&
                       match.Player(1).Graveyard.size() == graveCount,
                   "Unsupported effect must fail without mutations");
-        }
+        }();
+        [&]()
         {
             // A no-cost main-phase spell must enter the effect queue through a
             // real hand instance and preserve server authority throughout.
@@ -2598,7 +2666,8 @@ int main()
             Reject([&] { match.ActivateMainSpell(1, repeat); });
             Check(match.ServerStateHash() == beforeLimit,
                   "Printed card-name per-turn spell limit must reject duplicate activation");
-        }
+        }();
+        [&]()
         {
             // Targeted main spells reuse the existing server-owned target
             // candidate/validation path rather than accepting a supplied ID.
@@ -2626,7 +2695,8 @@ int main()
             Check(match.PendingEffects().empty() &&
                       match.Player(1).Field[0]->Countdown == 1,
                   "Targeted main spell must apply only to a validated field card");
-        }
+        }();
+        [&]()
         {
             // The replay records the actual spell activation and effect
             // resolution; repeated same-name activation remains a rejected
@@ -2653,7 +2723,8 @@ int main()
                       first.FinalState.ServerStateHash() ==
                           again.FinalState.ServerStateHash(),
                   "Main spell replay must preserve deterministic acceptance and rejection");
-        }
+        }();
+        [&]()
         {
             // The authored map pays one other hand card before revealing the
             // top three only to its controller. Invalid costs roll back.
@@ -2697,7 +2768,8 @@ int main()
             auto const replay = ReplayYakou(proto, 1, decks, {start, cast, choose});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "Paid map activation and choice must replay deterministically");
-        }
+        }();
+        [&]()
         {
             // Paid main spells pay at activation, then wait for opponent
             // priority. A private deck choice is created only after passes.
@@ -2766,7 +2838,8 @@ int main()
                       !countered.ViewerSnapshot(1).contains("PendingSelection") &&
                       countered.Player(1).Graveyard.size() == 2,
                   "Negated paid spell keeps its cost but creates no private choice");
-        }
+        }();
+        [&]()
         {
             // The enemy spell's accepted target event activates 3009 before
             // resolution. Card 3017 may then protect that exact own target.
@@ -2899,7 +2972,8 @@ int main()
             auto const replay = ReplayYakou(targetedProto, 1, replayDecks, replayCommands);
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "3009 target declaration and 3017 protection must replay exactly");
-        }
+        }();
+        [&]()
         {
             // Card 2101 needs an explicit HyakkiYagyo graveyard payment in
             // raid priority. Only lethal post-reduction damage can pierce.
@@ -3202,7 +3276,8 @@ int main()
                       std::find(damagedFixture.Journal().begin(), damagedFixture.Journal().end(),
                                 "PiercingDamage:2") != damagedFixture.Journal().end(),
                   "4 attack against a wounded 2-HP blocker must pierce two");
-        }
+        }();
+        [&]()
         {
             // Card 3015 waives one failed manifestation condition this turn,
             // but its discard cost and the manifestation's Ki still apply.
@@ -3275,7 +3350,8 @@ int main()
                       match.ViewerSnapshot(1).at("Players")[0]
                           .at("ManifestConditionWaivers") == 0,
                   "3015 must consume the waiver and preserve printed Ki cost");
-        }
+        }();
+        [&]()
         {
             // Card 2012 persists through turns and consumes its shield only
             // when the chosen monster actually receives positive damage.
@@ -3425,7 +3501,8 @@ int main()
             Check(noHit.ViewerSnapshot(1).at("Players")[0].at("FieldSlots")[0]
                       .at("NextDamageShield") == 2,
                   "Zero incoming damage must not consume 2012 protection");
-        }
+        }();
+        [&]()
         {
             // A free main-phase spell waits for both players to pass before
             // resolving. The wrong priority must not mutate any private state.
@@ -3483,7 +3560,8 @@ int main()
             Reject([&] { match.BeginSpellResponse(1, match.Player(1).Hand[0]); });
             Check(match.ServerStateHash() == used,
                   "Negated spell must still consume its card-name per-turn allowance");
-        }
+        }();
+        [&]()
         {
             // A counterspell can itself be countered. Resolution is LIFO:
             // the second counter cancels the first, then the original mills.
@@ -3539,7 +3617,8 @@ int main()
                 {start, cast, counter, counterCounter, passTwo, passOne});
             Check(replay.FinalState.ServerStateHash() == match.ServerStateHash(),
                   "Nested counterspell sequence must replay deterministically");
-        }
+        }();
+        [&]()
         {
             // With no response, the server resolves the original spell after
             // the required two passes, and only then applies its effect.
@@ -3557,7 +3636,8 @@ int main()
                       match.Player(1).Deck.size() == before - 2 &&
                       match.PendingEffects().empty(),
                   "Unanswered spell must resolve after double-pass");
-        }
+        }();
+        [&]()
         {
             // Server-private replay reconstructs the same priority/negation
             // sequence and rejected commands without changing the match hash.
@@ -3589,7 +3669,8 @@ int main()
                       first.FinalState.Phase() == YakouPhase::Main &&
                       first.FinalState.ServerStateHash() == again.FinalState.ServerStateHash(),
                   "Chain replay must preserve invalid priority, paid response and closure");
-        }
+        }();
+        [&]()
         {
             // The defender's free spell 3016 must resolve after response
             // priority, then reduce only the first combat damage this raid.
@@ -3664,8 +3745,8 @@ int main()
                           match.Player(2).Graveyard.size() == 1,
                       "Without the shield, four damage destroys the 3-HP blocker");
             }
-        }
-
+        }();
+        [&]()
         {
             // Three authored, paid defensive response spells share a real
             // two-turn preparation: defender mills two cards for Necromancy,
@@ -3834,7 +3915,8 @@ int main()
                       one.FinalState.ServerStateHash() == two.FinalState.ServerStateHash(),
                       "Paid raid response replay must be deterministic and atomic");
             }
-        }
+        }();
+        [&]()
         {
             // Multi-link raid chain: 3016 shield then 2011 attack debuff.
             // The second defender response requires the active player to
@@ -3975,7 +4057,8 @@ int main()
                           again.FinalState.ServerStateHash(),
                       "Multi-link raid replay must deterministically reject invalid priority");
             }
-        }
+        }();
+        [&]()
         {
             // An authored untargeted summon trigger is safe to drain without
             // a player choice, including its exact deck/graveyard mutation.
@@ -4012,7 +4095,8 @@ int main()
                   "Automatic Self countdown must resolve after Devour");
             Check(match.ResolveAutomaticTriggers(64) == 0,
                   "Empty automatic queue should be a valid no-op");
-        }
+        }();
+        [&]()
         {
             // A discarded 2005 queues Mill, followed by a user-targeted
             // healing effect. Drain only the deterministic prefix and do
@@ -4073,7 +4157,8 @@ int main()
             Check(rejected.ResolveAutomaticTriggers(1) == 1 &&
                   rejected.PendingEffects().size() == 1,
                   "A bounded one-effect prefix must still commit independently");
-        }
+        }();
+        [&]()
         {
             // Replay makes both successful automatic drains and failed budgets
             // reproducible without exposing hidden deck identities to clients.
@@ -4105,7 +4190,8 @@ int main()
                   once.FinalState.PendingEffects().empty() &&
                   once.FinalState.ServerStateHash() == again.FinalState.ServerStateHash(),
                   "Automatic trigger replay must be deterministic with atomic rejection");
-        }
+        }();
+        [&]()
         {
             // New action boundary: summoning 2001 immediately drains authored
             // untargeted Mill, while legacy Summon remains explicitly manual.
@@ -4136,7 +4222,8 @@ int main()
             Reject([&] { (void)match.SummonAndRunAutomaticTriggers(1, hand[0], "Normal", {}, 2); });
             Check(match.ServerStateHash() == beforeRepeat,
                   "Invalid repeated summon must preserve full canonical state");
-        }
+        }();
+        [&]()
         {
             // A user-selected trigger blocks the new boundary only after
             // deterministic earlier triggers were executed. Manual target
@@ -4168,7 +4255,8 @@ int main()
             Check(match.ResolveSelectedEffectAndRunAutomaticTriggers(1, hand[0]) == 0 &&
                   match.PendingEffects().empty(),
                   "Explicit authorized target should resolve and drain remainder");
-        }
+        }();
+        [&]()
         {
             // An action is not committed if a later automatic trigger fails,
             // even if the source/card payment would otherwise have succeeded.
@@ -4186,7 +4274,8 @@ int main()
                   match.Player(1).Field[0] == std::nullopt &&
                   match.PendingEffects().empty(),
                   "Automatic trigger failure must roll back its originating summon");
-        }
+        }();
+        [&]()
         {
             // Atomic action-boundary commands are replayable without changing
             // old explicit-command replay behavior or private hash semantics.
@@ -4218,7 +4307,7 @@ int main()
                   first.FinalState.ServerStateHash() ==
                       second.FinalState.ServerStateHash(),
                   "Action-boundary replay must preserve deterministic acceptance and rollback");
-        }
+        }();
         std::cout << "Yakou special summons, Ki, manifest and blocker raids passed\n";
         return 0;
     }
