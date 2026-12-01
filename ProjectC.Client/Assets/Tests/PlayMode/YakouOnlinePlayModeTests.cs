@@ -313,6 +313,7 @@ namespace ProjectC.Tests
             yield return null;
             Assert.IsTrue(_battle.GetComponent<YakouBattlePresenter>().Bind("OpponentHandImage", out CardZoneView enemyHand));
             Assert.IsTrue(enemyHand.Widgets.All(widget => widget.Hidden && widget.Card == null));
+            AssertLegacyResourcesHidden(_battle);
             yield return Capture("alpha02-local-first-screen");
             typeof(ClientApp).GetProperty("Network").GetSetMethod(true).Invoke(app, new object[] { b });
             _battle.SetActive(false);
@@ -342,7 +343,18 @@ namespace ProjectC.Tests
             yield return Until(() => !a.Yakou.Busy &&
                 (int?)a.Yakou.State["Players"][0]["FieldSlots"][summonSlot]?["Id"] == summonedId);
             Assert.IsTrue(_battle.GetComponent<YakouBattlePresenter>().Bind("OwnFieldImage", out CardZoneView alphaField));
-            Assert.IsTrue(alphaField.Widgets.Any(widget => widget.Card?.Id == summonedId));
+            var summoned = alphaField.Widgets.Single(widget => widget.Card?.Id == summonedId);
+            var effects = _battle.GetComponent<BattlePresenter>().Effects;
+            yield return Until(() => effects.ActiveSummons == 1);
+            Assert.IsTrue(effects.Bind("DragVisualRootImage", out RectTransform motionLayer));
+            var flight = motionLayer.GetComponentsInChildren<CardWidget>().First(widget => widget.Card?.Id == summonedId);
+            Assert.Greater(Vector3.Distance(flight.WorldCenter, summoned.WorldCenter), 0.01f);
+            Assert.AreEqual(0, summoned.GetComponent<CanvasGroup>().alpha);
+            yield return RecordMotionFrames("alpha02-summon", .83f);
+            yield return Until(() => effects.ActiveSummons == 0);
+            Assert.AreEqual(1, summoned.GetComponent<CanvasGroup>().alpha);
+            Assert.IsEmpty(motionLayer.GetComponentsInChildren<CardWidget>());
+            AssertLegacyResourcesHidden(_battle);
             yield return Capture("alpha02-local-summoned-field");
         }
 
@@ -753,14 +765,24 @@ namespace ProjectC.Tests
             yield return Until(() => b.Yakou.Sequence == a.Yakou.Sequence);
             opponentScreen.EndTurn.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && (int)b.Yakou.State["PriorityPlayerId"] == 0);
+            _battle.SetActive(false);
             opponentScreen.EndTurn.onClick.Invoke();
             ActionButton(YakouUiText.Get("ui.yakou.action.resolve_raid"), _opponentBattle).onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && (string)b.Yakou.State["Phase"] == "TurnStart");
             Assert.AreEqual("TurnStart", (string)b.Yakou.State["Phase"]);
             Assert.AreEqual(2, (int)b.Yakou.State["ActivePlayerId"]);
+            AssertLegacyResourcesHidden(_opponentBattle);
+            Assert.IsTrue(opponentScreen.Effects.Bind("DragVisualRootImage", out RectTransform motionLayer));
+            yield return Until(() => motionLayer.GetComponentsInChildren<CardWidget>().Count(widget => widget.IsInFlight) == 2);
+            yield return RecordMotionFrames("blocked-raid", 1.25f);
+            _battle.SetActive(true);
             opponentScreen.EndTurn.onClick.Invoke();
             ActionButton(YakouUiText.Get("ui.yakou.action.start_turn"), _opponentBattle).onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && (string)b.Yakou.State["Phase"] == "Main");
+            yield return Until(() => screen.Effects.ActiveDraws == 1);
+            Assert.IsTrue(screen.Effects.Bind("DragVisualRootImage", out RectTransform drawLayer));
+            var hiddenDraw = drawLayer.GetComponentsInChildren<CardWidget>().Single();
+            Assert.IsTrue(hiddenDraw.Hidden && hiddenDraw.Card == null);
             var secondCards = (JArray)b.Yakou.State["Players"][1]["Hand"];
             int map = (int)secondCards.First(item => (int)item["DefinitionId"] == 3012)["Id"];
             int discard = (int)secondCards.First(item => (int)item["DefinitionId"] != 3012 &&
@@ -891,6 +913,39 @@ namespace ProjectC.Tests
             }
             Assert.Fail("Missing battle action: " + text);
             return null;
+        }
+
+        private static void AssertLegacyResourcesHidden(GameObject screen)
+        {
+            Assert.IsTrue(screen.transform.Bind("EnemyYokaiPanelImage", out RectTransform enemy));
+            Assert.IsTrue(screen.transform.Bind("SpecialCosts", out BattleSpecialCostsView own));
+            Assert.IsFalse(enemy.gameObject.activeSelf);
+            Assert.IsFalse(own.gameObject.activeSelf);
+        }
+
+        private static IEnumerator RecordMotionFrames(string name, float seconds)
+        {
+            string output = Environment.GetEnvironmentVariable("PROJECTC_YAKOU_MOTION_FRAMES");
+            if (string.IsNullOrEmpty(output) || Application.isBatchMode)
+            {
+                yield break;
+            }
+            const int framesPerSecond = 15;
+            string folder = Path.Combine(output, name);
+            Directory.CreateDirectory(folder);
+            float start = Time.realtimeSinceStartup;
+            for (int index = 0; index < Mathf.CeilToInt(seconds * framesPerSecond); ++index)
+            {
+                yield return new WaitForEndOfFrame();
+                var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
+                File.WriteAllBytes(Path.Combine(folder, $"{index:000}.jpg"), screenshot.EncodeToJPG(85));
+                Object.Destroy(screenshot);
+                float next = start + (float)(index + 1) / framesPerSecond;
+                while (Time.realtimeSinceStartup < next)
+                {
+                    yield return null;
+                }
+            }
         }
 
         private static IEnumerator Capture(string name)

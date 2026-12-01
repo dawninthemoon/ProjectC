@@ -1898,7 +1898,15 @@ int main()
                   availableForms.at(0).at("DefinitionId") == 2102 &&
                   !match.ViewerSnapshot(2).at("Players").at(0).contains("ManifestChoices"),
                   "Eligible manifestation and its owner-only choice must be projected");
+            match.BeginPresentationBatch();
             match.Manifest(1, hand[1], 2102);
+            auto const events = match.BattleEvents(2);
+            Check(events.size() == 2 && events.at(0).at("Type") == "Resource" &&
+                  events.at(0).at("Resource") == "Ki" && events.at(0).at("Value") == 1 &&
+                  events.at(1).at("Type") == "Manifest" && events.at(1).at("Slot") == 0 &&
+                  events.at(1).at("PreviousCard").at("DefinitionId") == 2008 &&
+                  events.at(1).at("Card").at("DefinitionId") == 2102,
+                  "Manifestation motion must keep the original and transformed forms after the Ki payment");
             Check(match.ViewerSnapshot(1).at("Players").at(0).at("ManifestChoices").empty(),
                   "A spent manifestation must disappear from the server choices");
             auto const& u = *match.Player(1).Field[0];

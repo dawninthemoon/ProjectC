@@ -11,7 +11,7 @@ namespace ProjectC.Client
 {
     // The legacy CardView is used only as input to shared card rendering. Rules,
     // choices and phase transitions remain in the server's Yakou snapshot.
-    public sealed class YakouBattlePresenter : MonoBehaviour
+    public sealed partial class YakouBattlePresenter : MonoBehaviour
     {
         private YakouSessionClient _session;
         private CardZoneView _hand, _ownField, _enemyField, _enemyHand, _ownGrave, _enemyGrave;
@@ -56,9 +56,6 @@ namespace ProjectC.Client
         private long _sequence = -1;
         private long _loggedSequence = -1;
         private JObject _previousPublicState;
-        private readonly HashSet<int> _fieldEntries = new HashSet<int>();
-        private readonly HashSet<int> _fieldChanges = new HashSet<int>();
-        private const float DefaultFieldEntryDuration = .66f;
         private const int YakouFieldSlotCount = 5;
         private const int PaidMapSpellDefinitionId = 3012;
 
@@ -132,14 +129,7 @@ namespace ProjectC.Client
                 _screen.ResultLeave.GetComponentInChildren<TMP_Text>().text = YakouUiText.Get("ui.yakou.action.return_lobby");
             }
             // GameCore's resource bar expects a maximum absent from Yakou snapshots.
-            if (this.Bind("SpecialCosts", out BattleSpecialCostsView legacyCosts))
-            {
-                legacyCosts.gameObject.SetActive(false);
-            }
-            if (this.Bind("EnemyYokaiPanelImage", out RectTransform enemyResource))
-            {
-                enemyResource.gameObject.SetActive(false);
-            }
+            GetComponentInChildren<BattleHudView>(true).UseResourceCrestsOnly();
             _screen.Effects?.ResetFeedback();
             _detail.Show(null);
             _screen.EndTurn.onClick.AddListener(PrimaryActions);
@@ -177,6 +167,14 @@ namespace ProjectC.Client
             }
             _session.Changed += Refresh;
             Refresh();
+        }
+
+        private void OnDisable()
+        {
+            if (_chainResolution != null)
+            {
+                StopBattleMotion();
+            }
         }
 
         private void OnDestroy()
@@ -250,12 +248,21 @@ namespace ProjectC.Client
         {
             if (string.IsNullOrEmpty(_session.MatchId))
             {
+                StopBattleMotion();
                 ClientApp.Instance.Navigate("LobbyScene");
                 return;
             }
-            if (_session.Sequence != _sequence)
+            bool newSnapshot = _session.Sequence != _sequence;
+            if (newSnapshot || !_session.Bound)
             {
-                _chainResolution.Stop();
+                StopBattleMotion();
+            }
+            var motion = newSnapshot && _session.Bound && _state != null &&
+                _session.Sequence == _sequence + 1 && isActiveAndEnabled
+                    ? _session.State?["BattleEvents"] as JArray : null;
+            var origins = motion != null ? CaptureMotionOrigins() : null;
+            if (newSnapshot)
+            {
                 _sequence = _session.Sequence;
                 _summonChoice = null;
                 _choiceMode = null;
@@ -333,13 +340,15 @@ namespace ProjectC.Client
             _enemyHand.Render(null, (int)enemy["HandCount"], true, 0, false, null, null, null);
             _ownGrave.Render(Cards(own["Graveyard"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
             _enemyGrave.Render(Cards(enemy["Graveyard"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
-            PresentFieldChanges();
             _ownPlayer.Render(new PlayerView { Life = (int)own["Life"] }, true, false);
             _enemyPlayer.Render(new PlayerView { Life = (int)enemy["Life"] }, false, false);
-            _ownPlayer.RenderResources(own["Resources"] as JObject,
-                own["Resources"] is JObject ? null : (int?)own["Ki"]);
-            _enemyPlayer.RenderResources(enemy["Resources"] as JObject,
-                enemy["Resources"] is JObject ? null : (int?)enemy["Ki"]);
+            if (!_screen.Effects.MotionPlaying)
+            {
+                _ownPlayer.RenderResources(own["Resources"] as JObject,
+                    own["Resources"] is JObject ? null : (int?)own["Ki"]);
+                _enemyPlayer.RenderResources(enemy["Resources"] as JObject,
+                    enemy["Resources"] is JObject ? null : (int?)enemy["Ki"]);
+            }
             _ownDeckCount.text = (string)own["DeckCount"];
             _enemyDeckCount.text = (string)enemy["DeckCount"];
             _ownGraveCount.text = ((JArray)own["Graveyard"]).Count.ToString();
@@ -362,7 +371,7 @@ namespace ProjectC.Client
             _turnFrame?.SetOpponentTurn((int)_state["ActivePlayerId"] != _session.Seat);
             if (_screen.ResultPanel != null)
             {
-                _screen.ResultPanel.SetActive(finished);
+                _screen.ResultPanel.SetActive(finished && (motion == null || motion.Count == 0) && !_screen.Effects.MotionPlaying);
                 if (finished && _screen.ResultLabel != null)
                 {
                     _screen.ResultLabel.text = YakouUiText.Get((int)_state["WinnerPlayerId"] == _session.Seat
@@ -397,6 +406,17 @@ namespace ProjectC.Client
             RenderResponseSelection(stack);
             RenderPendingSelection();
             RenderDefenseAssignment();
+            _screen.Effects.RestoreMotionCover();
+            if (motion != null && motion.Count > 0)
+            {
+                PresentBattleMotion(motion, origins, () =>
+                {
+                    if (finished && _screen.ResultPanel != null)
+                    {
+                        _screen.ResultPanel.SetActive(true);
+                    }
+                });
+            }
         }
 
         private void ShowFeedback(string message)
@@ -595,7 +615,7 @@ namespace ProjectC.Client
             {
                 _log.Add(YakouUiText.Get("ui.yakou.log.phase", YakouUiText.Phase((string)after["Phase"]),
                     YakouUiText.Player((int)after["ActivePlayerId"], _session.Seat)));
-                if ((int)before["ActivePlayerId"] != (int)after["ActivePlayerId"])
+                if (isActiveAndEnabled && (int)before["ActivePlayerId"] != (int)after["ActivePlayerId"])
                 {
                     _screen.Effects?.Turn((int)after["ActivePlayerId"] == _session.Seat, (int)after["TurnNumber"]);
                 }
@@ -617,13 +637,11 @@ namespace ProjectC.Client
                     if (!oldField.TryGetValue(card.Id, out var previous))
                     {
                         _log.Add(YakouUiText.Get("ui.yakou.log.field_enter", CardPresentation.Name(card)));
-                        _fieldEntries.Add(card.Id);
                     }
                     else if (previous.Hp != card.Hp || previous.Attack != card.Attack)
                     {
                         _log.Add(YakouUiText.Get("ui.yakou.log.stats", CardPresentation.Name(card),
                             previous.Attack, card.Attack, previous.Hp, card.Hp));
-                        _fieldChanges.Add(card.Id);
                     }
                 }
                 foreach (var card in oldField.Values.Where(card => !newField.ContainsKey(card.Id)))
@@ -643,45 +661,7 @@ namespace ProjectC.Client
             else if (oldStack.Count > 0 && newStack.Count == 0)
             {
                 _log.Add(YakouUiText.Get("ui.yakou.log.response_resolved"));
-                if (isActiveAndEnabled && after["PendingSelection"] == null &&
-                    after["ChainResolution"] is JArray resolution)
-                {
-                    _chainResolution.Play(resolution);
-                }
             }
-            else if (before["PendingSelection"] != null && after["PendingSelection"] == null &&
-                before["ChainResolution"] is JArray previousResolution &&
-                previousResolution.Any(item => (string)item["Result"] == "PendingSelection") &&
-                after["ChainResolution"] is JArray completedResolution &&
-                completedResolution.All(item => (string)item["Result"] != "PendingSelection"))
-            {
-                if (isActiveAndEnabled)
-                {
-                    _chainResolution.Play(completedResolution);
-                }
-            }
-        }
-
-        private void PresentFieldChanges()
-        {
-            foreach (var zone in new[] { _ownField, _enemyField })
-            {
-                foreach (var widget in zone.Widgets)
-                {
-                    int id = widget.Card?.Id ?? 0;
-                    if (isActiveAndEnabled && _fieldEntries.Contains(id) && _screen.Effects != null)
-                    {
-                        _screen.Effects.Summon(zone, widget,
-                            _screen.Effects.Settings?.SummonDuration ?? DefaultFieldEntryDuration);
-                    }
-                    else if (_fieldChanges.Contains(id))
-                    {
-                        widget.Pulse();
-                    }
-                }
-            }
-            _fieldEntries.Clear();
-            _fieldChanges.Clear();
         }
 
         private void ShowExile(bool own, Vector3 position)

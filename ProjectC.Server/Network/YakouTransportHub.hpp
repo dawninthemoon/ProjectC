@@ -45,7 +45,7 @@ private:
     std::map<std::string, Room> rooms_;
 
     void SnapshotBoth(std::string const& id, Room const& room,
-                      std::string const& requestId = "") const;
+                      std::string const& requestId = "", bool includeBattleEvents = false) const;
     void CloseRoom(std::string const& id, std::string const& reason);
 };
 } // namespace ProjectC::Network

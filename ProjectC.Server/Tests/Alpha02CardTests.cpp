@@ -337,7 +337,14 @@ int main()
             Game g(catalog,{5201,5212,5208},{5202},0,0);
             int material=g.Summon(1,5201,"Normal",0);
             g.Cast(1,5212,material);
-            g.Summon(1,5208,"Devour",0,{material});
+            g.match.BeginPresentationBatch();
+            int const consumer = g.Summon(1,5208,"Devour",0,{material});
+            auto const events = g.match.BattleEvents(2);
+            Check(events.at(0).at("Type") == "Devour" &&
+                  events.at(0).at("Card").at("Id") == material &&
+                  events.at(0).at("Slot") == 0 && events.at(0).at("DestinationSlot") == 0 &&
+                  events.at(1).at("Type") == "Summon" && events.at(1).at("Card").at("Id") == consumer,
+                  "Devour payment must precede summon, even when it vacates the destination");
             Check(g.Unit(1,0).Attack()==4&&g.Unit(1,0).MaxHp()==6&&
                   g.Unit(1,0).Damage==0&&g.Unit(1,0).Countdown==2&&
                   Has(g.match.Player(1).Graveyard,material),"5208 wounded Devour and stats");
@@ -399,7 +406,13 @@ int main()
             RejectUnchanged(g.match,[&]{g.match.BeginSpellResponse(1,curse,enemy,{},enemy);});
             g.Cast(1,5216,enemy,{},friendly);
             Check(g.Unit(2,0).Damage==2&&g.Resource(1,"Blood")==4,"5216 must read friendly wound");
+            g.match.BeginPresentationBatch();
             g.Cast(1,5213,friendly);
+            auto const events = g.match.BattleEvents(2);
+            auto const heal = std::find_if(events.begin(), events.end(),
+                [](auto const& event) { return event.at("Type") == "Health"; });
+            Check(heal != events.end() && heal->at("Delta") == 2 &&
+                  heal->at("CardId") == friendly, "Motion must display the actual recovered health");
             Check(g.Unit(1,0).Damage==0&&g.Resource(1,"Blood")==3,"5213 must heal two");
         }
         // 5217: paid discard is excluded from the recovery candidate set.

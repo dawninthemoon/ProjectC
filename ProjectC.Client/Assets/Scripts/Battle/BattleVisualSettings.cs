@@ -46,6 +46,19 @@ namespace ProjectC.Client
         [SerializeField, Range(.5f, .8f)] private float _summonDuration = .66f;
         public float SummonDuration => _summonDuration;
 
+        [Header("Yakou battle motion")]
+        [Min(.01f)] public float DiscardDuration = .46f;
+        [Min(.01f)] public float NecromancyDuration = .57f;
+        [Min(.01f)] public float DevourDuration = .38f;
+        [Min(.01f)] public float ManifestDuration = .60f;
+        [Min(.01f)] public float RaidWindupDuration = .20f;
+        [Min(.01f)] public float RaidAdvanceDuration = .27f;
+        [Min(.01f)] public float RaidReturnDuration = .35f;
+        [Min(.01f)] public float EffectHighlightDuration = .32f;
+        [Min(.01f)] public float HealthNumberDuration = .56f;
+        [Min(.01f)] public float DestroyDuration = .48f;
+        [Min(.01f)] public float CrestHighlightDuration = .24f;
+
         public float DrawInterval => _drawInterval;
         public float DrawArcHeight => _drawArcHeight;
         public float DrawScale => _drawScale;

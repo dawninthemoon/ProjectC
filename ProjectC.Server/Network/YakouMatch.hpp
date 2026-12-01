@@ -129,6 +129,8 @@ public:
     // Viewer projection excludes both deck orders and every opponent hand identity.
     // This is a server prototype API, not yet a public WebSocket schema.
     [[nodiscard]] Json ViewerSnapshot(int viewer) const;
+    void BeginPresentationBatch() { battleEvents_ = Json::array(); }
+    [[nodiscard]] Json BattleEvents(int viewer) const;
     // Internal replay verification only: includes private hands and deck order.
     // Do not expose this hash or its source state to clients.
     [[nodiscard]] std::uint64_t ServerStateHash() const;
@@ -268,6 +270,19 @@ private:
     std::set<int> chainTargetedByEnemySpell_;
     std::map<int, int> chainEffectDamageReduction_;
     std::set<int> chainEffectDamagePrevention_;
+    Json battleEvents_ = Json::array();
+    void RecordBattleEvent(Json event);
+    [[nodiscard]] Json PresentationCard(int instance, YakouUnit const* unit = nullptr) const;
+    void RecordCardMove(char const* kind, int player, int instance, int slot = -1,
+                        YakouUnit const* unit = nullptr, int destinationSlot = -1);
+    void RecordEffect(char const* kind, int player, int source, std::vector<int> const& targets);
+    void RecordResponseActivation();
+    void RecordPendingChainPresentation(YakouPendingEffect const& queued);
+    void RecordDelta(int player, int instance, int delta, int slot = -1);
+    void ChangeResource(YakouPlayer& player, std::string const& resource, int delta);
+    void PayResources(YakouPlayer& player, YakouResourceAmounts const& costs);
+    void SpendLegacyKi(YakouPlayer& player, int amount);
+
     std::vector<YakouPendingEffect> pendingEffects_;
     // Cost-trigger effects resolve only after the active spell/raid chain closes.
     std::vector<YakouPendingEffect> deferredCostEffects_;

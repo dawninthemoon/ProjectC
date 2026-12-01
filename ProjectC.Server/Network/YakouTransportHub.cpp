@@ -161,7 +161,7 @@ YakouTransportHub::YakouTransportHub(std::string const& dataDirectory,
 }
 
 void YakouTransportHub::SnapshotBoth(std::string const& id, Room const& room,
-                                     std::string const& requestId) const
+                                     std::string const& requestId, bool includeBattleEvents) const
 {
     for (int seat = 1; seat <= 2; ++seat)
     {
@@ -170,7 +170,7 @@ void YakouTransportHub::SnapshotBoth(std::string const& id, Room const& room,
             Reply(client, "YakouSnapshot", requestId, id,
                   {{"Seat", seat}, {"DeckId", room.DeckIds[seat - 1]},
                    {"Sequence", room.Session->Sequence()},
-                   {"State", room.Session->Snapshot(client->YakouConnectionKey)}});
+                   {"State", room.Session->Snapshot(client->YakouConnectionKey, includeBattleEvents)}});
     }
 }
 
@@ -443,7 +443,9 @@ void YakouTransportHub::Receive(std::shared_ptr<ClientSession> const& client,
           {{"Accepted", result.at("Accepted")}, {"Reason", result.at("Reason")},
            {"Sequence", result.at("Sequence")}});
     if (room.Session->Sequence() != before)
-        SnapshotBoth(id, room);
+    {
+        SnapshotBoth(id, room, "", true);
+    }
 }
 
 void YakouTransportHub::Disconnect(std::shared_ptr<ClientSession> const& client)

@@ -30,6 +30,7 @@ namespace ProjectC.Client
         [SerializeField] private ResourceCrest[] _resourceCrests;
         [SerializeField] private ResourceSlot[] _resourceSlots;
         private bool _bound;
+        private readonly Dictionary<string, TMP_Text> _resourceAmounts = new Dictionary<string, TMP_Text>(StringComparer.Ordinal);
         private readonly HashSet<string> _warnedResourceIds = new HashSet<string>();
 
         public void Render(PlayerView player, bool own, bool active, int maxYokai = 0)
@@ -89,6 +90,7 @@ namespace ProjectC.Client
             {
                 Debug.LogWarning($"Player panel has {orderedIds.Count} resources but only two crest slots.", this);
             }
+            _resourceAmounts.Clear();
             for (int index = 0; index < _resourceSlots.Length; index++)
             {
                 var slot = _resourceSlots[index];
@@ -118,7 +120,13 @@ namespace ProjectC.Client
                     slot.Amount.text = amount;
                 }
                 slot.Root.SetActive(true);
+                _resourceAmounts[resourceId] = slot.Amount;
             }
+        }
+
+        internal TMP_Text ResourceAmount(string resourceId)
+        {
+            return _resourceAmounts.TryGetValue(resourceId, out var amount) ? amount : null;
         }
 
         private Sprite FindCrest(string resourceId)

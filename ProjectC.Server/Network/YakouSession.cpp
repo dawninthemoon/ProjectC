@@ -58,9 +58,15 @@ int YakouSession::SeatFor(std::string const& connectionKey) const
     throw std::invalid_argument("Unbound Yakou connection");
 }
 
-Json YakouSession::Snapshot(std::string const& connectionKey) const
+Json YakouSession::Snapshot(std::string const& connectionKey, bool includeBattleEvents) const
 {
-    return gateway_.Snapshot(SeatFor(connectionKey));
+    int const viewer = SeatFor(connectionKey);
+    Json snapshot = gateway_.Snapshot(viewer);
+    if (includeBattleEvents)
+    {
+        snapshot["BattleEvents"] = gateway_.Match().BattleEvents(viewer);
+    }
+    return snapshot;
 }
 
 Json YakouSession::Dispatch(std::string const& connectionKey,
