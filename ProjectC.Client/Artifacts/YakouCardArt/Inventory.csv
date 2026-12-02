@@ -1,59 +1,59 @@
 ID,Name (KO),First release,Faction,Type,Base form,Manifestation IDs,Triggers and operations,Status
-2001,등불동자,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Pending
-2002,망령 수집가,Alpha 01,HyakkiYagyo,Monster,,,OnNecromancySummoned: Salvage,Pending
+2001,등불동자,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Applied
+2002,망령 수집가,Alpha 01,HyakkiYagyo,Monster,,,OnNecromancySummoned: Salvage,Applied
 2003,여우불 길잡이,Alpha 01,HyakkiYagyo,Monster,,2101,OnSummoned: ModifyCountdown,Applied
-2004,곡비,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Salvage,Pending
-2005,잔영여우,Alpha 01,HyakkiYagyo,Monster,,,OnDiscarded: Mill; OnBanishedForNecromancyCost: ModifyCountdown,Pending
-2006,오니 문지기,Alpha 01,HyakkiYagyo,Monster,,,OnAssignedAsBlocker: ReduceDamage,Pending
-2007,백귀의 선봉,Alpha 01,HyakkiYagyo,Monster,,,OnRaid: ModifyAttack,Pending
+2004,곡비,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Salvage,Applied
+2005,잔영여우,Alpha 01,HyakkiYagyo,Monster,,,OnDiscarded: Mill; OnBanishedForNecromancyCost: ModifyCountdown,Applied
+2006,오니 문지기,Alpha 01,HyakkiYagyo,Monster,,,OnAssignedAsBlocker: ReduceDamage,Applied
+2007,백귀의 선봉,Alpha 01,HyakkiYagyo,Monster,,,OnRaid: ModifyAttack,Applied
 2008,탐식귀,Alpha 01,HyakkiYagyo,Monster,,2102,OnDevourSummoned: Mill,Applied
-2009,야행의 징,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: Mill,Pending
-2010,망자의 부름,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: SpecialSummon,Pending
-2011,저승길 봉쇄,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: ModifyAttack,Pending
-2012,망자의 비호,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: ReduceDamage,Pending
-2101,귀화의 길잡이,Alpha 01,HyakkiYagyo,Manifestation,2003,,OnManifested: ModifyCountdown; OnRaid: GrantPiercing,Pending
-2102,탐식의 오니왕,Alpha 01,HyakkiYagyo,Manifestation,2008,,OnDestroyedEnemyByCombat: SetCountdown,Pending
-3001,길 잃은 등불지기,Alpha 01,Common,Monster,,,OnSummoned: Mill,Pending
-3002,떠돌이 약장수,Alpha 01,Common,Monster,,,OnSummoned: HealAccumulatedDamage,Pending
-3003,무명의 낭인,Alpha 01,Common,Monster,,,OnRaid: ModifyAttack,Pending
-3004,산길의 파수꾼,Alpha 01,Common,Monster,,,OnAssignedAsBlocker: ReduceDamage,Pending
-3005,굶주린 아귀,Alpha 01,Common,Monster,,,OnDevourSummoned: ModifyCountdown,Pending
-3006,묘지의 나그네,Alpha 01,Common,Monster,,,OnNecromancySummoned: HealAccumulatedDamage,Pending
-3007,까마귀 전령,Alpha 01,Common,Monster,,,OnSummoned: ModifyCountdown,Pending
-3008,종이 인형,Alpha 01,Common,Monster,,,OnDevoured: ModifyCountdown,Pending
-3009,황혼의 방랑자,Alpha 01,Common,Monster,,,OnTargetedByEnemySpell: ReduceDamage,Pending
-3010,낡은 갑옷무사,Alpha 01,Common,Monster,,,Passive: IncreaseMaxBlocks,Pending
-3011,길잡이의 부적,Alpha 01,Common,Spell,,,OnResolve: ModifyCountdown,Pending
-3012,낡은 지도,Alpha 01,Common,Spell,,,OnResolve: LookAndChoose,Pending
-3013,망자의 거래,Alpha 01,Common,Spell,,,OnResolve: Salvage,Pending
-3014,정화의 향,Alpha 01,Common,Spell,,,OnResolve: HealAccumulatedDamage,Pending
-3015,달빛의 의식,Alpha 01,Common,Spell,,,OnResolve: IgnoreOneManifestCondition,Pending
-3016,순간의 결계,Alpha 01,Common,Spell,,,OnResolve: ReduceDamage,Pending
-3017,봉인의 부적,Alpha 01,Common,Spell,,,OnResolve: PreventEffectDamage,Pending
-3018,그림자 바꿔치기,Alpha 01,Common,Spell,,,OnResolve: ReassignBlocker,Pending
-3019,저승의 속삭임,Alpha 01,Common,Spell,,,OnResolve: ModifyAttack,Pending
-3020,역행의 주문,Alpha 01,Common,Spell,,,OnResolve: NegateSpellEffect,Pending
-4001,묘비 지킴이,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Pending
-4002,혼백 수선공,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Salvage,Pending
-4003,흩어진 원혼,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Pending
-4004,무덤 포식귀,Alpha 01,HyakkiYagyo,Monster,,,OnDevourSummoned: ModifyCountdown,Pending
-4005,저승의 추격자,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Pending
-4006,망혼의 계약,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: Salvage,Pending
-4007,혼불의 길,Alpha 01,HyakkiYagyo,Spell,,,"OnResolve: Mill, ModifyCountdown",Pending
-4008,외눈 낭인,Alpha 01,Common,Monster,,,,Pending
-4009,산길의 척후,Alpha 01,Common,Monster,,,,Pending
-4010,출진의 북잡이,Alpha 01,Common,Monster,,,OnSummoned: ModifyCountdown,Pending
-4011,붉은 뿔 오니,Alpha 01,Common,Monster,,,OnDevourSummoned: ModifyCountdown,Pending
-4012,야습의 신호,Alpha 01,Common,Spell,,,OnResolve: ModifyCountdown,Pending
-4013,전장의 휘장,Alpha 01,Common,Spell,,,OnResolve: ModifyCountdown,Pending
-4014,달리는 그림자,Alpha 01,Common,Monster,,,OnSummoned: ModifyCountdown,Pending
-4015,결계 수습승,Alpha 01,Common,Monster,,,OnSummoned: HealAccumulatedDamage,Pending
-4016,돌담귀,Alpha 01,Common,Monster,,,OnAssignedAsBlocker: ReduceDamage,Pending
-4017,바꿔치기 부적,Alpha 01,Common,Spell,,,"OnResolve: ReassignBlocker, ReduceDamage",Pending
-4018,안개의 장막,Alpha 01,Common,Spell,,,OnResolve: ReduceDamage,Pending
-4019,거울의 호법,Alpha 01,Common,Monster,,,OnAssignedAsBlocker: ModifyAttack,Pending
-4020,봉쇄의 먹,Alpha 01,Common,Spell,,,OnResolve: NegateSpellEffect,Pending
-4021,부적 회수자,Alpha 01,Common,Monster,,,OnSummoned: Salvage,Pending
+2009,야행의 징,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: Mill,Applied
+2010,망자의 부름,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: SpecialSummon,Applied
+2011,저승길 봉쇄,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: ModifyAttack,Applied
+2012,망자의 비호,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: ReduceDamage,Applied
+2101,귀화의 길잡이,Alpha 01,HyakkiYagyo,Manifestation,2003,,OnManifested: ModifyCountdown; OnRaid: GrantPiercing,Applied
+2102,탐식의 오니왕,Alpha 01,HyakkiYagyo,Manifestation,2008,,OnDestroyedEnemyByCombat: SetCountdown,Applied
+3001,길 잃은 등불지기,Alpha 01,Common,Monster,,,OnSummoned: Mill,Applied
+3002,떠돌이 약장수,Alpha 01,Common,Monster,,,OnSummoned: HealAccumulatedDamage,Applied
+3003,무명의 낭인,Alpha 01,Common,Monster,,,OnRaid: ModifyAttack,Applied
+3004,산길의 파수꾼,Alpha 01,Common,Monster,,,OnAssignedAsBlocker: ReduceDamage,Applied
+3005,굶주린 아귀,Alpha 01,Common,Monster,,,OnDevourSummoned: ModifyCountdown,Applied
+3006,묘지의 나그네,Alpha 01,Common,Monster,,,OnNecromancySummoned: HealAccumulatedDamage,Applied
+3007,까마귀 전령,Alpha 01,Common,Monster,,,OnSummoned: ModifyCountdown,Applied
+3008,종이 인형,Alpha 01,Common,Monster,,,OnDevoured: ModifyCountdown,Applied
+3009,황혼의 방랑자,Alpha 01,Common,Monster,,,OnTargetedByEnemySpell: ReduceDamage,Applied
+3010,낡은 갑옷무사,Alpha 01,Common,Monster,,,Passive: IncreaseMaxBlocks,Applied
+3011,길잡이의 부적,Alpha 01,Common,Spell,,,OnResolve: ModifyCountdown,Applied
+3012,낡은 지도,Alpha 01,Common,Spell,,,OnResolve: LookAndChoose,Applied
+3013,망자의 거래,Alpha 01,Common,Spell,,,OnResolve: Salvage,Applied
+3014,정화의 향,Alpha 01,Common,Spell,,,OnResolve: HealAccumulatedDamage,Applied
+3015,달빛의 의식,Alpha 01,Common,Spell,,,OnResolve: IgnoreOneManifestCondition,Applied
+3016,순간의 결계,Alpha 01,Common,Spell,,,OnResolve: ReduceDamage,Applied
+3017,봉인의 부적,Alpha 01,Common,Spell,,,OnResolve: PreventEffectDamage,Applied
+3018,그림자 바꿔치기,Alpha 01,Common,Spell,,,OnResolve: ReassignBlocker,Applied
+3019,저승의 속삭임,Alpha 01,Common,Spell,,,OnResolve: ModifyAttack,Applied
+3020,역행의 주문,Alpha 01,Common,Spell,,,OnResolve: NegateSpellEffect,Applied
+4001,묘비 지킴이,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Applied
+4002,혼백 수선공,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Salvage,Applied
+4003,흩어진 원혼,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Applied
+4004,무덤 포식귀,Alpha 01,HyakkiYagyo,Monster,,,OnDevourSummoned: ModifyCountdown,Applied
+4005,저승의 추격자,Alpha 01,HyakkiYagyo,Monster,,,OnSummoned: Mill,Applied
+4006,망혼의 계약,Alpha 01,HyakkiYagyo,Spell,,,OnResolve: Salvage,Applied
+4007,혼불의 길,Alpha 01,HyakkiYagyo,Spell,,,"OnResolve: Mill, ModifyCountdown",Applied
+4008,외눈 낭인,Alpha 01,Common,Monster,,,,Applied
+4009,산길의 척후,Alpha 01,Common,Monster,,,,Applied
+4010,출진의 북잡이,Alpha 01,Common,Monster,,,OnSummoned: ModifyCountdown,Applied
+4011,붉은 뿔 오니,Alpha 01,Common,Monster,,,OnDevourSummoned: ModifyCountdown,Applied
+4012,야습의 신호,Alpha 01,Common,Spell,,,OnResolve: ModifyCountdown,Applied
+4013,전장의 휘장,Alpha 01,Common,Spell,,,OnResolve: ModifyCountdown,Applied
+4014,달리는 그림자,Alpha 01,Common,Monster,,,OnSummoned: ModifyCountdown,Applied
+4015,결계 수습승,Alpha 01,Common,Monster,,,OnSummoned: HealAccumulatedDamage,Applied
+4016,돌담귀,Alpha 01,Common,Monster,,,OnAssignedAsBlocker: ReduceDamage,Applied
+4017,바꿔치기 부적,Alpha 01,Common,Spell,,,"OnResolve: ReassignBlocker, ReduceDamage",Applied
+4018,안개의 장막,Alpha 01,Common,Spell,,,OnResolve: ReduceDamage,Applied
+4019,거울의 호법,Alpha 01,Common,Monster,,,OnAssignedAsBlocker: ModifyAttack,Applied
+4020,봉쇄의 먹,Alpha 01,Common,Spell,,,OnResolve: NegateSpellEffect,Applied
+4021,부적 회수자,Alpha 01,Common,Monster,,,OnSummoned: Salvage,Applied
 5101,견습 음양사,Alpha 02,Onmyoryo,Monster,,,OnFriendlySpellResolved: ModifyResource,Applied
 5102,결계 수호사,Alpha 02,Onmyoryo,Monster,,,OnAssignedAsBlocker: ReduceDamage,Applied
 5103,부적 장인,Alpha 02,Onmyoryo,Monster,,,OnSummoned: Salvage,Applied
