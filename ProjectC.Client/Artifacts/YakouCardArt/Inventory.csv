@@ -64,7 +64,7 @@ ID,Name (KO),First release,Faction,Type,Base form,Manifestation IDs,Triggers and
 5108,흑익의 식신,Alpha 02,Onmyoryo,Monster,,,OnSummoned: ModifyCountdown,Applied
 5109,음양료 감찰관,Alpha 02,Onmyoryo,Monster,,,OnFriendlyResponseSpellResolved: ModifyResource,Approved reference
 5110,백은의 대식신,Alpha 02,Onmyoryo,Monster,,,OnSummoned: DealDamage,Applied
-5111,정화의 의식,Alpha 02,Onmyoryo,Spell,,,OnResolve: ModifyResource,Pending
+5111,정화의 의식,Alpha 02,Onmyoryo,Spell,,,OnResolve: ModifyResource,Applied
 5112,낙뢰의 부적,Alpha 02,Onmyoryo,Spell,,,OnResolve: DealDamage,Applied
 5113,금박의 봉인,Alpha 02,Onmyoryo,Spell,,,OnResolve: ModifyAttack,Applied
 5114,부적의 회수,Alpha 02,Onmyoryo,Spell,,,OnResolve: Salvage,Applied
@@ -75,18 +75,18 @@ ID,Name (KO),First release,Faction,Type,Base form,Manifestation IDs,Triggers and
 5201,피에 굶주린 낭인,Alpha 02,BloodOni,Monster,,,OnDamaged: ModifyResource,Applied
 5202,혈갑의 파수꾼,Alpha 02,BloodOni,Monster,,,OnDamaged: ModifyResource,Applied
 5203,피의 인도자,Alpha 02,BloodOni,Monster,,,"OnSummoned: DealDamage, ModifyCountdown",Applied
-5204,적혈의 망령,Alpha 02,BloodOni,Monster,,,OnDiscarded: ModifyResource,Pending
-5205,혈월의 추격자,Alpha 02,BloodOni,Monster,,,OnSummoned: ModifyCountdown,Pending
+5204,적혈의 망령,Alpha 02,BloodOni,Monster,,,OnDiscarded: ModifyResource,Applied
+5205,혈월의 추격자,Alpha 02,BloodOni,Monster,,,OnSummoned: ModifyCountdown,Applied
 5206,광혈의 귀인,Alpha 02,BloodOni,Monster,,,OnRaid: ModifyAttack,Applied
 5207,피의 사제,Alpha 02,BloodOni,Monster,,,OnOtherFriendlyDamaged: ModifyResource,Applied
-5208,혈육의 포식귀,Alpha 02,BloodOni,Monster,,,OnDevourSummoned: ModifyCountdown,Pending
-5209,혈철의 무사,Alpha 02,BloodOni,Monster,,,OnAssignedAsBlocker: ReduceDamage,Pending
-5210,적월의 귀왕,Alpha 02,BloodOni,Monster,,,OnSummoned: DealDamage; OnRaid: GrantPiercing,Pending
-5211,핏빛 계약,Alpha 02,BloodOni,Spell,,,"OnResolve: DealDamage, ModifyResource",Pending
-5212,혈의 각성,Alpha 02,BloodOni,Spell,,,"OnResolve: DealDamage, ModifyCountdown",Pending
-5213,응고의 주술,Alpha 02,BloodOni,Spell,,,OnResolve: HealAccumulatedDamage,Pending
-5214,혈기의 폭주,Alpha 02,BloodOni,Spell,,,OnResolve: ModifyAttack,Pending
-5215,혈갑,Alpha 02,BloodOni,Spell,,,OnResolve: ReduceDamage,Pending
-5216,핏빛 저주,Alpha 02,BloodOni,Spell,,,OnResolve: DealDamage,Pending
-5217,귀인의 귀환,Alpha 02,BloodOni,Spell,,,OnResolve: Salvage,Pending
-5218,혈월의 칼날,Alpha 02,BloodOni,Spell,,,OnResolve: GrantPiercing,Pending
+5208,혈육의 포식귀,Alpha 02,BloodOni,Monster,,,OnDevourSummoned: ModifyCountdown,Applied
+5209,혈철의 무사,Alpha 02,BloodOni,Monster,,,OnAssignedAsBlocker: ReduceDamage,Applied
+5210,적월의 귀왕,Alpha 02,BloodOni,Monster,,,OnSummoned: DealDamage; OnRaid: GrantPiercing,Applied
+5211,핏빛 계약,Alpha 02,BloodOni,Spell,,,"OnResolve: DealDamage, ModifyResource",Applied
+5212,혈의 각성,Alpha 02,BloodOni,Spell,,,"OnResolve: DealDamage, ModifyCountdown",Applied
+5213,응고의 주술,Alpha 02,BloodOni,Spell,,,OnResolve: HealAccumulatedDamage,Applied
+5214,혈기의 폭주,Alpha 02,BloodOni,Spell,,,OnResolve: ModifyAttack,Applied
+5215,혈갑,Alpha 02,BloodOni,Spell,,,OnResolve: ReduceDamage,Applied
+5216,핏빛 저주,Alpha 02,BloodOni,Spell,,,OnResolve: DealDamage,Applied
+5217,귀인의 귀환,Alpha 02,BloodOni,Spell,,,OnResolve: Salvage,Applied
+5218,혈월의 칼날,Alpha 02,BloodOni,Spell,,,OnResolve: GrantPiercing,Applied
