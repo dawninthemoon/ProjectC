@@ -13,6 +13,7 @@ namespace ProjectC.Client
         public bool Enabled = true;
         public string SourceLabel;
         public string SourceKey;
+        public string SourceDetailKey;
         public string DisabledReason;
     }
 

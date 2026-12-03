@@ -1350,27 +1350,63 @@
     "japanese": "襲撃を防ぐモンスターを割り当ててください。"
   },
   {
-    "lmk": "ui.battle.guide.respond",
-    "korean": "응전할 카드를 선택하거나 패스하세요.",
-    "english": "Choose a response card or pass.",
-    "japanese": "応戦するカードを選ぶか、パスしてください。"
-  },
-  {
-    "lmk": "ui.battle.guide.waiting",
-    "korean": "상대의 행동을 기다리고 있습니다.",
-    "english": "Waiting for your opponent.",
-    "japanese": "相手の行動を待っています。"
-  },
-  {
     "lmk": "ui.battle.guide.wait_button",
     "korean": "대기 중",
     "english": "Waiting",
     "japanese": "待機中"
   },
   {
-    "lmk": "ui.battle.guide.cost_progress",
-    "korean": "비용으로 사용할 카드 {1}장을 선택하세요. ({0}/{1})",
-    "english": "Choose {1} cards to pay the cost. ({0}/{1})",
-    "japanese": "コストに使うカードを{1}枚選んでください。（{0}/{1}）"
+    "lmk": "ui.battle.guide.choose_cost",
+    "korean": "비용 선택",
+    "english": "Choose cost",
+    "japanese": "コストを選択"
+  },
+  {
+    "lmk": "ui.battle.guide.choose_target",
+    "korean": "대상 선택",
+    "english": "Choose target",
+    "japanese": "対象を選択"
+  },
+  {
+    "lmk": "ui.battle.guide.choose_form",
+    "korean": "현현체 선택",
+    "english": "Choose form",
+    "japanese": "顕現体を選択"
+  },
+  {
+    "lmk": "ui.battle.guide.choose_response",
+    "korean": "응전 선택",
+    "english": "Choose response",
+    "japanese": "応戦を選択"
+  },
+  {
+    "lmk": "ui.battle.guide.processing",
+    "korean": "처리 중",
+    "english": "Processing",
+    "japanese": "処理中"
+  },
+  {
+    "lmk": "ui.selection.source_detail",
+    "korean": "{0} · {1}",
+    "english": "{0} · {1}",
+    "japanese": "{0} · {1}"
+  },
+  {
+    "lmk": "ui.selection.short_shield",
+    "korean": "피해 감소",
+    "english": "Shield",
+    "japanese": "軽減"
+  },
+  {
+    "lmk": "ui.selection.short_tactic",
+    "korean": "전술",
+    "english": "Tactic",
+    "japanese": "戦術"
+  },
+  {
+    "lmk": "ui.selection.short_negate",
+    "korean": "무효화",
+    "english": "Negate",
+    "japanese": "無効化"
   }
 ]

@@ -31,6 +31,15 @@ namespace ProjectC.Tests
         private GameObject _battle;
         private GameObject _opponentBattle;
         private string _fixtureDirectory;
+        private string _originalLanguage;
+
+        [SetUp]
+        public void UseKoreanForGameplay()
+        {
+            var localization = CardPresentation.Library.Localization;
+            _originalLanguage = localization.Language;
+            localization.Language = "korean";
+        }
 
         [Test]
         public void AllYakouCardSpritesAreImportedAndGameCoreSpritesRemainAvailable()
@@ -155,6 +164,7 @@ namespace ProjectC.Tests
         [TearDown]
         public void Cleanup()
         {
+            CardPresentation.Library.Localization.Language = _originalLanguage;
             if (_battle != null)
             {
                 Object.DestroyImmediate(_battle);
@@ -300,7 +310,9 @@ namespace ProjectC.Tests
             a.ConnectTo(address);
             b.ConnectTo(address);
             yield return Until(() => a.ConnectionReady && b.ConnectionReady);
-            a.Yakou.Create("Alpha02Onmyoryo");
+            // Keep the shuffled opening hand guaranteed to have a normal summon.
+            int[] repeatableDeck = { 5101, 5102, 5103, 5104, 5109, 5201, 5202, 5203, 5207, 5113 };
+            a.Yakou.CreatePersonal(repeatableDeck.SelectMany(id => Enumerable.Repeat(id, 3)).ToArray());
             yield return Until(() => a.Yakou.State != null);
             b.Yakou.Join(a.Yakou.MatchId, "Alpha02BloodOni");
             yield return Until(() => b.Yakou.State != null);
@@ -627,6 +639,10 @@ namespace ProjectC.Tests
             Assert.IsFalse(stats.gameObject.activeSelf);
             Assert.IsTrue(spellCard.Bind("AttackBadgeText", out TMP_Text spellAttack));
             Assert.IsFalse(spellAttack.transform.parent.gameObject.activeSelf);
+            Assert.IsTrue(spellCard.Bind("CardFrameImage", out Image spellFrame));
+            Assert.AreEqual("HandSpellFrame", spellFrame.sprite.name);
+            Assert.IsTrue(selectedCard.Bind("CardFrameImage", out Image monsterFrame));
+            Assert.AreEqual("HandCardFrame", monsterFrame.sprite.name);
             yield return Capture("14-spell-inspector");
             yield return RecordMotionFrames("polish-spell", 4f);
             spellCard.OnPointerExit(null);
@@ -653,6 +669,16 @@ namespace ProjectC.Tests
             Assert.AreEqual(BattleText.Get("ui.battle.guide.slot"), summonGuide.text);
             Assert.IsTrue(selectedCard.IsSelected);
             _opponentBattle.SetActive(false);
+            var slotRect = (RectTransform)firstSlot.transform;
+            var slotBottom = slotRect.TransformPoint(new Vector3(0, slotRect.rect.yMin)).y;
+            var handCorners = new Vector3[4];
+            float slotCanvasScale = selectedCard.GetComponentInParent<Canvas>().scaleFactor;
+            yield return Until(() =>
+            {
+                selectedCard.Face.GetWorldCorners(handCorners);
+                float handTop = Mathf.Max(handCorners[1].y, handCorners[2].y);
+                return (slotBottom - handTop) / slotCanvasScale >= 12f;
+            });
             yield return Capture("12-summon-slots");
             yield return RecordMotionFrames("polish-slots", 4f);
             slotHover.OnPointerEnter(slotPointer);
@@ -771,7 +797,16 @@ namespace ProjectC.Tests
                 .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == shield)
                 .OnPointerClick(null);
             Assert.AreEqual(1, responseBar.Draft.Selected.Count);
+            var selectedResponse = responseBar.GetComponentsInChildren<CardWidget>()
+                .Single(widget => widget.Card?.Id == shield);
+            Assert.IsTrue(selectedResponse.IsSelected);
+            Assert.IsTrue(selectedResponse.Bind("FrameGlowImage", out Image responseGlow));
+            Assert.Greater(responseGlow.color.a, 0);
+            Assert.IsTrue(selectedResponse.transform.parent.Bind("SelectionCheck", out RectTransform responseCheck));
+            Assert.IsTrue(responseCheck.gameObject.activeSelf);
+            Assert.IsFalse(opponentHand.gameObject.activeSelf);
             _battle.SetActive(false);
+            yield return new WaitForSecondsRealtime(.2f);
             yield return Capture("alpha01-choose-response");
             yield return RecordMotionFrames("polish-choose-response", 5f);
             _battle.SetActive(true);
@@ -798,17 +833,14 @@ namespace ProjectC.Tests
             a.ReconnectNetwork();
             yield return Until(() => a.Yakou.Bound && a.Yakou.State != null &&
                 (int)a.Yakou.State["PriorityPlayerId"] == 1 && ((JArray)a.Yakou.State["ResponseStack"]).Count == 1);
-            var locale = CardPresentation.Library.Localization;
-            locale.Language = "english";
             yakou.SendMessage("Refresh");
             Assert.AreEqual(YakouUiText.Phase("RaidResponse"), screen.PhaseLabel.text);
             Assert.AreEqual(BattleText.Get("ui.turn.yours"), turnOwner.text);
-            StringAssert.Contains(BattleText.Get("ui.battle.guide.respond"), battleStatus.text);
+            Assert.IsEmpty(battleStatus.text);
             Assert.IsTrue(screen.EndTurn.interactable);
             _opponentBattle.SetActive(false);
-            yield return Capture("04-response-english");
+            yield return Capture("04-response-korean");
             _opponentBattle.SetActive(true);
-            locale.Language = "korean";
             yakou.SendMessage("Refresh");
             long beforePass = a.Yakou.Sequence;
             screen.EndTurn.onClick.Invoke();
@@ -830,7 +862,9 @@ namespace ProjectC.Tests
             responseBar.ConfirmButton.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && ((JArray)b.Yakou.State["ResponseStack"]).Count == 2);
             Assert.IsTrue(opponentUi.Bind("YakouActionGuide", out TMP_Text responseStatus));
-            StringAssert.Contains(BattleText.Get("ui.battle.guide.waiting"), responseStatus.text);
+            Assert.IsEmpty(responseStatus.text);
+            Assert.AreEqual(BattleText.Get("ui.battle.guide.wait_button"),
+                opponentScreen.EndTurn.GetComponentInChildren<TMP_Text>().text);
             Assert.IsFalse(opponentScreen.EndTurn.interactable);
             CollectionAssert.Contains(((JArray)b.Yakou.State["ResponseStack"])
                 .Select(link => (int)link["Card"]["DefinitionId"]).ToArray(), 2011);
@@ -890,17 +924,27 @@ namespace ProjectC.Tests
             b.DisconnectNetwork();
             b.ReconnectNetwork();
             yield return Until(() => b.Yakou.Bound && (string)b.Yakou.State?["PendingSelection"]?["Operation"] == "LookAndChoose");
-            locale.Language = "japanese";
             opponentUi.SendMessage("Refresh");
-            Assert.AreEqual(YakouUiText.Phase("Main"), opponentScreen.PhaseLabel.text);
+            Assert.AreEqual("메인", opponentScreen.PhaseLabel.text);
+            Assert.IsTrue(opponentUi.Bind("TurnOwnerText", out TMP_Text chooseBanner));
+            Assert.AreEqual("효과 선택", chooseBanner.text);
             Assert.IsTrue(opponentUi.Bind("YakouActionGuide", out TMP_Text selectionStatus));
-            StringAssert.Contains(YakouUiText.Get("ui_battle_select_target"), selectionStatus.text);
+            Assert.IsEmpty(selectionStatus.text);
+            Assert.IsTrue(responseBar.Bind("SelectionTitle", out TMP_Text targetTitle));
+            Assert.AreEqual(BattleText.Get("ui.selection.targets_exact", 1), targetTitle.text);
+            Assert.IsTrue(responseBar.Bind("SelectionCount", out TMP_Text targetCount));
+            Assert.AreEqual("0 / 1 선택됨", targetCount.text);
+            Assert.AreEqual("대상 선택", opponentScreen.EndTurn.GetComponentInChildren<TMP_Text>().text);
+            Assert.IsFalse(opponentScreen.EndTurn.interactable);
+            Assert.IsFalse(opponentHand.gameObject.activeSelf);
+            responseBar.ToggleVisibility();
+            Assert.IsTrue(opponentHand.gameObject.activeSelf);
+            responseBar.ToggleVisibility();
+            Assert.IsFalse(opponentHand.gameObject.activeSelf);
             _battle.SetActive(false);
-            yield return Capture("05-selection-japanese");
+            yield return Capture("05-selection-korean");
             yield return RecordMotionFrames("polish-effect", 4f);
             _battle.SetActive(true);
-            locale.Language = "korean";
-            opponentUi.SendMessage("Refresh");
             var revealed = b.Yakou.State["PendingSelection"]["CandidateCards"][0];
             string revealedName = CardLibrary.LoadYakouResources().Find((int)revealed["DefinitionId"]).Name;
             int revealedId = (int)revealed["Id"];
@@ -914,6 +958,13 @@ namespace ProjectC.Tests
             opponentHand.Widgets.Find(widget => widget.Card.Id == necromancer).OnPointerClick(null);
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Necromancy")), _opponentBattle).onClick.Invoke();
             _battle.SetActive(false);
+            Assert.IsFalse(opponentHand.gameObject.activeSelf);
+            Assert.IsEmpty(selectionStatus.text);
+            Assert.AreEqual("비용 선택", opponentScreen.EndTurn.GetComponentInChildren<TMP_Text>().text);
+            Assert.IsFalse(opponentScreen.EndTurn.interactable);
+            Assert.IsTrue(responseBar.Bind("SelectionViewport", out RectMask2D costViewport));
+            Assert.IsTrue(responseBar.Scroll.horizontal);
+            Assert.Greater(costViewport.softness.x, 0);
             yield return Capture("alpha01-necromancy-cost-selection");
             yield return RecordMotionFrames("polish-cost", 5f);
             _battle.SetActive(true);
@@ -1017,9 +1068,14 @@ namespace ProjectC.Tests
             Assert.IsTrue(presenter.Bind("YakouFieldSlot1", out Button firstSlot));
             var dockRect = (RectTransform)dock.transform;
             var slotRect = (RectTransform)firstSlot.transform;
+            Assert.AreEqual(720f, dockRect.rect.width, .01f);
+            Assert.That(dockRect.rect.height, Is.InRange(368f, 414f));
+            Assert.GreaterOrEqual(dock.Rules.fontSize, 32f);
             var right = dockRect.TransformPoint(new Vector3(dockRect.rect.xMax, 0));
             var left = slotRect.TransformPoint(new Vector3(slotRect.rect.xMin, 0));
-            Assert.Greater(left.x - right.x, 10f, "The dock needs clearance from the leftmost field card");
+            var canvas = dock.GetComponentInParent<Canvas>();
+            Assert.GreaterOrEqual((left.x - right.x) / canvas.scaleFactor, 20f,
+                "The dock needs at least 20 reference-canvas pixels of clearance from the first slot");
         }
 
         private static IEnumerator RecordMotionFrames(string name, float seconds)

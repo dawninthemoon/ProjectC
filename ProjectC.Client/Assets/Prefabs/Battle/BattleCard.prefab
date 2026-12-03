@@ -1150,6 +1150,7 @@ MonoBehaviour:
   FrameImage: {fileID: 2791500087024775920}
   ArtworkImage: {fileID: 2154583105930365091}
   _fieldCropProfile: {fileID: 0}
+  _spellFrame: {fileID: 21300000, guid: e7882da6e4264a74b9ea21d25686466d, type: 3}
   Title: {fileID: 6692638514809181301}
 --- !u!225 &5280517110368791570
 CanvasGroup:

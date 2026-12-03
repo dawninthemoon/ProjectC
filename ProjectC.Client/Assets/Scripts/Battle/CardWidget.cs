@@ -35,6 +35,9 @@ namespace ProjectC.Client
         [FormerlySerializedAs("Art")]
         public Image ArtworkImage;
         [SerializeField] private FieldCardCropProfile _fieldCropProfile;
+        [SerializeField] private Sprite _spellFrame;
+        private Image _cardFrame;
+        private Sprite _monsterFrame, _defaultGlow;
         private TMP_Text _attack;
         private TMP_Text _health;
         private TMP_Text _cost;
@@ -111,6 +114,15 @@ namespace ProjectC.Client
             }
             FrameImage = Face.GetComponent<Image>();
             Face.Bind("FrameGlowImage", out _frameGlow);
+            if (_spellFrame != null)
+            {
+                if (!Face.Bind("CardFrameImage", out _cardFrame) || _frameGlow == null)
+                {
+                    throw new InvalidOperationException("Spell frames require the existing card frame and selection glow.");
+                }
+                _monsterFrame = _cardFrame.sprite;
+                _defaultGlow = _frameGlow.sprite;
+            }
             if (FrameImage == null || !Face.Bind("ArtworkImage", out ArtworkImage))
             {
                 throw new InvalidOperationException("Card prefab requires frame, artwork and name components.");
@@ -157,6 +169,12 @@ namespace ProjectC.Client
             }
             bool visible = card != null && !hidden;
             bool hasStats = visible && card.CardType != 1;
+            if (_cardFrame != null)
+            {
+                bool spell = visible && card.CardType == 1;
+                _cardFrame.sprite = spell ? _spellFrame : _monsterFrame;
+                _frameGlow.sprite = spell ? _spellFrame : _defaultGlow;
+            }
             if (hasStats && (_attack == null || _health == null))
             {
                 throw new InvalidOperationException("Face card prefab requires AttackBadge and HealthBadge text components.");

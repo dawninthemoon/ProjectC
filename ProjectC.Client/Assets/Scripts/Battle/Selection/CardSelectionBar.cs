@@ -14,8 +14,10 @@ namespace ProjectC.Client
         private const float CardHeight = 215;
         private const float CardPitch = 167;
         private const float ScrollPadding = 12;
+        private const int EdgeFade = 26;
         private RectTransform _content;
         private RectTransform _viewport;
+        private RectMask2D _viewportMask;
         private RectTransform _slotTemplate;
         private GameObject _panel;
         private GameObject _guide;
@@ -42,6 +44,7 @@ namespace ProjectC.Client
         private float _lastViewportWidth;
         public CardSelectionDraft Draft => _draft;
         public bool Hidden => _hidden;
+        public bool Visible => isActiveAndEnabled && _request != null && !_hidden;
         public ScrollRect Scroll => _scroll;
         public Button ConfirmButton => _confirm;
         public event Action<bool> VisibilityChanged;
@@ -60,6 +63,7 @@ namespace ProjectC.Client
             {
                 throw new InvalidOperationException("CardSelectionBar is missing an authored UI binding.");
             }
+            _viewportMask = _viewport.GetComponent<RectMask2D>();
             _panel = _scroll.transform.parent.gameObject;
             _guide = _title.transform.parent.gameObject;
             _eye.onClick.AddListener(ToggleVisibility);
@@ -182,8 +186,19 @@ namespace ProjectC.Client
             card.DragEnded = (selected, pointer) => _scroll.OnEndDrag(pointer);
             var opacity = card.GetComponent<CanvasGroup>();
             opacity.alpha = item.Enabled ? 1 : .45f;
-            _sources[index].text = string.IsNullOrEmpty(item.SourceKey) ? item.SourceLabel ?? "" : BattleText.Get(item.SourceKey);
+            _sources[index].text = SourceText(item);
             _sources[index].transform.parent.gameObject.SetActive(!string.IsNullOrEmpty(_sources[index].text));
+        }
+
+        private static string SourceText(CardSelectionItem item)
+        {
+            if (string.IsNullOrEmpty(item.SourceKey))
+            {
+                return item.SourceLabel ?? string.Empty;
+            }
+            string source = BattleText.Get(item.SourceKey);
+            return string.IsNullOrEmpty(item.SourceDetailKey) ? source
+                : BattleText.Get("ui.selection.source_detail", source, BattleText.Get(item.SourceDetailKey));
         }
 
         public void RenderPrimaryAction() => _passAction?.Render(_submitting);
@@ -209,7 +224,7 @@ namespace ProjectC.Client
                 for (int i = 0; i < _request.Items.Length; ++i)
                 {
                     var item = _request.Items[i];
-                    _sources[i].text = string.IsNullOrEmpty(item.SourceKey) ? item.SourceLabel ?? "" : BattleText.Get(item.SourceKey);
+                    _sources[i].text = SourceText(item);
                 }
                 RefreshSelection();
             }
@@ -231,6 +246,7 @@ namespace ProjectC.Client
                 ((RectTransform)_cards[i].transform.parent).anchoredPosition = new Vector2(left + i * CardPitch, -2);
             }
             _scroll.horizontal = width + ScrollPadding * 2 > _viewport.rect.width;
+            _viewportMask.softness = _scroll.horizontal ? new Vector2Int(EdgeFade, 0) : Vector2Int.zero;
             if (!_scroll.horizontal)
             {
                 _content.anchoredPosition = Vector2.zero;
@@ -241,7 +257,7 @@ namespace ProjectC.Client
         {
             var keys = selected.ToArray();
             _draft.Restore(keys);
-            _selectedCount = keys.Length;
+            _selectedCount = _draft.Selected.Count;
             RefreshSelection();
         }
 
@@ -251,6 +267,7 @@ namespace ProjectC.Client
             {
                 bool selected = _draft.Selected.Contains(_request.Items[i].Key);
                 _cards[i].SetSelected(selected);
+                _cards[i].SetHint(selected ? TargetHint.Focused : TargetHint.None);
                 _checks[i].SetActive(selected);
             }
             _count.text = _request.MinCount == _request.MaxCount

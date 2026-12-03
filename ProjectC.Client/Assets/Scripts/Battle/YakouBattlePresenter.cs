@@ -420,10 +420,6 @@ namespace ProjectC.Client
             {
                 _feedbackMessage = YakouUiText.Get("ui.yakou.status.unsupported_effect");
             }
-            else if (selection != null && (string)selection["Status"] == "Ready")
-            {
-                _feedbackMessage = YakouUiText.Get("ui_battle_select_target");
-            }
             else if (!string.IsNullOrEmpty(_session.Error))
             {
                 _feedbackMessage = YakouUiText.Error(_session.Error);
@@ -436,6 +432,7 @@ namespace ProjectC.Client
 #if UNITY_EDITOR
             RenderIdleFieldSlots();
 #endif
+            RenderHandVisibility();
             RenderPrimaryAvailability();
             RenderFeedback();
             _screen.Effects.RestoreMotionCover();
@@ -459,7 +456,8 @@ namespace ProjectC.Client
 
         private void RenderFeedback()
         {
-            _feedback.text = _feedbackMessage ?? ActionGuide();
+            _feedback.text = _responseBar.Visible && string.IsNullOrEmpty(_session.Error)
+                ? string.Empty : _feedbackMessage ?? ActionGuide();
         }
 
         private string ActionGuide()
@@ -473,31 +471,7 @@ namespace ProjectC.Client
                 return BattleText.Get("ui.battle.guide.slot") +
                     CostSuffix(_summonChoice?["ResourceCosts"] as JObject);
             }
-            if (_choiceMode == "SummonCost" && _summonChoice != null)
-            {
-                return BattleText.Get("ui.battle.guide.cost_progress", _materials.Count,
-                    (int)_summonChoice["RequiredCount"]) + CostSuffix(_summonChoice["ResourceCosts"] as JObject);
-            }
-            if (_state["PendingSelection"] is JObject pending && (string)pending["Status"] == "Ready")
-            {
-                bool secondary = _choiceMode == "EffectSecondary";
-                int maximum = secondary || (pending["SecondaryCandidates"] as JArray)?.Count > 0
-                    ? 1 : (int)pending["MaxCount"];
-                int count = secondary ? (_pendingSecondary == 0 ? 0 : 1)
-                    : maximum == 1 ? (_pendingTarget == 0 ? 0 : 1) : _pendingTargets.Count;
-                return BattleText.Get("ui_battle_select_target") + " " +
-                    BattleText.Get("ui.selection.count", count, maximum);
-            }
-            if (_defense.IsOpen)
-            {
-                return BattleText.Get("ui.battle.guide.defend");
-            }
-            if (CanBrowseResponse() && (int)_state["PriorityPlayerId"] == _session.Seat && _responseType == null)
-            {
-                return BattleText.Get("ui.battle.guide.respond");
-            }
-            return !CanUsePrimary() && !_session.Busy && _choiceMode == null && _responseType == null
-                ? BattleText.Get("ui.battle.guide.waiting") : string.Empty;
+            return _defense.IsOpen ? BattleText.Get("ui.battle.guide.defend") : string.Empty;
         }
 
         private bool CanUsePrimary()
@@ -543,8 +517,45 @@ namespace ProjectC.Client
                 : enabled && phase == "RaidResponse" && (int)_state["PriorityPlayerId"] == 0
                     ? YakouUiText.Get("ui.yakou.action.resolve_raid")
                 : enabled ? YakouUiText.Get("ui.yakou.action.menu")
-                : BattleText.Get("ui.battle.guide.wait_button");
+                : BattleText.Get(InactivePrimaryLabel());
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = label;
+        }
+
+        private string InactivePrimaryLabel()
+        {
+            if (_choiceMode == "SummonCost" || _responseSelection == "cost")
+            {
+                return "ui.battle.guide.choose_cost";
+            }
+            if (_choiceMode == "Manifest")
+            {
+                return "ui.battle.guide.choose_form";
+            }
+            if (_choiceMode == "Effect" || _choiceMode == "EffectSecondary" || _responseSelection != null)
+            {
+                return "ui.battle.guide.choose_target";
+            }
+            if (_browsingResponse || (_state != null && CanBrowseResponse() &&
+                (int)_state["PriorityPlayerId"] == _session.Seat))
+            {
+                return "ui.battle.guide.choose_response";
+            }
+            if (_state != null && _session.Bound && !_session.Busy)
+            {
+                string phase = (string)_state["Phase"];
+                int actor = (phase == "SpellResponse" || phase == "RaidResponse")
+                    ? (int)_state["PriorityPlayerId"] : (int)_state["ActivePlayerId"];
+                if (actor != 0 && actor != _session.Seat)
+                {
+                    return "ui.battle.guide.wait_button";
+                }
+            }
+            return "ui.battle.guide.processing";
+        }
+
+        private void RenderHandVisibility()
+        {
+            _hand.gameObject.SetActive(!_browsingResponse && !_responseBar.Visible);
         }
 
         private void InspectCard(CardView card)
@@ -624,7 +635,7 @@ namespace ProjectC.Client
                     _gallery.Close();
                 }
                 _responseRequestId = null;
-                _hand.gameObject.SetActive(true);
+                RenderHandVisibility();
                 return;
             }
             if (stack != null && stack.Count > 0 && _responseType == null &&
@@ -661,9 +672,14 @@ namespace ProjectC.Client
                     {
                         Key = key,
                         Card = card,
-                        SourceLabel = BattleText.Get(hand.Contains(id)
-                            ? "ui.selection.hand_source" : "ui.selection.field_source") +
-                            " · " + ResponseLabel(type),
+                        SourceKey = hand.Contains(id) ? "ui.selection.hand_source" : "ui.selection.field_source",
+                        SourceDetailKey = type switch
+                        {
+                            "RespondWithRaidShield" => "ui.selection.short_shield",
+                            "RespondWithRaidTactic" => "ui.selection.short_tactic",
+                            "RespondWithNegation" => "ui.selection.short_negate",
+                            _ => null,
+                        },
                     });
                 }
                 _gallery.ShowYakouSelection(new CardSelectionRequest
@@ -685,20 +701,16 @@ namespace ProjectC.Client
                 }, null);
                 _responseRequestId = requestId;
             }
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _responseBar.SetSubmitting(_session.Busy);
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = BattleText.Get("ui.selection.pass");
         }
 
-        private static string ResponseLabel(string type) => YakouUiText.Get(
-            type == "RespondWithRaidShield" ? "ui.yakou.action.response_shield" :
-            type == "RespondWithRaidTactic" ? "ui.yakou.action.response_tactic" :
-            type == "RespondWithNegation" ? "ui.yakou.action.response_negate" :
-            "ui.yakou.action.play_response");
-
         private void ResponseVisibilityChanged(bool hidden)
         {
-            _hand.gameObject.SetActive(hidden);
+            RenderHandVisibility();
+            RenderPrimaryAvailability();
+            RenderFeedback();
             if (!hidden && _responseType == null && _state?["ResponseStack"] is JArray stack &&
                 stack.Count > 0)
             {
@@ -734,7 +746,7 @@ namespace ProjectC.Client
             _responseRequestId = null;
             _transientInspection = false;
             RefreshInspectedCard();
-            _hand.gameObject.SetActive(true);
+            RenderHandVisibility();
             if (_state != null && !_session.Busy &&
                 (_choiceMode != null || (int)_state["PriorityPlayerId"] == _session.Seat))
             {
@@ -1164,7 +1176,7 @@ namespace ProjectC.Client
                 ShowFieldSlots("SummonSlot", (JArray)_summonChoice["AvailableSlots"]);
             }, CancelLocalChoice);
             _responseBar.SetSelected(_materials.Select(id => id.ToString()));
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
             ShowFeedback(null);
         }
@@ -1211,7 +1223,7 @@ namespace ProjectC.Client
                 ["CardId"] = sourceId,
                 ["DefinitionId"] = int.Parse(_responseBar.Draft.Selected.Single()),
             }), CancelLocalChoice);
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
         }
 
@@ -1313,13 +1325,14 @@ namespace ProjectC.Client
                 ? new[] { _pendingSecondary.ToString() }
                 : maximum > 1 ? _pendingTargets.Select(id => id.ToString())
                     : new[] { _pendingTarget.ToString() });
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
         }
 
         private void ShowFieldSlots(string mode, JArray available)
         {
             _choiceMode = mode;
+            _hand.Layout.UseReducedSelectionLift = true;
             _actions.gameObject.SetActive(false);
             _gallery.Close();
             int sourceId = mode == "SummonSlot" ? (int)_summonChoice["CardId"] : _pendingTarget;
@@ -1327,7 +1340,7 @@ namespace ProjectC.Client
             {
                 InspectCard(source);
             }
-            _hand.gameObject.SetActive(true);
+            RenderHandVisibility();
             var allowed = new HashSet<int>(available.Values<int>());
             for (int index = 0; index < _fieldSlotButtons.Length; ++index)
             {
@@ -1440,6 +1453,7 @@ namespace ProjectC.Client
 
         private void HideFieldSlots()
         {
+            _hand.Layout.UseReducedSelectionLift = false;
             if (_fieldSlotButtons == null)
             {
                 return;
@@ -1484,7 +1498,7 @@ namespace ProjectC.Client
             ClearInspection();
             HideFieldSlots();
             _gallery.Close();
-            _hand.gameObject.SetActive(true);
+            RenderHandVisibility();
             RenderPrimaryAvailability();
             ShowFeedback(null);
             UpdateHints();
@@ -1840,7 +1854,7 @@ namespace ProjectC.Client
                 new[] { (_responseSelection == "secondary" ? _responseSecondary :
                     _responseSelection == "replacement" ? _responseReplacement : _responseTarget).ToString() };
             _responseBar.SetSelected(previous);
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
         }
 

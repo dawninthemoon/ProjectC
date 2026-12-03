@@ -8,6 +8,8 @@ namespace ProjectC.Client
 {
     public sealed class CardDetailView : MonoBehaviour, IPointerClickHandler
     {
+        // Local prefab units. At its authored scale the cap is about 240 px on the 1080p canvas.
+        private const float MaximumPanelHeight = 414f;
         public TMP_Text Title,
             Stats,
             Rules,
@@ -17,7 +19,8 @@ namespace ProjectC.Client
         private TMP_Text _artPlaceholder;
         private TMP_Text _attackBadge, _healthBadge;
         private GameObject _statsGroup;
-        private RectTransform _viewport, _content;
+        private RectTransform _viewport, _content, _inset;
+        private float _panelHeight, _viewportHeight, _insetHeight, _scrollbarHeight;
         private ScrollRect _scroll;
         bool bound;
         int _shownCardId, _shownDefinitionId;
@@ -50,6 +53,16 @@ namespace ProjectC.Client
                     throw new System.InvalidOperationException("Card inspector requires both detail viewport and content.");
                 }
                 _scroll = _viewport != null ? _viewport.GetComponent<ScrollRect>() : null;
+                if (_scroll != null && this.Bind("InspectorDescriptionInset", out _inset))
+                {
+                    _panelHeight = ((RectTransform)transform).sizeDelta.y;
+                    _viewportHeight = _viewport.sizeDelta.y;
+                    _insetHeight = _inset.sizeDelta.y;
+                    if (_scroll.verticalScrollbar != null)
+                    {
+                        _scrollbarHeight = ((RectTransform)_scroll.verticalScrollbar.transform).sizeDelta.y;
+                    }
+                }
                 BattleText.StyleHeading(Title);
                 BattleText.StyleValue(_attackBadge);
                 BattleText.StyleValue(_healthBadge);
@@ -127,6 +140,20 @@ namespace ProjectC.Client
                 return;
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
+            if (_inset == null || _scroll == null)
+            {
+                return;
+            }
+            float extra = Mathf.Clamp(LayoutUtility.GetPreferredHeight(_content) - _viewportHeight,
+                0, MaximumPanelHeight - _panelHeight);
+            ((RectTransform)transform).SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _panelHeight + extra);
+            _viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _viewportHeight + extra);
+            _inset.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _insetHeight + extra);
+            if (_scroll.verticalScrollbar != null)
+            {
+                ((RectTransform)_scroll.verticalScrollbar.transform).SetSizeWithCurrentAnchors(
+                    RectTransform.Axis.Vertical, _scrollbarHeight + extra);
+            }
         }
 
         public void OnPointerClick(PointerEventData eventData)
