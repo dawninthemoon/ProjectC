@@ -10,6 +10,7 @@
 #include <iostream>
 #include <map>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 using namespace ProjectC::AI;
@@ -60,7 +61,7 @@ void Play(LegalActionProvider const& provider, YakouSession& session, int seat, 
     auto const proposals = provider.Propose(Observe(session, seat));
     auto const approved = std::find_if(proposals.begin(), proposals.end(), [&](Json const& candidate)
     {
-        return candidate.at("Type") == type && matches(candidate) &&
+        return candidate.at("Type").get_ref<std::string const&>() == type && matches(candidate) &&
             ProbeYakouCommand(session.Match(), seat, candidate);
     });
     Check(approved != proposals.end(), ("Missing approved " + std::string(type)).c_str());
@@ -122,7 +123,7 @@ void MainAndCombat(YakouPrototype const& proto, Decks const& decks)
     {
         Play(provider, session, 1, "Summon", [&](Json const& action)
         {
-            return action.at("CardId") == id && action.at("Method") == method &&
+            return action.at("CardId") == id && action.at("Method").get_ref<std::string const&>() == method &&
                 action.at("Slot") == slot && action.at("Materials") == costs;
         });
     };
