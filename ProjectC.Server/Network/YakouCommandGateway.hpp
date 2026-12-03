@@ -2,10 +2,15 @@
 #include "YakouMatch.hpp"
 
 #include <array>
+#include <string>
 #include <vector>
 
 namespace ProjectC::Network
 {
+// Authority-only probe. The copy and outcome stay outside player-facing agents.
+[[nodiscard]] bool ProbeYakouCommand(YakouMatch const& match, int seat, Json const& command,
+                                     std::string* rejection = nullptr);
+
 // Server-owned command boundary for future Yakou transport routing. The caller
 // supplies the authenticated seat, never a client-authored player field.
 // This is intentionally separate from the production GameCore MatchSession.

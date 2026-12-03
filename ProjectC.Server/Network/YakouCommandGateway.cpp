@@ -184,6 +184,29 @@ void Apply(YakouMatch& match, int seat, Json const& request)
 }
 } // namespace
 
+bool ProbeYakouCommand(YakouMatch const& match, int seat, Json const& command, std::string* rejection)
+{
+    if (seat != 1 && seat != 2)
+    {
+        throw std::invalid_argument("Invalid probe seat");
+    }
+    YakouMatch candidate = match;
+    candidate.BeginPresentationBatch();
+    try
+    {
+        Apply(candidate, seat, command);
+        return true;
+    }
+    catch (std::invalid_argument const& error)
+    {
+        if (rejection != nullptr)
+        {
+            *rejection = error.what();
+        }
+        return false;
+    }
+}
+
 YakouCommandGateway::YakouCommandGateway(
     YakouPrototype const& catalog, int firstPlayer,
     std::array<std::vector<int>, 2> const& deckDefinitions,

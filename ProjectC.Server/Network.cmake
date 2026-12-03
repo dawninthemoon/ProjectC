@@ -91,3 +91,12 @@ set_tests_properties(WebsiteBattleIntegration PROPERTIES TIMEOUT 120)
 add_test(NAME OutboxRecoveryIntegration COMMAND ${Python3_EXECUTABLE}
     ${CMAKE_CURRENT_SOURCE_DIR}/Tests/OutboxRecoveryIntegration.py $<TARGET_FILE:ProjectCNetworkServer>)
 set_tests_properties(OutboxRecoveryIntegration PROPERTIES TIMEOUT 90)
+
+add_library(ProjectCYakouAi STATIC AI/YakouAi.cpp AI/YakouHeadless.cpp)
+target_include_directories(ProjectCYakouAi PUBLIC AI)
+target_link_libraries(ProjectCYakouAi PUBLIC ProjectCNetwork)
+add_executable(ProjectCYakouHeadless AI/main.cpp)
+target_link_libraries(ProjectCYakouHeadless PRIVATE ProjectCYakouAi)
+add_executable(ProjectCYakouAiTests Tests/YakouAiTests.cpp)
+target_link_libraries(ProjectCYakouAiTests PRIVATE ProjectCYakouAi)
+add_test(NAME YakouAiTests COMMAND ProjectCYakouAiTests)
