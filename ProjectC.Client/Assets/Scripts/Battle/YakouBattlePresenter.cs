@@ -34,7 +34,10 @@ namespace ProjectC.Client
         private TMP_Text _feedback;
         private TMP_Text _turnNumberBadge;
         private string _feedbackMessage;
-        private string _statusLine;
+        private int _hoveredInspection;
+        private bool _transientInspection;
+        private long _closeInspectionAfter = -1;
+        private RectTransform _turnArrow;
         private TMP_Text _ownDeckCount, _enemyDeckCount, _ownGraveCount, _enemyGraveCount, _ownExileCount, _enemyExileCount;
         private JObject _state;
         private JObject _summonChoice;
@@ -42,6 +45,12 @@ namespace ProjectC.Client
         private int _manifestSource;
         private int _pendingSecondary;
         private Button[] _fieldSlotButtons;
+        private CardWidget _slotGhost;
+        private int _hoveredSlot = -1;
+        private readonly Color _slotReady = new Color(1, .88f, .66f, .78f);
+#if UNITY_EDITOR
+        private bool _previewIdleSlots;
+#endif
         private readonly HashSet<int> _materials = new HashSet<int>();
         private int _selected;
         private string _responseType, _responseSelection;
@@ -82,7 +91,8 @@ namespace ProjectC.Client
                 || !this.Bind("YakouDefenseLines", out _lineRoot)
                 || !this.Bind("YakouDefenseLineTemplate", out _lineTemplate)
                 || !this.Bind("YakouChainResolution", out _chainResolution)
-                || !this.Bind("RejectionReasonText", out _feedback)
+                || !this.Bind("YakouActionGuide", out _feedback)
+                || !this.Bind("TurnArrowImage", out _turnArrow)
                 || !this.Bind("TimerText", out _turnNumberBadge)
                 || !this.Bind("OwnDeckCountText", out _ownDeckCount) || !this.Bind("EnemyDeckCountText", out _enemyDeckCount)
                 || !this.Bind("OwnGraveCountText", out _ownGraveCount) || !this.Bind("EnemyGraveCountText", out _enemyGraveCount)
@@ -92,7 +102,7 @@ namespace ProjectC.Client
                 throw new InvalidOperationException("Yakou battle requires the existing battle card, player and action views.");
             }
             _actions.gameObject.SetActive(false);
-            _gallery.InitializeYakou(_hand.CardPrefab, _detail, card => _detail.Show(card),
+            _gallery.InitializeYakou(_hand.CardPrefab, _detail, InspectGalleryCard,
                 RestoreResponseSelection, ResponseVisibilityChanged);
             _responseBar = _gallery.SelectionBar;
             _fieldSlotButtons = new Button[YakouFieldSlotCount];
@@ -103,16 +113,15 @@ namespace ProjectC.Client
                     throw new InvalidOperationException("BattleScreen requires five authored Yakou field slot buttons.");
                 }
                 int slot = index;
+                var hover = _fieldSlotButtons[index].GetComponent<BattleSlotHover>();
+                if (hover == null)
+                {
+                    throw new InvalidOperationException("Yakou field slots require authored pointer bindings.");
+                }
+                hover.Changed = entered => SetSlotHover(slot, entered);
                 _fieldSlotButtons[index].onClick.AddListener(() => ChooseFieldSlot(slot));
                 _fieldSlotButtons[index].gameObject.SetActive(false);
             }
-            _feedback.enableAutoSizing = true;
-            _feedback.fontSizeMin = 14;
-            _feedback.fontSizeMax = 19;
-            // The field can occupy five slots; keep the two Yakou status lines
-            // below the inspector and left of the first field slot.
-            _feedback.rectTransform.anchoredPosition = new Vector2(150, -530);
-            _feedback.rectTransform.sizeDelta = new Vector2(330, 145);
             _screen.PhaseLabel.enableAutoSizing = true;
             _screen.PhaseLabel.fontSizeMin = 13;
             _screen.PhaseLabel.fontSizeMax = 26;
@@ -174,6 +183,8 @@ namespace ProjectC.Client
             if (_chainResolution != null)
             {
                 StopBattleMotion();
+                ClearInspection();
+                HideFieldSlots();
             }
         }
 
@@ -187,6 +198,7 @@ namespace ProjectC.Client
 
         private void LateUpdate()
         {
+            RenderPrimaryAvailability();
             foreach (var line in _defenseLines.Values)
             {
                 line.gameObject.SetActive(false);
@@ -263,6 +275,16 @@ namespace ProjectC.Client
             var origins = motion != null ? CaptureMotionOrigins() : null;
             if (newSnapshot)
             {
+                var next = _session.State;
+                if (_state == null || next == null || _choiceMode != null || _transientInspection ||
+                    _closeInspectionAfter == _sequence ||
+                    (string)_state["Phase"] != (string)next["Phase"] ||
+                    (int?)_state["PriorityPlayerId"] != (int?)next["PriorityPlayerId"] ||
+                    (int?)_state["ActivePlayerId"] != (int?)next["ActivePlayerId"])
+                {
+                    ClearInspection();
+                }
+                _closeInspectionAfter = -1;
                 _sequence = _session.Sequence;
                 _summonChoice = null;
                 _choiceMode = null;
@@ -282,6 +304,20 @@ namespace ProjectC.Client
                 _gallery.Close();
             }
             _state = _session.State;
+            if (!_session.Bound)
+            {
+                ClearInspection();
+                HideFieldSlots();
+            }
+            else if (!newSnapshot && !_session.Busy && !string.IsNullOrEmpty(_session.Error))
+            {
+                _closeInspectionAfter = -1;
+            }
+            if (newSnapshot && _session.Bound && _state != null &&
+                (_selected != 0 || _hoveredInspection != 0))
+            {
+                RefreshInspectedCard();
+            }
             if (!_session.Bound && _choiceMode != null &&
                 _state?["PendingSelection"] == null)
             {
@@ -313,7 +349,6 @@ namespace ProjectC.Client
                 _detail.Show(null);
                 _ownPlayer.RenderResources(null);
                 _enemyPlayer.RenderResources(null);
-                _statusLine = null;
                 ShowFeedback(!string.IsNullOrEmpty(_session.Error)
                     ? YakouUiText.Error(_session.Error) : YakouUiText.Get("ui.yakou.status.wait_snapshot"));
                 _screen.EndTurn.interactable = false;
@@ -359,9 +394,6 @@ namespace ProjectC.Client
             _turnNumberBadge.text = _screen.TurnLabel.text;
             string phase = (string)_state["Phase"];
             _screen.PhaseLabel.text = YakouUiText.Phase(phase);
-            _statusLine = _screen.PhaseLabel.text + " · " +
-                YakouUiText.Player((int)_state["ActivePlayerId"], _session.Seat) + " · " +
-                YakouUiText.Player((int)_state["PriorityPlayerId"], _session.Seat);
             var stack = _state["ResponseStack"] as JArray;
             _screen.EndTurn.interactable = _session.Bound && !_session.Busy;
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = YakouUiText.Get("ui.yakou.action.menu");
@@ -388,24 +420,21 @@ namespace ProjectC.Client
             {
                 _feedbackMessage = YakouUiText.Get("ui.yakou.status.unsupported_effect");
             }
-            else if (selection != null && (string)selection["Status"] == "Ready")
-            {
-                _feedbackMessage = YakouUiText.Get("ui_battle_select_target");
-            }
             else if (!string.IsNullOrEmpty(_session.Error))
             {
                 _feedbackMessage = YakouUiText.Error(_session.Error);
-            }
-            else if (stack != null && stack.Count > 0)
-            {
-                _feedbackMessage = YakouUiText.Get("ui.yakou.response.order", string.Join(" → ",
-                    stack.Reverse().Select(link => CardPresentation.Name(Card(link["Card"])))));
             }
             RenderFeedback();
             UpdateHints();
             RenderResponseSelection(stack);
             RenderPendingSelection();
             RenderDefenseAssignment();
+#if UNITY_EDITOR
+            RenderIdleFieldSlots();
+#endif
+            RenderHandVisibility();
+            RenderPrimaryAvailability();
+            RenderFeedback();
             _screen.Effects.RestoreMotionCover();
             if (motion != null && motion.Count > 0)
             {
@@ -427,11 +456,148 @@ namespace ProjectC.Client
 
         private void RenderFeedback()
         {
-            _feedback.text = string.IsNullOrEmpty(_statusLine) ? _feedbackMessage ?? string.Empty
-                : string.IsNullOrEmpty(_feedbackMessage) ? _statusLine : _statusLine + "\n" + _feedbackMessage;
+            _feedback.text = _responseBar.Visible && string.IsNullOrEmpty(_session.Error)
+                ? string.Empty : _feedbackMessage ?? ActionGuide();
         }
 
-        private void Hover(CardWidget widget) => _detail.Show(widget.Card);
+        private string ActionGuide()
+        {
+            if (_state == null || !_session.Bound || (string)_state["Phase"] == "Finished")
+            {
+                return string.Empty;
+            }
+            if (_choiceMode == "SummonSlot" || _choiceMode == "EffectSlot")
+            {
+                return BattleText.Get("ui.battle.guide.slot") +
+                    CostSuffix(_summonChoice?["ResourceCosts"] as JObject);
+            }
+            return _defense.IsOpen ? BattleText.Get("ui.battle.guide.defend") : string.Empty;
+        }
+
+        private bool CanUsePrimary()
+        {
+            if (_state == null || !_session.Bound || _session.Busy || _browsingResponse)
+            {
+                return false;
+            }
+            if (_choiceMode == "SummonSlot" || _choiceMode == "EffectSlot" || _defense.IsOpen)
+            {
+                return true;
+            }
+            if (_choiceMode != null || _responseOption != null)
+            {
+                return false;
+            }
+            if (_responseType != null)
+            {
+                return true;
+            }
+            string phase = (string)_state["Phase"];
+            bool ownTurn = (int)_state["ActivePlayerId"] == _session.Seat;
+            int priority = (int)_state["PriorityPlayerId"];
+            bool alphaPending = _state["CatalogVersion"] != null && (int?)_state["PendingEffectCount"] > 0;
+            return phase == "Main" || phase == "TurnStart" ? ownTurn && !alphaPending
+                : phase == "SpellResponse" || phase == "RaidResponse"
+                    ? priority == _session.Seat || (phase == "RaidResponse" && priority == 0 && !ownTurn &&
+                        (int?)_state["PendingDeferredCostCount"] == 0 && !alphaPending)
+                    : false;
+        }
+
+        private void RenderPrimaryAvailability()
+        {
+            bool enabled = CanUsePrimary();
+            _screen.EndTurn.interactable = enabled;
+            _turnArrow.gameObject.SetActive(enabled);
+            string phase = (string)_state?["Phase"];
+            string label = _choiceMode == "SummonSlot" || _choiceMode == "EffectSlot" ? BattleText.Get("ui_battle_cancel")
+                : _defense.IsOpen ? BattleText.Get("ui.defense.confirm")
+                : enabled && CanBrowseResponse() && (int)_state["PriorityPlayerId"] == _session.Seat && _responseType == null
+                    ? BattleText.Get("ui.selection.pass")
+                : enabled && phase == "TurnStart" ? YakouUiText.Get("ui.yakou.action.start_turn")
+                : enabled && phase == "RaidResponse" && (int)_state["PriorityPlayerId"] == 0
+                    ? YakouUiText.Get("ui.yakou.action.resolve_raid")
+                : enabled ? YakouUiText.Get("ui.yakou.action.menu")
+                : BattleText.Get(InactivePrimaryLabel());
+            _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = label;
+        }
+
+        private string InactivePrimaryLabel()
+        {
+            if (_choiceMode == "SummonCost" || _responseSelection == "cost")
+            {
+                return "ui.battle.guide.choose_cost";
+            }
+            if (_choiceMode == "Manifest")
+            {
+                return "ui.battle.guide.choose_form";
+            }
+            if (_choiceMode == "Effect" || _choiceMode == "EffectSecondary" || _responseSelection != null)
+            {
+                return "ui.battle.guide.choose_target";
+            }
+            if (_browsingResponse || (_state != null && CanBrowseResponse() &&
+                (int)_state["PriorityPlayerId"] == _session.Seat))
+            {
+                return "ui.battle.guide.choose_response";
+            }
+            if (_state != null && _session.Bound && !_session.Busy)
+            {
+                string phase = (string)_state["Phase"];
+                int actor = (phase == "SpellResponse" || phase == "RaidResponse")
+                    ? (int)_state["PriorityPlayerId"] : (int)_state["ActivePlayerId"];
+                if (actor != 0 && actor != _session.Seat)
+                {
+                    return "ui.battle.guide.wait_button";
+                }
+            }
+            return "ui.battle.guide.processing";
+        }
+
+        private void RenderHandVisibility()
+        {
+            _hand.gameObject.SetActive(!_browsingResponse && !_responseBar.Visible);
+        }
+
+        private void InspectCard(CardView card)
+        {
+            _hoveredInspection = 0;
+            _selected = card?.Id ?? 0;
+            _transientInspection = false;
+            _detail.Show(card);
+        }
+
+        private void InspectGalleryCard(CardView card)
+        {
+            _hoveredInspection = 0;
+            _transientInspection = true;
+            _detail.Show(card);
+        }
+
+        private void ClearInspection()
+        {
+            InspectCard(null);
+        }
+
+        private void RefreshInspectedCard()
+        {
+            int id = _hoveredInspection != 0 ? _hoveredInspection : _selected;
+            if (_state == null || id == 0 || !VisibleCards().TryGetValue(id, out var current))
+            {
+                ClearInspection();
+                return;
+            }
+            _detail.Show(current);
+        }
+
+        private void Hover(CardWidget widget)
+        {
+            if (_summonChoice != null)
+            {
+                return;
+            }
+            _hoveredInspection = widget.Card?.Id ?? 0;
+            _detail.Show(widget.Card);
+        }
 
         private bool CanBrowseResponse() => _state != null &&
             ((string)_state["Phase"] == "SpellResponse" || (string)_state["Phase"] == "RaidResponse") &&
@@ -469,12 +635,13 @@ namespace ProjectC.Client
                     _gallery.Close();
                 }
                 _responseRequestId = null;
-                _hand.gameObject.SetActive(true);
+                RenderHandVisibility();
                 return;
             }
             if (stack != null && stack.Count > 0 && _responseType == null &&
                 (int)stack.Last["Controller"] != _session.Seat)
             {
+                _transientInspection = true;
                 _detail.Show(Card(stack.Last["Card"]));
             }
             if (_responseType != null || _browsingResponse)
@@ -505,9 +672,14 @@ namespace ProjectC.Client
                     {
                         Key = key,
                         Card = card,
-                        SourceLabel = BattleText.Get(hand.Contains(id)
-                            ? "ui.selection.hand_source" : "ui.selection.field_source") +
-                            " · " + ResponseLabel(type),
+                        SourceKey = hand.Contains(id) ? "ui.selection.hand_source" : "ui.selection.field_source",
+                        SourceDetailKey = type switch
+                        {
+                            "RespondWithRaidShield" => "ui.selection.short_shield",
+                            "RespondWithRaidTactic" => "ui.selection.short_tactic",
+                            "RespondWithNegation" => "ui.selection.short_negate",
+                            _ => null,
+                        },
                     });
                 }
                 _gallery.ShowYakouSelection(new CardSelectionRequest
@@ -529,23 +701,20 @@ namespace ProjectC.Client
                 }, null);
                 _responseRequestId = requestId;
             }
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _responseBar.SetSubmitting(_session.Busy);
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = BattleText.Get("ui.selection.pass");
         }
 
-        private static string ResponseLabel(string type) => YakouUiText.Get(
-            type == "RespondWithRaidShield" ? "ui.yakou.action.response_shield" :
-            type == "RespondWithRaidTactic" ? "ui.yakou.action.response_tactic" :
-            type == "RespondWithNegation" ? "ui.yakou.action.response_negate" :
-            "ui.yakou.action.play_response");
-
         private void ResponseVisibilityChanged(bool hidden)
         {
-            _hand.gameObject.SetActive(hidden);
+            RenderHandVisibility();
+            RenderPrimaryAvailability();
+            RenderFeedback();
             if (!hidden && _responseType == null && _state?["ResponseStack"] is JArray stack &&
                 stack.Count > 0)
             {
+                _transientInspection = true;
                 _detail.Show(Card(stack.Last["Card"]));
             }
         }
@@ -575,7 +744,9 @@ namespace ProjectC.Client
             }
             _browsingResponse = false;
             _responseRequestId = null;
-            _hand.gameObject.SetActive(true);
+            _transientInspection = false;
+            RefreshInspectedCard();
+            RenderHandVisibility();
             if (_state != null && !_session.Busy &&
                 (_choiceMode != null || (int)_state["PriorityPlayerId"] == _session.Seat))
             {
@@ -700,7 +871,14 @@ namespace ProjectC.Client
             }
             view.Layout.ArrangeSlots(view.Widgets, positions, slots.Count);
         }
-        private void Unhover() { }
+        private void Unhover()
+        {
+            if (_hoveredInspection != 0)
+            {
+                _hoveredInspection = 0;
+                RefreshInspectedCard();
+            }
+        }
 
         private void ClickCard(CardWidget widget)
         {
@@ -714,8 +892,11 @@ namespace ProjectC.Client
                 return;
             }
             int id = card.Id;
-            _selected = id;
-            _detail.Show(card);
+            if (_choiceMode == "SummonSlot" || _choiceMode == "EffectSlot")
+            {
+                return;
+            }
+            InspectCard(card);
             if (CanBrowseResponse())
             {
                 return;
@@ -756,7 +937,7 @@ namespace ProjectC.Client
                         _pendingTarget = id;
                     }
                     _actions.gameObject.SetActive(false);
-                    ShowFeedback(YakouUiText.Get("ui.yakou.feedback.target_selected"));
+                    ShowFeedback(null);
                     UpdateHints();
                     if ((_choiceMode == "Effect" || _choiceMode == "EffectSecondary") &&
                         _responseBar.gameObject.activeInHierarchy)
@@ -770,8 +951,7 @@ namespace ProjectC.Client
                 }
                 return;
             }
-            if (_choiceMode == "Manifest" || _choiceMode == "SummonSlot" ||
-                _choiceMode == "EffectSlot" || _choiceMode == "EffectSecondary")
+            if (_choiceMode == "Manifest" || _choiceMode == "EffectSecondary")
             {
                 return;
             }
@@ -832,6 +1012,7 @@ namespace ProjectC.Client
                     if (_choiceMode == "SummonCost")
                     {
                         _responseBar.SetSelected(_materials.Select(value => value.ToString()));
+                        RenderFeedback();
                     }
                 }
                 return;
@@ -968,6 +1149,7 @@ namespace ProjectC.Client
                             ? "ui.selection.field_source" : "ui.selection.hand_source",
                 }).ToArray();
             _choiceMode = "SummonCost";
+            _actions.gameObject.SetActive(false);
             _gallery.ShowYakouSelection(new CardSelectionRequest
             {
                 RequestId = _session.Sequence + ":summon:" + _summonChoice["CardId"] + ":" + _summonChoice["Method"],
@@ -983,6 +1165,7 @@ namespace ProjectC.Client
                     _materials.Add(int.Parse(selected));
                 }
                 UpdateHints();
+                RenderFeedback();
             }, () =>
             {
                 _materials.Clear();
@@ -993,10 +1176,9 @@ namespace ProjectC.Client
                 ShowFieldSlots("SummonSlot", (JArray)_summonChoice["AvailableSlots"]);
             }, CancelLocalChoice);
             _responseBar.SetSelected(_materials.Select(id => id.ToString()));
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
-            ShowFeedback(YakouUiText.Get("ui.yakou.feedback.summon_cost", _materials.Count, required) +
-                CostSuffix(_summonChoice["ResourceCosts"] as JObject));
+            ShowFeedback(null);
         }
 
         private void ShowManifestChoices(int sourceId)
@@ -1041,7 +1223,7 @@ namespace ProjectC.Client
                 ["CardId"] = sourceId,
                 ["DefinitionId"] = int.Parse(_responseBar.Draft.Selected.Single()),
             }), CancelLocalChoice);
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
         }
 
@@ -1049,6 +1231,7 @@ namespace ProjectC.Client
         {
             var pending = _state?["PendingSelection"] as JObject;
             if (pending == null || (string)pending["Status"] != "Ready" || _browsingResponse ||
+                _choiceMode == "EffectSlot" ||
                 ((_choiceMode == "Effect" || _choiceMode == "EffectSecondary") && _gallery.gameObject.activeSelf))
             {
                 return;
@@ -1097,18 +1280,19 @@ namespace ProjectC.Client
                 {
                     _pendingTargets.Add(int.Parse(selected));
                 }
-                if (maximum == 1 && _pendingTargets.Count > 0)
+                if (maximum == 1)
                 {
                     if (secondary)
                     {
-                        _pendingSecondary = _pendingTargets.Single();
+                        _pendingSecondary = _pendingTargets.SingleOrDefault();
                     }
                     else
                     {
-                        _pendingTarget = _pendingTargets.Single();
+                        _pendingTarget = _pendingTargets.SingleOrDefault();
                     }
                 }
                 UpdateHints();
+                RenderFeedback();
             }, () =>
             {
                 var selected = _responseBar.Draft.Selected.Select(int.Parse).ToArray();
@@ -1141,29 +1325,29 @@ namespace ProjectC.Client
                 ? new[] { _pendingSecondary.ToString() }
                 : maximum > 1 ? _pendingTargets.Select(id => id.ToString())
                     : new[] { _pendingTarget.ToString() });
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
         }
 
         private void ShowFieldSlots(string mode, JArray available)
         {
             _choiceMode = mode;
+            _hand.Layout.UseReducedSelectionLift = true;
+            _actions.gameObject.SetActive(false);
             _gallery.Close();
-            _hand.gameObject.SetActive(true);
+            int sourceId = mode == "SummonSlot" ? (int)_summonChoice["CardId"] : _pendingTarget;
+            if (VisibleCards().TryGetValue(sourceId, out var source))
+            {
+                InspectCard(source);
+            }
+            RenderHandVisibility();
             var allowed = new HashSet<int>(available.Values<int>());
             for (int index = 0; index < _fieldSlotButtons.Length; ++index)
             {
-                var button = _fieldSlotButtons[index];
-                _ownField.Layout.GetSlot(index, _fieldSlotButtons.Length, out Vector2 point, out _);
-                ((RectTransform)button.transform).anchoredPosition = point;
-                button.gameObject.SetActive(allowed.Contains(index));
+                SetSlotAppearance(index, allowed.Contains(index), true);
             }
-            _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = BattleText.Get("ui_battle_cancel");
-            if (mode == "SummonSlot" && _summonChoice != null)
-            {
-                ShowFeedback(YakouUiText.Get("ui.yakou.feedback.summon_cost", _materials.Count,
-                    (int)_summonChoice["RequiredCount"]) + CostSuffix(_summonChoice["ResourceCosts"] as JObject));
-            }
+            RenderPrimaryAvailability();
+            ShowFeedback(null);
         }
 
         private void ChooseFieldSlot(int slot)
@@ -1175,6 +1359,7 @@ namespace ProjectC.Client
             if (_choiceMode == "SummonSlot" && _summonChoice != null &&
                 ((JArray)_summonChoice["AvailableSlots"]).Values<int>().Contains(slot))
             {
+                ClearSlotGhost();
                 Send("Summon", new JObject
                 {
                     ["CardId"] = (int)_summonChoice["CardId"], ["Method"] = (string)_summonChoice["Method"],
@@ -1184,41 +1369,144 @@ namespace ProjectC.Client
             else if (_choiceMode == "EffectSlot" &&
                 (_state["PendingSelection"]?["AvailableSlots"] as JArray)?.Values<int>().Contains(slot) == true)
             {
+                ClearSlotGhost();
                 Send("ChooseEffect", new JObject { ["TargetId"] = _pendingTarget, ["Slot"] = slot });
+            }
+        }
+
+        private void SetSlotAppearance(int index, bool visible, bool selectable)
+        {
+            var button = _fieldSlotButtons[index];
+            var frame = button.GetComponent<SelectionFrameGraphic>();
+            if (visible)
+            {
+                _ownField.Layout.GetSlot(index, YakouFieldSlotCount, out Vector2 point, out _);
+                var rect = (RectTransform)button.transform;
+                rect.anchoredPosition = point;
+                rect.sizeDelta = _ownField.Layout.CardSize * _ownField.Layout.CardScale;
+            }
+            frame.Border = selectable ? _slotReady : new Color(_slotReady.r, _slotReady.g, _slotReady.b, .20f);
+            frame.raycastTarget = selectable;
+            frame.SetVerticesDirty();
+            button.interactable = selectable;
+            button.gameObject.SetActive(visible);
+        }
+
+        private void SetSlotHover(int slot, bool entered)
+        {
+            if (_hoveredSlot == slot)
+            {
+                ClearSlotGhost();
+            }
+            if (!entered || !_session.Bound || _session.Busy || !_fieldSlotButtons[slot].interactable)
+            {
+                return;
+            }
+            ClearSlotGhost();
+            int id = _choiceMode == "SummonSlot" ? (int?)_summonChoice?["CardId"] ?? 0
+                : _choiceMode == "EffectSlot" ? _pendingTarget : 0;
+            if (id == 0 || !VisibleCards().TryGetValue(id, out var card))
+            {
+                return;
+            }
+            _hoveredSlot = slot;
+            var frame = _fieldSlotButtons[slot].GetComponent<SelectionFrameGraphic>();
+            frame.Border = new Color(1, .96f, .81f, 1);
+            frame.BorderWidth = 3;
+            frame.SetVerticesDirty();
+            if (_slotGhost == null)
+            {
+                _slotGhost = Instantiate(_ownField.CardPrefab, _ownField.Content);
+                _slotGhost.name = "YakouSummonGhost";
+            }
+            _slotGhost.gameObject.SetActive(true);
+            _slotGhost.Bind(card, false, false, false, false);
+            _slotGhost.SetInFlight(true);
+            _slotGhost.SetActionPermissions(false, false, false);
+            var opacity = _slotGhost.GetComponent<CanvasGroup>();
+            opacity.alpha = .5f;
+            opacity.blocksRaycasts = false;
+            var rect = (RectTransform)_slotGhost.transform;
+            var slotRect = (RectTransform)_fieldSlotButtons[slot].transform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = slotRect.anchoredPosition;
+            rect.sizeDelta = _ownField.Layout.CardSize;
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one * _ownField.Layout.CardScale;
+        }
+
+        private void ClearSlotGhost()
+        {
+            if (_hoveredSlot >= 0)
+            {
+                var frame = _fieldSlotButtons[_hoveredSlot].GetComponent<SelectionFrameGraphic>();
+                frame.Border = _slotReady;
+                frame.BorderWidth = 2;
+                frame.SetVerticesDirty();
+            }
+            _hoveredSlot = -1;
+            if (_slotGhost != null)
+            {
+                _slotGhost.gameObject.SetActive(false);
             }
         }
 
         private void HideFieldSlots()
         {
+            _hand.Layout.UseReducedSelectionLift = false;
             if (_fieldSlotButtons == null)
             {
                 return;
             }
-            foreach (var button in _fieldSlotButtons)
+            ClearSlotGhost();
+            for (int index = 0; index < _fieldSlotButtons.Length; ++index)
             {
-                if (button != null)
+                if (_fieldSlotButtons[index] != null)
                 {
-                    button.gameObject.SetActive(false);
+                    SetSlotAppearance(index, false, false);
                 }
             }
         }
+
+#if UNITY_EDITOR
+        public void PreviewIdleFieldSlots(bool visible)
+        {
+            _previewIdleSlots = visible;
+            RenderIdleFieldSlots();
+        }
+
+        private void RenderIdleFieldSlots()
+        {
+            if (_choiceMode != null || !_session.Bound || _state == null)
+            {
+                return;
+            }
+            var own = ((JArray)_state["Players"]).First(player => (int)player["PlayerId"] == _session.Seat);
+            var slots = (JArray)own["FieldSlots"];
+            for (int index = 0; index < _fieldSlotButtons.Length; ++index)
+            {
+                SetSlotAppearance(index, _previewIdleSlots && slots[index].Type == JTokenType.Null, false);
+            }
+        }
+#endif
 
         private void CancelLocalChoice()
         {
             _choiceMode = null;
             _summonChoice = null;
             _materials.Clear();
+            ClearInspection();
             HideFieldSlots();
             _gallery.Close();
-            _hand.gameObject.SetActive(true);
-            _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = YakouUiText.Get("ui.yakou.action.menu");
-            _screen.EndTurn.interactable = _session.Bound && !_session.Busy;
+            RenderHandVisibility();
+            RenderPrimaryAvailability();
+            ShowFeedback(null);
             UpdateHints();
         }
 
         private void RenderDefenseAssignment()
         {
-            if ((string)_state["Phase"] != "AssignBlockers" ||
+            if (!_session.Bound || (string)_state["Phase"] != "AssignBlockers" ||
                 (int)_state["ActivePlayerId"] == _session.Seat)
             {
                 if (_defense.IsOpen)
@@ -1259,7 +1547,7 @@ namespace ProjectC.Client
                         request.AttackCounters[(int)card["Id"]] = (int)card["AttackCounter"];
                     }
                 }
-                _defense.ShowYakou(_screen, request, card => _detail.Show(card));
+                _defense.ShowYakou(_screen, request, InspectCard);
             }
             _defense.SetSubmitting(_session.Busy);
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = BattleText.Get("ui.defense.confirm");
@@ -1267,7 +1555,7 @@ namespace ProjectC.Client
 
         private void PrimaryActions()
         {
-            if (_session.Busy || _state == null)
+            if (!CanUsePrimary())
             {
                 return;
             }
@@ -1566,7 +1854,7 @@ namespace ProjectC.Client
                 new[] { (_responseSelection == "secondary" ? _responseSecondary :
                     _responseSelection == "replacement" ? _responseReplacement : _responseTarget).ToString() };
             _responseBar.SetSelected(previous);
-            _hand.gameObject.SetActive(_responseBar.Hidden);
+            RenderHandVisibility();
             _screen.EndTurn.interactable = false;
         }
 
@@ -1602,12 +1890,16 @@ namespace ProjectC.Client
                 foreach (var widget in zone.Widgets)
                 {
                     int id = widget.Card?.Id ?? 0;
-                    bool chosen = id == _pendingTarget || _pendingTargets.Contains(id) ||
-                        _materials.Contains(id) || _responseCosts.Contains(id)
-                        || (_responseOption != null && (id == _responseTarget || id == _responseReplacement || id == _responseSecondary));
+                    bool chosen = id != 0 && (id == (int?)_summonChoice?["CardId"] || id == _pendingTarget ||
+                        (candidates == null && id == _selected) || _pendingTargets.Contains(id) ||
+                        _materials.Contains(id) || _responseCosts.Contains(id) ||
+                        (_responseOption != null &&
+                            (id == _responseTarget || id == _responseReplacement || id == _responseSecondary)));
                     widget.SetSelected(chosen);
                     widget.SetHint(candidates == null ? (responseCards.Contains(id) ? TargetHint.Available : TargetHint.None)
-                        : chosen ? TargetHint.Focused : valid.Contains(id) ? TargetHint.Available : TargetHint.Unavailable);
+                        : chosen ? TargetHint.Focused : valid.Contains(id)
+                            ? (zone == _enemyField ? TargetHint.Hostile : TargetHint.Available)
+                            : TargetHint.Unavailable);
                 }
             }
         }
@@ -1676,11 +1968,17 @@ namespace ProjectC.Client
             fields["Type"] = type;
             try
             {
+                if (type == "Summon" || type == "Manifest" || type == "ChooseEffect" ||
+                    type == "BeginSpellResponse" || type.StartsWith("RespondWith", StringComparison.Ordinal))
+                {
+                    _closeInspectionAfter = _sequence;
+                }
                 _session.Command(fields);
                 _actions.gameObject.SetActive(false);
             }
             catch (Exception error)
             {
+                _closeInspectionAfter = -1;
                 ShowFeedback(YakouUiText.Error(error.Message));
             }
         }

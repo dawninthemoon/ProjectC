@@ -8,6 +8,8 @@ namespace ProjectC.Client
         private const float FieldSpacing = 71f;
         private const float HandTransitionDuration = .18f;
         internal const float FocusLift = 42f;
+        private const float SlotSelectionClearance = 24f;
+        public bool UseReducedSelectionLift { get; set; }
         private const float EdgePadding = 16f;
         private const float MinimumDuration = .01f;
         private const float DefaultHandRotation = 7f;
@@ -129,7 +131,7 @@ namespace ProjectC.Client
             GetSlot(index, count, out var position, out var rotation);
             if (Hand && (card.IsHovered || (!Compact && card.IsSelected)))
             {
-                position.y = FocusLift;
+                position.y = UseReducedSelectionLift ? FocusLift - SlotSelectionClearance : FocusLift;
                 position.x = FocusPositionX(position.x);
                 rotation = Quaternion.identity;
             }
@@ -179,6 +181,10 @@ namespace ProjectC.Client
                     target.y = FocusLift;
                     target.x = FocusPositionX(target.x);
                     rotation = Quaternion.identity;
+                }
+                if (Hand && UseReducedSelectionLift && (card.IsSelected || card.IsHovered))
+                {
+                    target.y -= SlotSelectionClearance;
                 }
                 if (snap)
                 {

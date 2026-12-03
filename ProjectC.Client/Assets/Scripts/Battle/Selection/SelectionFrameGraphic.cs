@@ -7,7 +7,7 @@ namespace ProjectC.Client
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class SelectionFrameGraphic : MaskableGraphic
     {
-        public enum FrameShape { Panel, Ribbon, Check, Eye, Shield, Flower }
+        public enum FrameShape { Panel, Ribbon, Check, Eye, Shield, Flower, CardArch }
         public FrameShape Shape;
         public Color Border = new Color(.78f, .52f, .34f, 1);
         public float BorderWidth = 2;
@@ -58,6 +58,24 @@ namespace ProjectC.Client
             {
                 points = new[] { new Vector2(rect.xMin, rect.yMax), new Vector2(rect.xMax, rect.yMax),
                     new Vector2(rect.xMax, center.y), new Vector2(center.x, rect.yMin), new Vector2(rect.xMin, center.y) };
+            }
+            else if (Shape == FrameShape.CardArch)
+            {
+                const int segments = 20;
+                float shoulder = rect.yMax - rect.width * .43f;
+                float radiusY = rect.yMax - shoulder;
+                float bottomCorner = rect.width * .09f;
+                points = new Vector2[segments + 5];
+                for (int index = 0; index <= segments; ++index)
+                {
+                    float angle = Mathf.PI * index / segments;
+                    points[index] = new Vector2(center.x - Mathf.Cos(angle) * rect.width * .5f,
+                        shoulder + Mathf.Sin(angle) * radiusY);
+                }
+                points[segments + 1] = new Vector2(rect.xMax, rect.yMin + bottomCorner);
+                points[segments + 2] = new Vector2(rect.xMax - bottomCorner, rect.yMin);
+                points[segments + 3] = new Vector2(rect.xMin + bottomCorner, rect.yMin);
+                points[segments + 4] = new Vector2(rect.xMin, rect.yMin + bottomCorner);
             }
             else
             {

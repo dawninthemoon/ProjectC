@@ -327,7 +327,10 @@ namespace ProjectC.Client
             DontDestroyOnLoad(gameObject);
             Network = GetComponent<MultiplayerDebugScreen>();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            gameObject.AddComponent<DeveloperAccountPanel>();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-projectcDeveloperAccountPanel") >= 0)
+            {
+                gameObject.AddComponent<DeveloperAccountPanel>();
+            }
             gameObject.AddComponent<YakouPrototypeScreen>();
 #endif
             _connectionSettings = _connectionSettings != null ? _connectionSettings

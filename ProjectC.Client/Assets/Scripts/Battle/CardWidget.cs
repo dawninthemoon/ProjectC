@@ -14,6 +14,7 @@ namespace ProjectC.Client
         Unavailable,
         Available,
         Focused,
+        Hostile,
     }
 
     public sealed class CardWidget
@@ -34,6 +35,9 @@ namespace ProjectC.Client
         [FormerlySerializedAs("Art")]
         public Image ArtworkImage;
         [SerializeField] private FieldCardCropProfile _fieldCropProfile;
+        [SerializeField] private Sprite _spellFrame;
+        private Image _cardFrame;
+        private Sprite _monsterFrame, _defaultGlow;
         private TMP_Text _attack;
         private TMP_Text _health;
         private TMP_Text _cost;
@@ -110,6 +114,15 @@ namespace ProjectC.Client
             }
             FrameImage = Face.GetComponent<Image>();
             Face.Bind("FrameGlowImage", out _frameGlow);
+            if (_spellFrame != null)
+            {
+                if (!Face.Bind("CardFrameImage", out _cardFrame) || _frameGlow == null)
+                {
+                    throw new InvalidOperationException("Spell frames require the existing card frame and selection glow.");
+                }
+                _monsterFrame = _cardFrame.sprite;
+                _defaultGlow = _frameGlow.sprite;
+            }
             if (FrameImage == null || !Face.Bind("ArtworkImage", out ArtworkImage))
             {
                 throw new InvalidOperationException("Card prefab requires frame, artwork and name components.");
@@ -156,6 +169,12 @@ namespace ProjectC.Client
             }
             bool visible = card != null && !hidden;
             bool hasStats = visible && card.CardType != 1;
+            if (_cardFrame != null)
+            {
+                bool spell = visible && card.CardType == 1;
+                _cardFrame.sprite = spell ? _spellFrame : _monsterFrame;
+                _frameGlow.sprite = spell ? _spellFrame : _defaultGlow;
+            }
             if (hasStats && (_attack == null || _health == null))
             {
                 throw new InvalidOperationException("Face card prefab requires AttackBadge and HealthBadge text components.");
@@ -271,12 +290,19 @@ namespace ProjectC.Client
                 : IsHovered ? (usable ? new Color(.25f, 1f, .92f) : new Color(.88f, .9f, .94f))
                 : usable ? new Color(.15f, .91f, .86f)
                 : new Color(.28f, .36f, .43f);
+            if (Card?.Yakou == true)
+            {
+                stateColor = IsSelected || hint == TargetHint.Focused ? new Color(1, .72f, .36f)
+                    : hint == TargetHint.Hostile ? new Color(1, .43f, .34f)
+                    : IsHovered ? new Color(1, .96f, .84f)
+                    : new Color(.96f, .83f, .62f);
+            }
             if (_frameGlow != null)
             {
                 _glowColor = stateColor;
                 bool emphasized = !Hidden && !IsInFlight && (hint != TargetHint.Unavailable || IsSelected);
                 _glowColor.a = !emphasized ? 0 : hint == TargetHint.Focused ? 1
-                    : IsSelected ? 1 : hint == TargetHint.Available ? .98f
+                    : IsSelected ? 1 : hint == TargetHint.Hostile ? .88f : hint == TargetHint.Available ? .98f
                     : IsHovered ? (usable ? 1 : .55f) : usable ? .9f : 0;
                 ApplyFrameGlow();
             }
@@ -303,7 +329,7 @@ namespace ProjectC.Client
                 return;
             }
             float lift =
-                IsHovered && !dragging ? (InHand ? (ExpandedHand ? 12 : 0) : 8)
+                IsHovered && !dragging ? (InHand ? (ExpandedHand || IsSelected ? 12 : 0) : 8)
                 : IsSelected ? 12
                 : 0;
             Face.anchoredPosition = Vector2.Lerp(

@@ -12,7 +12,10 @@ namespace ProjectC.Client
         [SerializeField] private bool _useAuthoredColor;
         [SerializeField] private Color _authoredColor = Color.white;
         [SerializeField] private bool _useKoreanGlyphFallback;
+        [SerializeField, Range(0, 1)] private float _outlineWidth;
         private TMP_Text _label;
+        private Material _outlineMaterial;
+        private Material _outlineSource;
         private string _language;
         private static BattleFontPalette _defaultPalette;
         public BattleFontRole Role => _role;
@@ -85,7 +88,7 @@ namespace ProjectC.Client
                 return;
             }
             _label.font = font;
-            _label.fontSharedMaterial = font.material;
+            _label.fontSharedMaterial = ResolveMaterial(font.material);
             if (_useAuthoredColor)
             {
                 // Light parchment needs dark ink even when a caller reapplies its font role.
@@ -95,6 +98,35 @@ namespace ProjectC.Client
             _label.fontStyle &= ~FontStyles.Bold;
             _label.UpdateMeshPadding();
             _language = effectiveLanguage;
+        }
+
+        private Material ResolveMaterial(Material source)
+        {
+            if (_outlineWidth <= 0)
+            {
+                return source;
+            }
+            if (_outlineSource != source || _outlineMaterial == null)
+            {
+                if (_outlineMaterial != null)
+                {
+                    Destroy(_outlineMaterial);
+                }
+                _outlineSource = source;
+                _outlineMaterial = new Material(source);
+                _outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(.15f, .09f, .07f));
+                _outlineMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, _outlineWidth);
+                _outlineMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
+            }
+            return _outlineMaterial;
+        }
+
+        private void OnDestroy()
+        {
+            if (_outlineMaterial != null)
+            {
+                Destroy(_outlineMaterial);
+            }
         }
 
         private string EffectiveLanguage(string language)
