@@ -223,7 +223,9 @@ namespace ProjectC.Client
                 bool assigned = !handle.Attacker && _draft.Assignments.Values.Contains(id);
                 bool eligible = _source == null ? _request.AllowedPairs.Any(pair => handle.Attacker ? pair.AttackerId == id : pair.DefenderId == id)
                     : handle.Attacker != _source.Attacker && PairAllowed(_source, handle);
-                handle.Card.SetHint(eligible ? TargetHint.Available : TargetHint.Unavailable);
+                handle.Card.SetHint(eligible
+                    ? (_yakou && handle.Attacker ? TargetHint.Hostile : TargetHint.Available)
+                    : TargetHint.Unavailable);
                 handle.Card.SetSelected(assigned || handle == _source);
                 if (_shields.TryGetValue(id, out var shield))
                 {

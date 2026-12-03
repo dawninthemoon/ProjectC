@@ -122,7 +122,7 @@ namespace ProjectC.Tests
             UnityEngine.Object.Destroy(texture);
         }
 
-        internal static void SetResolution()
+        internal static void SetResolution(int width = 1920, int height = 1080)
         {
             var assembly = typeof(Editor).Assembly;
             var sizesType = assembly.GetType("UnityEditor.GameViewSizes");
@@ -132,7 +132,7 @@ namespace ProjectC.Tests
             var sizeType = assembly.GetType("UnityEditor.GameViewSize");
             var kind = assembly.GetType("UnityEditor.GameViewSizeType");
             var size = Activator.CreateInstance(sizeType, BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance,
-                null, new object[] { Enum.ToObject(kind, 1), 1920, 1080, "Stage 1920x1080" }, null);
+                null, new object[] { Enum.ToObject(kind, 1), width, height, $"Stage {width}x{height}" }, null);
             group.GetType().GetMethod("AddCustomSize").Invoke(group, new[] { size });
             int index = (int)group.GetType().GetMethod("GetBuiltinCount").Invoke(group, null)
                 + (int)group.GetType().GetMethod("GetCustomCount").Invoke(group, null) - 1;

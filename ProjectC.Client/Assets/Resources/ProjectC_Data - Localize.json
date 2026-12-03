@@ -1336,5 +1336,41 @@
   {
     "lmk": "keyword_Piercing_desc",
     "korean": "방어된 습격에서 남는 피해를 상대 플레이어에게 전달하는 효과."
+  },
+  {
+    "lmk": "ui.battle.guide.slot",
+    "korean": "소환할 위치를 선택하세요.",
+    "english": "Choose a slot for the summon.",
+    "japanese": "召喚先を選んでください。"
+  },
+  {
+    "lmk": "ui.battle.guide.defend",
+    "korean": "습격을 방어할 몬스터를 배정하세요.",
+    "english": "Assign monsters to block the raid.",
+    "japanese": "襲撃を防ぐモンスターを割り当ててください。"
+  },
+  {
+    "lmk": "ui.battle.guide.respond",
+    "korean": "응전할 카드를 선택하거나 패스하세요.",
+    "english": "Choose a response card or pass.",
+    "japanese": "応戦するカードを選ぶか、パスしてください。"
+  },
+  {
+    "lmk": "ui.battle.guide.waiting",
+    "korean": "상대의 행동을 기다리고 있습니다.",
+    "english": "Waiting for your opponent.",
+    "japanese": "相手の行動を待っています。"
+  },
+  {
+    "lmk": "ui.battle.guide.wait_button",
+    "korean": "대기 중",
+    "english": "Waiting",
+    "japanese": "待機中"
+  },
+  {
+    "lmk": "ui.battle.guide.cost_progress",
+    "korean": "비용으로 사용할 카드 {1}장을 선택하세요. ({0}/{1})",
+    "english": "Choose {1} cards to pay the cost. ({0}/{1})",
+    "japanese": "コストに使うカードを{1}枚選んでください。（{0}/{1}）"
   }
 ]

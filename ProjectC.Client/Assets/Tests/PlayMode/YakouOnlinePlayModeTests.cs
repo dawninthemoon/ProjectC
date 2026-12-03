@@ -338,7 +338,23 @@ namespace ProjectC.Tests
             Assert.IsTrue(_battle.GetComponent<YakouBattlePresenter>().Bind(
                 "YakouFieldSlot" + (summonSlot + 1), out Button slotButton));
             Assert.IsTrue(slotButton.gameObject.activeInHierarchy);
-            yield return Capture("alpha02-field-slot-choice");
+            var alphaPresenter = _battle.GetComponent<YakouBattlePresenter>();
+            Assert.IsTrue(alphaPresenter.Bind("CardInspectorImage", out CardDetailView dock));
+            if (!Application.isBatchMode && !string.IsNullOrEmpty(
+                Environment.GetEnvironmentVariable("PROJECTC_YAKOU_CAPTURE_DIR")))
+            {
+                foreach (var size in new[] { new Vector2Int(1280, 768), new Vector2Int(1280, 720), new Vector2Int(1920, 1080) })
+                {
+                    BattlefieldScenePlayModeTests.SetResolution(size.x, size.y);
+                    yield return null;
+                    yield return null;
+                    Assert.AreEqual(size.x, Screen.width);
+                    Assert.AreEqual(size.y, Screen.height);
+                    AssertSlotClearance(alphaPresenter, dock);
+                    yield return Capture($"alpha02-field-slot-choice-{size.x}x{size.y}");
+                }
+            }
+            AssertSlotClearance(alphaPresenter, dock);
             slotButton.onClick.Invoke();
             yield return Until(() => !a.Yakou.Busy &&
                 (int?)a.Yakou.State["Players"][0]["FieldSlots"][summonSlot]?["Id"] == summonedId);
@@ -567,7 +583,14 @@ namespace ProjectC.Tests
             Assert.AreEqual(5, hidden.Widgets.Count);
             Assert.IsTrue(hidden.Widgets.TrueForAll(widget => widget.Hidden && widget.Card == null));
             Assert.IsTrue(hidden.Widgets.TrueForAll(widget => !widget.ArtworkImage.gameObject.activeSelf));
+            Assert.IsNull(GameObject.FindObjectOfType<DeveloperAccountPanel>());
+            Assert.IsTrue(yakou.Bind("YakouActionGuide", out TMP_Text initialGuide));
+            StringAssert.DoesNotContain(" · ", initialGuide.text);
             yield return Capture("01-private-hands");
+            yield return RecordMotionFrames("polish-start", 4f);
+            yakou.PreviewIdleFieldSlots(true);
+            yield return Capture("11-idle-outlines");
+            yakou.PreviewIdleFieldSlots(false);
             var networkProperty = typeof(ClientApp).GetProperty("Network").GetSetMethod(true);
             networkProperty.Invoke(app, new object[] { b });
             _opponentBattle = Object.Instantiate(prefab);
@@ -596,17 +619,72 @@ namespace ProjectC.Tests
             Assert.IsNotNull(normal);
             int card = (int)normal["CardId"];
             var selectedCard = hand.Widgets.Find(widget => widget.Card.Id == card);
-            selectedCard.OnPointerClick(null);
+            _opponentBattle.SetActive(false);
             Assert.IsTrue(yakou.Bind("CardInspectorImage", out CardDetailView detail));
+            var spellCard = hand.Widgets.First(widget => widget.Card.CardType == 1);
+            Assert.IsTrue(detail.Bind("InspectorStats", out RectTransform stats));
+            spellCard.OnPointerEnter(null);
+            Assert.IsFalse(stats.gameObject.activeSelf);
+            Assert.IsTrue(spellCard.Bind("AttackBadgeText", out TMP_Text spellAttack));
+            Assert.IsFalse(spellAttack.transform.parent.gameObject.activeSelf);
+            yield return Capture("14-spell-inspector");
+            yield return RecordMotionFrames("polish-spell", 4f);
+            spellCard.OnPointerExit(null);
+            Assert.IsFalse(detail.gameObject.activeSelf);
+            selectedCard.OnPointerEnter(null);
+            Assert.IsTrue(stats.gameObject.activeSelf);
+            Assert.IsTrue(stats.Bind("AttackBadgeText", out TMP_Text attack));
+            Assert.IsTrue(stats.Bind("HealthBadgeText", out TMP_Text health));
+            Assert.AreEqual(selectedCard.Card.Attack.ToString(), attack.text);
+            Assert.AreEqual(selectedCard.Card.Hp.ToString(), health.text);
+            yield return Capture("15-monster-inspector");
+            yield return RecordMotionFrames("polish-monster", 5f);
+            selectedCard.OnPointerExit(null);
+            selectedCard.OnPointerClick(null);
             Assert.IsTrue(detail.Bind("ArtworkImage", out AspectFillImage detailArtwork));
             Assert.AreSame(Resources.Load<Sprite>("YakouCardSprite/CardSprite_" + selectedCard.Card.DefinitionId),
                 detailArtwork.sprite);
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Normal"))).onClick.Invoke();
             Assert.AreEqual(1, a.Yakou.Sequence, "Choosing a summon slot must not commit game state");
             Assert.IsTrue(yakou.Bind("YakouFieldSlot1", out Button firstSlot));
+            var slotPointer = new PointerEventData(EventSystem.current);
+            var slotHover = firstSlot.GetComponent<BattleSlotHover>();
+            Assert.IsTrue(yakou.Bind("YakouActionGuide", out TMP_Text summonGuide));
+            Assert.AreEqual(BattleText.Get("ui.battle.guide.slot"), summonGuide.text);
+            Assert.IsTrue(selectedCard.IsSelected);
+            _opponentBattle.SetActive(false);
+            yield return Capture("12-summon-slots");
+            yield return RecordMotionFrames("polish-slots", 4f);
+            slotHover.OnPointerEnter(slotPointer);
+            Assert.IsTrue(yakou.Bind("YakouSummonGhost", out CardWidget ghost));
+            Assert.IsTrue(ghost.gameObject.activeInHierarchy);
+            Assert.IsFalse(ghost.GetComponent<CanvasGroup>().blocksRaycasts);
+            Assert.AreEqual(selectedCard.Card.Id, ghost.Card.Id);
+            yield return Capture("13-slot-ghost");
+            yield return RecordMotionFrames("polish-ghost", 4f);
+            slotHover.OnPointerExit(slotPointer);
+            Assert.IsFalse(ghost.gameObject.activeSelf);
+            Assert.IsTrue(yakou.Bind("YakouFieldSlot2", out Button secondSlot));
+            var secondHover = secondSlot.GetComponent<BattleSlotHover>();
+            secondHover.OnPointerEnter(slotPointer);
+            Assert.AreEqual(secondSlot.transform.position.x, ghost.transform.position.x, 0.01f);
+            yield return Capture("16-second-slot-ghost");
+            yield return RecordMotionFrames("polish-second-ghost", 4f);
+            screen.EndTurn.onClick.Invoke();
+            Assert.IsFalse(ghost.gameObject.activeSelf);
+            Assert.IsFalse(firstSlot.gameObject.activeSelf);
+            Assert.IsFalse(detail.gameObject.activeSelf);
+            Assert.IsFalse(selectedCard.IsSelected);
+            Assert.AreEqual(1, a.Yakou.Sequence);
+            yield return RecordMotionFrames("polish-cancel", 4f);
+            selectedCard.OnPointerClick(null);
+            ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Normal"))).onClick.Invoke();
             firstSlot.onClick.Invoke();
             yield return Until(() => a.Yakou.Sequence == 2 && !a.Yakou.Busy);
+            yield return RecordMotionFrames("polish-summon", 5f);
             yield return Until(() => screen.Effects.ActiveSummons == 0);
+            Assert.IsFalse(detail.gameObject.activeSelf);
+            Assert.IsFalse(firstSlot.gameObject.activeSelf);
             Assert.AreEqual(card, (int)a.Yakou.State["Players"][0]["FieldSlots"][0]["Id"]);
             Assert.IsTrue(yakou.Bind("OwnFieldImage", out CardZoneView field));
             Assert.AreEqual(card, field.Widgets[0].Card.Id);
@@ -618,7 +696,7 @@ namespace ProjectC.Tests
             Assert.AreSame(Resources.Load<Sprite>("YakouCardSprite/CardSprite_" + field.Widgets[0].Card.DefinitionId),
                 field.Widgets[0].ArtworkImage.sprite);
             Assert.IsTrue(field.Widgets[0].Title.gameObject.activeInHierarchy);
-            Assert.IsTrue(yakou.Bind("RejectionReasonText", out TMP_Text battleStatus));
+            Assert.IsTrue(yakou.Bind("YakouActionGuide", out TMP_Text battleStatus));
             Assert.AreEqual(YakouUiText.Phase("Main"), screen.PhaseLabel.text);
             Assert.AreEqual(((int)a.Yakou.State["TurnNumber"]).ToString(), screen.TurnLabel.text);
             Assert.IsTrue(yakou.Bind("TimerText", out TMP_Text turnBadge));
@@ -679,6 +757,7 @@ namespace ProjectC.Tests
                 "A local defense draft must not advance the server");
             _battle.SetActive(false);
             yield return Capture("alpha01-defense-assignment");
+            yield return RecordMotionFrames("polish-defense", 5f);
             _battle.SetActive(true);
             yield return null;
             Assert.IsTrue(opponentUi.GetComponentsInChildren<DefenseBezierGraphic>(true)
@@ -692,6 +771,10 @@ namespace ProjectC.Tests
                 .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == shield)
                 .OnPointerClick(null);
             Assert.AreEqual(1, responseBar.Draft.Selected.Count);
+            _battle.SetActive(false);
+            yield return Capture("alpha01-choose-response");
+            yield return RecordMotionFrames("polish-choose-response", 5f);
+            _battle.SetActive(true);
             long browseSequence = b.Yakou.Sequence;
             responseBar.ToggleVisibility();
             Assert.IsTrue(responseBar.Hidden);
@@ -720,9 +803,8 @@ namespace ProjectC.Tests
             yakou.SendMessage("Refresh");
             Assert.AreEqual(YakouUiText.Phase("RaidResponse"), screen.PhaseLabel.text);
             Assert.AreEqual(BattleText.Get("ui.turn.yours"), turnOwner.text);
-            StringAssert.Contains(YakouUiText.Phase("RaidResponse") + " · " +
-                YakouUiText.Player((int)a.Yakou.State["ActivePlayerId"], a.Yakou.Seat) + " · " +
-                YakouUiText.Player((int)a.Yakou.State["PriorityPlayerId"], a.Yakou.Seat), battleStatus.text);
+            StringAssert.Contains(BattleText.Get("ui.battle.guide.respond"), battleStatus.text);
+            Assert.IsTrue(screen.EndTurn.interactable);
             _opponentBattle.SetActive(false);
             yield return Capture("04-response-english");
             _opponentBattle.SetActive(true);
@@ -747,10 +829,14 @@ namespace ProjectC.Tests
                 .OnPointerClick(null);
             responseBar.ConfirmButton.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && ((JArray)b.Yakou.State["ResponseStack"]).Count == 2);
-            Assert.IsTrue(opponentUi.Bind("RejectionReasonText", out TMP_Text responseStatus));
-            StringAssert.Contains(CardLibrary.LoadYakouResources().Find(2011).Name, responseStatus.text);
+            Assert.IsTrue(opponentUi.Bind("YakouActionGuide", out TMP_Text responseStatus));
+            StringAssert.Contains(BattleText.Get("ui.battle.guide.waiting"), responseStatus.text);
+            Assert.IsFalse(opponentScreen.EndTurn.interactable);
+            CollectionAssert.Contains(((JArray)b.Yakou.State["ResponseStack"])
+                .Select(link => (int)link["Card"]["DefinitionId"]).ToArray(), 2011);
             _battle.SetActive(false);
             yield return Capture("03-response-priority");
+            yield return RecordMotionFrames("polish-response", 4f);
             _battle.SetActive(true);
             var battleLog = opponentUi.GetComponentInChildren<BattleLogView>(true);
             Assert.IsTrue(battleLog.Entries.Any(entry => entry.Text(2).Contains("응전 추가")));
@@ -774,7 +860,7 @@ namespace ProjectC.Tests
             AssertLegacyResourcesHidden(_opponentBattle);
             Assert.IsTrue(opponentScreen.Effects.Bind("DragVisualRootImage", out RectTransform motionLayer));
             yield return Until(() => motionLayer.GetComponentsInChildren<CardWidget>().Count(widget => widget.IsInFlight) == 2);
-            yield return RecordMotionFrames("blocked-raid", 1.25f);
+            yield return RecordMotionFrames("blocked-raid", 5f);
             _battle.SetActive(true);
             opponentScreen.EndTurn.onClick.Invoke();
             ActionButton(YakouUiText.Get("ui.yakou.action.start_turn"), _opponentBattle).onClick.Invoke();
@@ -807,10 +893,11 @@ namespace ProjectC.Tests
             locale.Language = "japanese";
             opponentUi.SendMessage("Refresh");
             Assert.AreEqual(YakouUiText.Phase("Main"), opponentScreen.PhaseLabel.text);
-            Assert.IsTrue(opponentUi.Bind("RejectionReasonText", out TMP_Text selectionStatus));
+            Assert.IsTrue(opponentUi.Bind("YakouActionGuide", out TMP_Text selectionStatus));
             StringAssert.Contains(YakouUiText.Get("ui_battle_select_target"), selectionStatus.text);
             _battle.SetActive(false);
             yield return Capture("05-selection-japanese");
+            yield return RecordMotionFrames("polish-effect", 4f);
             _battle.SetActive(true);
             locale.Language = "korean";
             opponentUi.SendMessage("Refresh");
@@ -828,6 +915,7 @@ namespace ProjectC.Tests
             ActionButton(YakouUiText.Get("ui.yakou.action.summon", YakouUiText.Method("Necromancy")), _opponentBattle).onClick.Invoke();
             _battle.SetActive(false);
             yield return Capture("alpha01-necromancy-cost-selection");
+            yield return RecordMotionFrames("polish-cost", 5f);
             _battle.SetActive(true);
             var summon = ((JArray)b.Yakou.State["Players"][1]["SummonChoices"])
                 .First(item => (int)item["CardId"] == necromancer && (string)item["Method"] == "Necromancy");
@@ -906,7 +994,8 @@ namespace ProjectC.Tests
             foreach (var button in (root != null ? root : _battle).GetComponentsInChildren<Button>(true))
             {
                 var label = button.GetComponentInChildren<TMP_Text>();
-                if (button.gameObject.activeInHierarchy && label != null && label.text == text)
+                if (button != (root != null ? root : _battle).GetComponent<BattlePresenter>().EndTurn &&
+                    button.gameObject.activeInHierarchy && label != null && label.text == text)
                 {
                     return button;
                 }
@@ -923,6 +1012,16 @@ namespace ProjectC.Tests
             Assert.IsFalse(own.gameObject.activeSelf);
         }
 
+        private static void AssertSlotClearance(YakouBattlePresenter presenter, CardDetailView dock)
+        {
+            Assert.IsTrue(presenter.Bind("YakouFieldSlot1", out Button firstSlot));
+            var dockRect = (RectTransform)dock.transform;
+            var slotRect = (RectTransform)firstSlot.transform;
+            var right = dockRect.TransformPoint(new Vector3(dockRect.rect.xMax, 0));
+            var left = slotRect.TransformPoint(new Vector3(slotRect.rect.xMin, 0));
+            Assert.Greater(left.x - right.x, 10f, "The dock needs clearance from the leftmost field card");
+        }
+
         private static IEnumerator RecordMotionFrames(string name, float seconds)
         {
             string output = Environment.GetEnvironmentVariable("PROJECTC_YAKOU_MOTION_FRAMES");
@@ -930,7 +1029,7 @@ namespace ProjectC.Tests
             {
                 yield break;
             }
-            const int framesPerSecond = 15;
+            const int framesPerSecond = 30;
             string folder = Path.Combine(output, name);
             Directory.CreateDirectory(folder);
             float start = Time.realtimeSinceStartup;

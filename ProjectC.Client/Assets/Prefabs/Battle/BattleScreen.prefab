@@ -2716,6 +2716,7 @@ GameObject:
   - component: {fileID: 6608765652543997148}
   - component: {fileID: 7966316021741022165}
   - component: {fileID: 567004731724727567}
+  - component: {fileID: 6046100000000000015}
   m_Layer: 0
   m_Name: YakouFieldSlot5
   m_TagString: Untagged
@@ -2763,15 +2764,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.13, g: 0.42, b: 0.43, a: 0.18}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  Shape: 0
-  Border: {r: 0.7, g: 0.9, b: 0.87, a: 0.72}
+  Shape: 6
+  Border: {r: 1, g: 0.88, b: 0.66, a: 0.78}
   BorderWidth: 2
   EyeClosed: 0
 --- !u!114 &567004731724727567
@@ -4778,7 +4779,6 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7051554304669635718}
-  - {fileID: 921955879344866750}
   - {fileID: 1502424434668850946}
   - {fileID: 5222555168328887431}
   - {fileID: 3275668718386611426}
@@ -4800,17 +4800,19 @@ RectTransform:
   - {fileID: 2115123602256055734}
   - {fileID: 4139088051287277426}
   - {fileID: 5804367125157831612}
+  - {fileID: 1616823951870630750}
+  - {fileID: 2956453337363801862}
+  - {fileID: 6123264885615361002}
+  - {fileID: 921955879344866750}
+  - {fileID: 6046100000000000002}
+  - {fileID: 1611457092657800990}
+  - {fileID: 883258968986845350}
+  - {fileID: 5255432249019232473}
   - {fileID: 7180286199505901332}
   - {fileID: 8004582612176469590}
   - {fileID: 1666088933166553229}
   - {fileID: 2081338382797924540}
-  - {fileID: 1616823951870630750}
-  - {fileID: 2956453337363801862}
   - {fileID: 4847427081630530332}
-  - {fileID: 6123264885615361002}
-  - {fileID: 1611457092657800990}
-  - {fileID: 883258968986845350}
-  - {fileID: 5255432249019232473}
   - {fileID: 1230988602386825037}
   - {fileID: 7205855101933310219}
   - {fileID: 7971106156831096169}
@@ -6769,6 +6771,7 @@ GameObject:
   - component: {fileID: 6028753908762368815}
   - component: {fileID: 1199008839798164102}
   - component: {fileID: 7669146293633591210}
+  - component: {fileID: 6046100000000000012}
   m_Layer: 0
   m_Name: YakouFieldSlot2
   m_TagString: Untagged
@@ -6816,15 +6819,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.13, g: 0.42, b: 0.43, a: 0.18}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  Shape: 0
-  Border: {r: 0.7, g: 0.9, b: 0.87, a: 0.72}
+  Shape: 6
+  Border: {r: 1, g: 0.88, b: 0.66, a: 0.78}
   BorderWidth: 2
   EyeClosed: 0
 --- !u!114 &7669146293633591210
@@ -12257,7 +12260,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: efb3d34bd39393a4ab86668dc63df1d7, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 5ab5f487dad211141ba534b1bd664c16, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -14195,6 +14198,7 @@ GameObject:
   - component: {fileID: 1816391853756446906}
   - component: {fileID: 258010436196141080}
   - component: {fileID: 6675012327760240222}
+  - component: {fileID: 6046100000000000014}
   m_Layer: 0
   m_Name: YakouFieldSlot4
   m_TagString: Untagged
@@ -14242,15 +14246,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.13, g: 0.42, b: 0.43, a: 0.18}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  Shape: 0
-  Border: {r: 0.7, g: 0.9, b: 0.87, a: 0.72}
+  Shape: 6
+  Border: {r: 1, g: 0.88, b: 0.66, a: 0.78}
   BorderWidth: 2
   EyeClosed: 0
 --- !u!114 &6675012327760240222
@@ -16693,6 +16697,7 @@ GameObject:
   - component: {fileID: 1448560474631353747}
   - component: {fileID: 5083438071538682627}
   - component: {fileID: 7894474395598143661}
+  - component: {fileID: 6046100000000000013}
   m_Layer: 0
   m_Name: YakouFieldSlot3
   m_TagString: Untagged
@@ -16740,15 +16745,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.13, g: 0.42, b: 0.43, a: 0.18}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  Shape: 0
-  Border: {r: 0.7, g: 0.9, b: 0.87, a: 0.72}
+  Shape: 6
+  Border: {r: 1, g: 0.88, b: 0.66, a: 0.78}
   BorderWidth: 2
   EyeClosed: 0
 --- !u!114 &7894474395598143661
@@ -18595,8 +18600,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 174, y: -260}
-  m_SizeDelta: {x: 468, y: 239}
+  m_AnchoredPosition: {x: 42, y: -344}
+  m_SizeDelta: {x: 418, y: 214}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &302573982724193768
 CanvasRenderer:
@@ -19738,7 +19743,7 @@ RectTransform:
   m_GameObject: {fileID: 8410271575407631057}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.65, y: 0.65, z: 0.65}
+  m_LocalScale: {x: 0.58, y: 0.58, z: 0.58}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7657936107983430958}
@@ -20311,7 +20316,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2b94e6c4a98e1cf4990f314bd5d20675, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 7f2b6b33edb6adb469741548fab1a3f1, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -21159,6 +21164,7 @@ GameObject:
   - component: {fileID: 4814316869095529011}
   - component: {fileID: 4530461322848538569}
   - component: {fileID: 7271024062089400049}
+  - component: {fileID: 6046100000000000011}
   m_Layer: 0
   m_Name: YakouFieldSlot1
   m_TagString: Untagged
@@ -21206,15 +21212,15 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   m_Material: {fileID: 0}
-  m_Color: {r: 0.13, g: 0.42, b: 0.43, a: 0.18}
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  Shape: 0
-  Border: {r: 0.7, g: 0.9, b: 0.87, a: 0.72}
+  Shape: 6
+  Border: {r: 1, g: 0.88, b: 0.66, a: 0.78}
   BorderWidth: 2
   EyeClosed: 0
 --- !u!114 &7271024062089400049
@@ -23139,3 +23145,218 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 4750500475956125684, guid: e6cd6924e58ee2d4a9d5245ec4511a94, type: 3}
   m_PrefabInstance: {fileID: 8259221245688554945}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6046100000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6046100000000000002}
+  - component: {fileID: 6046100000000000003}
+  - component: {fileID: 6046100000000000004}
+  - component: {fileID: 6046100000000000005}
+  m_Layer: 0
+  m_Name: YakouActionGuide
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &6046100000000000002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046100000000000001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6182128939253415469}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 42, y: -574}
+  m_SizeDelta: {x: 412, y: 66}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &6046100000000000003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046100000000000001}
+  m_CullTransparentMesh: 1
+--- !u!114 &6046100000000000004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046100000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 0.92, b: 0.79, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text:
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: ae68662cd831b434db33b6c150f48b28, type: 2}
+  m_sharedMaterial: {fileID: -2393469444090008829, guid: ae68662cd831b434db33b6c150f48b28, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4291423231
+  m_fontColor: {r: 1, g: 0.92, b: 0.79, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 21
+  m_fontSizeBase: 21
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 10
+  m_fontSizeMax: 40
+  m_fontStyle: 0
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 0
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6046100000000000005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6046100000000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b195310e00874425b6eb0ed68f82a0e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _palette: {fileID: 11400000, guid: 0272330a02d9041e4b8a37616976b7a5, type: 2}
+  _role: 2
+  _useAuthoredColor: 0
+  _authoredColor: {r: 1, g: 1, b: 1, a: 1}
+  _useKoreanGlyphFallback: 0
+--- !u!114 &6046100000000000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8789311621800507975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 225a43656ec3408d99f5adcb20167112, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &6046100000000000012
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2541806189930211877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 225a43656ec3408d99f5adcb20167112, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &6046100000000000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6901549898119313236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 225a43656ec3408d99f5adcb20167112, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &6046100000000000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5757326133716787697}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 225a43656ec3408d99f5adcb20167112, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!114 &6046100000000000015
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948672285690271135}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 225a43656ec3408d99f5adcb20167112, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
