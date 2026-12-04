@@ -2330,10 +2330,14 @@ int main()
             auto const grave = match.Player(1).Graveyard;
             match.Summon(1, hand[1], "Necromancy", {grave[0], grave[1]}, 2);
             int const before = match.Player(1).Field[0]->Countdown;
+            auto const paidHash = match.ServerStateHash();
             Reject([&] { (void)match.PendingEffectChoices(1); });
             Reject([&] { match.ResolvePendingEffect(1, hand[0]); });
-            Check(match.Player(1).Field[0]->Countdown == before && !match.PendingEffects().empty(),
-                  "Shared-name effect limit rejection must leave state and trigger intact");
+            auto const& owner = match.Player(1);
+            Check(owner.Field[0]->Countdown == before && match.PendingEffects().empty() &&
+                      owner.Field[2] && owner.Field[2]->InstanceId == hand[1] && owner.Exile == grave &&
+                      match.ServerStateHash() == paidHash,
+                  "Shared-name trigger must be skipped without undoing the summon or its payment");
         }();
         [&]()
         {
