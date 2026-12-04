@@ -1,0 +1,18 @@
+# Yakou AI Phase 1 architecture
+
+`ProjectCYakouHeadless` loads the same Alpha 01 or experimental Alpha 02 catalog as the online server and runs two local agents through `YakouSession` without a socket or Unity. The phase and priority decide the actor. When priority is closed, the pending queue's controller takes precedence. The defender supplies blockers and explicitly resolves a closed raid window. The runner schedules exposed targetless effect heads through the existing audited `ChooseEffect` path. Optional target choices still belong to the agent.
+
+1. The runner gets the actor's `ViewerSnapshot` through the session. `PlayerObservation` contains that JSON and the seat. The opponent's private hand, both future draw orders, private queues, RNG, full match and server hash stay outside the interface.
+2. `LegalActionProvider` builds bounded proposals from owner-only summon, main spell, manifestation, pending target, defense and response data. It can also recognize free main spells from public catalog definitions. In Alpha 01 a free spell's legacy definition can lack explicit timing. Gateway validation rejects any such spell that cannot open a main window.
+3. An `Agent` receives the observation and proposals and returns a preference permutation. `RandomAgent` shuffles indices using its own `mt19937_64` stream and unbiased Fisher–Yates mapping. The first approved entry of that permutation is uniform over the approved subset, with no callback about the rejected entries.
+4. An authority-only probe copies the match and invokes the same command dispatcher as `YakouCommandGateway::Execute`. The runner submits the first approved candidate via `YakouSession::Dispatch`. Replay verification rebuilds that same session command history and compares accepted status and hashes. The typed `ReplayYakou` helper remains useful for lower-level fixtures but does not encode the identical gateway batch semantics for all commands.
+
+The gateway probe returns diagnostics only to the offline runner. The executable writes ordered decks, approved command history, hashes and stall details under a new local directory. On POSIX the directory is owner-only. On Windows the directory inherits its parent ACL, so use a private parent. These records contain server-private information. No WebSocket message or public artifact contains a replay record.
+
+## Supported action paths and bounds
+
+- StartTurn, Summon with existing methods and slots, ActivateMainSpell with payments and activation targets, Manifest, Postpone, Redraw of one to three cards and BeginRaid.
+- ChooseEffect with optional decline, one or more targets, ordered primary/secondary targets and special-summon placement. An unavailable or impossible required choice stops the run.
+- AssignBlockers, PassRaidResponse, PassSpellResponse, ResolveRaid, RespondWithRaidShield, RespondWithRaidTactic, RespondWithPiercing, RespondWithEffectProtection and RespondWithNegation. The runner uses ActivateMainSpell for the existing BeginSpellResponse semantics. It does not duplicate that action under the second command name.
+- Ordinary costs and unordered targets retain the first eight combinations per requested count in snapshot order. Spell/response and paired target variants are capped at 64 per option. Defense builds at most 24 assignments, including an empty assignment, and honors projected defender capacity. These bounds bias coverage toward earlier candidates. The implementation does not enumerate the full action space.
+- No legal proposal after the bounded search is classified as a stall. A probe rejection is recorded separately from an authoritative dispatch rejection. The tools treat turn and command limits as incomplete runs, even when the recorded prefix replays exactly.

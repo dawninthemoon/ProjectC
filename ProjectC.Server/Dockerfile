@@ -7,6 +7,7 @@ COPY ProjectC.Server/CMakeLists.txt ProjectC.Server/Network.cmake ./
 COPY ProjectC.Server/Include/ Include/
 COPY ProjectC.Server/Source/ Source/
 COPY ProjectC.Server/Network/ Network/
+COPY ProjectC.Server/AI/ AI/
 COPY ProjectC.Server/Data/ Data/
 COPY ProjectC.Server/Tests/ Tests/
 # CMake tests refer to files one level above the server source directory.

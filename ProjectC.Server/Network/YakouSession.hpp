@@ -22,7 +22,8 @@ public:
     void Bind(int trustedSeat, std::string const& connectionKey);
     void Unbind(std::string const& connectionKey);
     [[nodiscard]] Json Dispatch(std::string const& connectionKey,
-                                std::string const& requestId, Json const& command);
+                                std::string const& requestId, Json const& command,
+                                YakouCommandTiming* timing = nullptr);
     [[nodiscard]] Json Snapshot(std::string const& connectionKey, bool includeBattleEvents = false) const;
 
     [[nodiscard]] YakouMatch const& Match() const { return gateway_.Match(); }

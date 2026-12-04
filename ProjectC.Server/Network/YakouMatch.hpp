@@ -232,6 +232,10 @@ private:
                  int relatedCard = 0, std::vector<int> paidCostCards = {});
     void DeferPendingCostTriggers(std::size_t firstNewEffect);
     void ReleaseDeferredCostTriggers();
+    static Json const& QueuedEffectDefinition(Json const& card, YakouPendingEffect const& queued);
+    bool EffectTurnLimitReached(int player, Json const& card, Json const& effect) const;
+    void SkipExhaustedTriggers();
+    void MillEffect(YakouPlayer& owner, int source, int requestedCount);
     bool Alpha02() const;
     void NotifySpellResolved(int player, bool response);
     void NotifySurvivingDamage(int player, int instance, int amount, bool combat);

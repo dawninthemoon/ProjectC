@@ -1575,21 +1575,11 @@ void YakouMatch::Enqueue(int player, int instance, int definition, std::string c
         {
             continue;
         }
-        if (Alpha02() && trigger != "OnResolve")
+        // A spell's OnResolve entry represents an explicit activation. It
+        // follows command validation, including its turn-limit rejection.
+        if (trigger != "OnResolve" && EffectTurnLimitReached(player, data, effect))
         {
-            int const limit = effect.value("PerTurnLimit",0);
-            if (limit > 0)
-            {
-                auto const key = std::make_tuple(turn_,player,
-                    data.at("NameKey").get<std::string>(),effect.at("Id").get<int>());
-                if (effectUses_.contains(key) && effectUses_.at(key) >= limit) continue;
-                auto same = [&](YakouPendingEffect const& pending) {
-                    return pending.Player == player && pending.EffectId == effect.at("Id").get<int>() &&
-                           CardDefinition(pending.DefinitionId).at("NameKey") == data.at("NameKey");
-                };
-                if (std::any_of(pendingEffects_.begin(),pendingEffects_.end(),same) ||
-                    std::any_of(deferredCostEffects_.begin(),deferredCostEffects_.end(),same)) continue;
-            }
+            continue;
         }
         auto const& actions = effect.at("Actions");
         if (actions.is_array() && actions.size() == 1 && actions[0].is_object() &&
@@ -1660,6 +1650,66 @@ void YakouMatch::ReleaseDeferredCostTriggers()
     for (auto& effect : deferredCostEffects_)
         pendingEffects_.push_back(std::move(effect));
     deferredCostEffects_.clear();
+    SkipExhaustedTriggers();
+}
+
+Json const& YakouMatch::QueuedEffectDefinition(Json const& card, YakouPendingEffect const& queued)
+{
+    for (auto const& effect : card.at("Effects"))
+    {
+        if (effect.at("Id") == queued.EffectId && effect.at("Trigger") == queued.Trigger)
+        {
+            Check(effect.at("Type") == "Triggered", "Only triggered effects can resolve");
+            return effect;
+        }
+    }
+    throw std::invalid_argument("Queued Yakou effect definition missing");
+}
+
+bool YakouMatch::EffectTurnLimitReached(int player, Json const& card, Json const& effect) const
+{
+    int const limit = effect.value("PerTurnLimit", 0);
+    if (limit <= 0)
+    {
+        return false;
+    }
+    Check(effect.value("LimitScope", std::string()) == "CardName",
+          "Unsupported Yakou trigger limit scope");
+    auto const usage = std::make_tuple(turn_, player, card.at("NameKey").get<std::string>(),
+                                       effect.at("Id").get<int>());
+    auto const found = effectUses_.find(usage);
+    return found != effectUses_.end() && found->second >= limit;
+}
+
+void YakouMatch::SkipExhaustedTriggers()
+{
+    // A queued trigger has not spent its allowance. A preceding trigger may
+    // spend it before this entry reaches the head, or decline and leave it free.
+    while (!pendingEffects_.empty())
+    {
+        auto const& queued = pendingEffects_.front();
+        if (queued.Trigger == "OnResolve")
+        {
+            break;
+        }
+        auto const card = CardDefinition(queued.DefinitionId);
+        if (!EffectTurnLimitReached(queued.Player, card, QueuedEffectDefinition(card, queued)))
+        {
+            break;
+        }
+        journal_.push_back("TriggerSkipped:TurnLimit:" + std::to_string(queued.SourceCard) +
+                           ":" + std::to_string(queued.EffectId));
+        pendingEffects_.erase(pendingEffects_.begin());
+    }
+}
+
+void YakouMatch::MillEffect(YakouPlayer& owner, int source, int requestedCount)
+{
+    auto const count = std::min(owner.Deck.size(), static_cast<std::size_t>(requestedCount));
+    auto const end = owner.Deck.begin() + count;
+    owner.Graveyard.insert(owner.Graveyard.end(), owner.Deck.begin(), end);
+    owner.Deck.erase(owner.Deck.begin(), end);
+    journal_.push_back("EffectMill:" + std::to_string(source) + ":" + std::to_string(count));
 }
 
 YakouEffectChoice YakouMatch::PendingEffectChoices(int player) const
@@ -1669,27 +1719,8 @@ YakouEffectChoice YakouMatch::PendingEffectChoices(int player) const
     auto const& queued = pendingEffects_.front();
     Check(queued.Player == player, "Only the effect controller may inspect its candidates");
     auto const card = CardDefinition(queued.DefinitionId);
-    Json const* definition = nullptr;
-    for (auto const& effect : card.at("Effects"))
-    {
-        if (effect.at("Id") == queued.EffectId && effect.at("Trigger") == queued.Trigger)
-        {
-            definition = &effect;
-            break;
-        }
-    }
-    Check(definition != nullptr && definition->at("Type") == "Triggered",
-          "Queued Yakou effect definition missing or unsupported");
-    int const limit = definition->value("PerTurnLimit", 0);
-    if (limit > 0)
-    {
-        Check(definition->value("LimitScope", std::string("")) == "CardName",
-              "Unsupported Yakou trigger limit scope");
-        auto const usage = std::make_tuple(turn_, player, card.at("NameKey").get<std::string>(), queued.EffectId);
-        auto const found = effectUses_.find(usage);
-        Check(found == effectUses_.end() || found->second < limit,
-              "Card-name effect turn limit reached");
-    }
+    auto const* definition = &QueuedEffectDefinition(card, queued);
+    Check(!EffectTurnLimitReached(player, card, *definition), "Card-name effect turn limit reached");
     auto const& actions = definition->at("Actions");
     if (Alpha02() && ExtendedEffect(actions)) return ExtendedEffectChoices(queued,*definition);
     Check(actions.is_array() && (actions.size() == 1 || IsMillThenCountdown(actions)),
@@ -1700,17 +1731,11 @@ YakouEffectChoice YakouMatch::PendingEffectChoices(int player) const
     YakouEffectChoice choice;
     choice.Operation = action.at("Operation").get<std::string>();
     auto const& owner = Player(player);
-    if (millThenCountdown)
-    {
-        Check(!owner.Deck.empty(), "Insufficient cards for authored mill");
-    }
     if (choice.Operation == "Mill")
     {
         Check(action.at("From") == "FriendlyDeck" && action.at("To") == "Graveyard" &&
                   action.at("Count").get<int>() > 0 && action.at("Count").get<int>() <= 30,
               "Unsupported mill shape");
-        Check(owner.Deck.size() >= static_cast<std::size_t>(action.at("Count").get<int>()),
-              "Insufficient cards for authored mill");
         return choice;
     }
     if (choice.Operation == "ModifyResource")
@@ -1821,6 +1846,13 @@ YakouEffectChoice YakouMatch::PendingEffectChoices(int player) const
     }
     choice.MaxCount = action.value("MaxTargets", 1);
     choice.MinCount = action.value("MinTargets", action.value("Optional", false) ? 0 : 1);
+    // Optional necromancy recovery with no legal target resolves in the
+    // automatic batch after payment, without a client choice or use charge.
+    if (queued.Trigger == "OnNecromancySummoned" && choice.Operation == "Salvage" &&
+        choice.MinCount == 0 && choice.Candidates.empty())
+    {
+        choice.MaxCount = 0;
+    }
     if (Alpha02() && queued.Trigger != "OnResolve" && choice.Candidates.empty() &&
         queued.DefinitionId >= 5101 && queued.DefinitionId <= 5218)
         choice.MinCount = choice.MaxCount = 0;
@@ -1846,17 +1878,8 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
     Check(queued.Player == player, "Only the effect controller may choose its target");
 
     auto const card = CardDefinition(queued.DefinitionId);
-    Json const* definition = nullptr;
-    for (auto const& effect : card.at("Effects"))
-    {
-        if (effect.at("Id") == queued.EffectId && effect.at("Trigger") == queued.Trigger)
-        {
-            definition = &effect;
-            break;
-        }
-    }
-    Check(definition != nullptr, "Queued Yakou effect definition missing");
-    Check(definition->at("Type") == "Triggered", "Only triggered effects can resolve");
+    auto const* definition = &QueuedEffectDefinition(card, queued);
+    Check(!EffectTurnLimitReached(player, card, *definition), "Card-name effect turn limit reached");
     auto const& actions = definition->at("Actions");
     if (Alpha02() && queued.Trigger != "OnResolve" && queued.DefinitionId >= 5101 &&
         queued.DefinitionId <= 5218 && !ExtendedEffect(actions) && actions.size() == 1 &&
@@ -1867,7 +1890,10 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
         if (choice.MaxCount == 0 && choice.Candidates.empty())
         {
             Check(selectedTargets.empty() && slot == -1,"Targetless fizzle");
-            pendingEffects_.erase(pendingEffects_.begin());
+            YakouMatch next = *this;
+            next.pendingEffects_.erase(next.pendingEffects_.begin());
+            next.SkipExhaustedTriggers();
+            *this = std::move(next);
             return;
         }
     }
@@ -1897,6 +1923,7 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
         if (limit > 0 && !(choice.MinCount == 0 && choice.MaxCount == 1 && selectedTargets.empty()))
             ++next.effectUses_[std::make_tuple(turn_,player,card.at("NameKey").get<std::string>(),queued.EffectId)];
         next.pendingEffects_.erase(next.pendingEffects_.begin());
+        next.SkipExhaustedTriggers();
         if (queued.Trigger == "OnResolve" && !next.lastChainResolution_.empty() &&
             next.lastChainResolution_.back().at("SourceInstance") == queued.SourceCard &&
             next.lastChainResolution_.back().at("Result") == "PendingSelection")
@@ -1925,14 +1952,6 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
 
     auto const usage = std::make_tuple(turn_, player, card.at("NameKey").get<std::string>(), queued.EffectId);
     int const limit = definition->value("PerTurnLimit", 0);
-    if (limit > 0)
-    {
-        Check(definition->value("LimitScope", std::string("")) == "CardName",
-              "Unsupported Yakou trigger limit scope");
-        auto const it = effectUses_.find(usage);
-        Check(it == effectUses_.end() || it->second < limit,
-              "Card-name effect turn limit reached");
-    }
 
     // Compute the complete mutation on a candidate, including its journal
     // and queue, then commit only after all validation succeeds.
@@ -1982,15 +2001,7 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
         Check(selectedTarget == 0, "Mill does not accept a target");
         int const count = action.at("Count").get<int>();
         Check(count > 0 && count <= 30, "Invalid mill count");
-        Check(owner.Deck.size() >= static_cast<std::size_t>(count),
-              "Insufficient cards for authored mill");
-        for (int i = 0; i < count; ++i)
-        {
-            owner.Graveyard.push_back(owner.Deck.front());
-            owner.Deck.erase(owner.Deck.begin());
-        }
-        next.journal_.push_back("EffectMill:" + std::to_string(queued.SourceCard) +
-                                ":" + std::to_string(count));
+        next.MillEffect(owner, queued.SourceCard, count);
     }
     else if (operation == "LookAndChoose")
     {
@@ -2133,10 +2144,7 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
             Check(slot >= 0, "Countdown target must be a friendly field monster");
             if (millThenCountdown)
             {
-                Check(!owner.Deck.empty(), "Insufficient cards for authored mill");
-                owner.Graveyard.push_back(owner.Deck.front());
-                owner.Deck.erase(owner.Deck.begin());
-                next.journal_.push_back("EffectMill:" + std::to_string(queued.SourceCard) + ":1");
+                next.MillEffect(owner, queued.SourceCard, actions[0].at("Count").get<int>());
             }
             auto& unit = *owner.Field[slot];
             if (operation == "ReduceDamage")
@@ -2186,6 +2194,7 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
         ++next.effectUses_[usage];
     }
     next.pendingEffects_.erase(next.pendingEffects_.begin());
+    next.SkipExhaustedTriggers();
     if (queued.Trigger == "OnResolve" && !next.lastChainResolution_.empty() &&
         next.lastChainResolution_.back().at("SourceInstance") == queued.SourceCard &&
         next.lastChainResolution_.back().at("Result") == "PendingSelection")
@@ -2206,6 +2215,7 @@ int YakouMatch::ResolveAutomaticTriggers(int maxEffects)
     // entire batch, including its journal and per-turn usage counters.
     YakouMatch next = *this;
     int completed = 0;
+    next.SkipExhaustedTriggers();
     while (completed < maxEffects && !next.pendingEffects_.empty())
     {
         auto const& pending = next.pendingEffects_.front();
@@ -3630,9 +3640,9 @@ void YakouMatch::PassRaidResponseImpl(int player)
     if (closed)
     {
         // Resolve supported defensive links in strict reverse activation
-        // order. Every link is checked against the state produced by the
-        // preceding link; any illegal intermediate result rolls back the
-        // entire closing pass and leaves the live response window open.
+        // order. A target invalidated during resolution fizzles only the
+        // affected link. Malformed links and invariant failures still roll
+        // back the closing pass.
         auto const links = response_.TakeResolution();
         Check(links.size() <= static_cast<std::size_t>(MaximumRaidResponseLinks), "Unsupported raid chain length");
         lastChainResolution_ = Json::array();
@@ -3640,6 +3650,7 @@ void YakouMatch::PassRaidResponseImpl(int player)
         {
             RecordBattleEvent({{"Type", "Chain"}});
         }
+        auto markFizzled = [&] { lastChainResolution_.back()["Result"] = "Fizzled"; };
         std::vector<int> successfulResponses;
         for (auto const& link : links)
         {
@@ -3657,7 +3668,7 @@ void YakouMatch::PassRaidResponseImpl(int player)
                 int const target = link.Targets[0];
                 if (!Contains(Alpha02RaidTargets(link.Controller,action),target))
                 {
-                    lastChainResolution_.back()["Result"] = "Fizzled";
+                    markFizzled();
                     continue;
                 }
                 auto const op = action.at("Operation").get<std::string>();
@@ -3769,13 +3780,19 @@ void YakouMatch::PassRaidResponseImpl(int player)
                 auto it = std::find_if(attacks_.begin(), attacks_.end(),
                     [&](YakouAttack const& attack) { return attack.Card == raider; });
                 auto const* unit = FindUnit(Player(link.Controller), newBlocker);
-                Check(it != attacks_.end() && it->Blocker > 0 &&
-                      it->Blocker != newBlocker && unit != nullptr && unit->Hp() > 0,
-                      "Invalid replacement blocker at resolution");
-                int used = 0;
-                for (auto const& attack : attacks_)
-                    if (attack.Blocker == newBlocker) ++used;
-                Check(used < unit->MaxBlocks, "Blocker limit exceeded at resolution");
+                if (it == attacks_.end() || it->Blocker <= 0 ||
+                    it->Blocker == newBlocker || unit == nullptr || unit->Hp() <= 0)
+                {
+                    markFizzled();
+                    continue;
+                }
+                auto const used = std::count_if(attacks_.begin(), attacks_.end(),
+                    [&](YakouAttack const& attack) { return attack.Blocker == newBlocker; });
+                if (used >= unit->MaxBlocks)
+                {
+                    markFizzled();
+                    continue;
+                }
                 it->Blocker = newBlocker;
                 if (id == 4017)
                 {
