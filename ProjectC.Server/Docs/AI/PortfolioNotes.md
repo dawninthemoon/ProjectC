@@ -10,3 +10,11 @@ Interview topics supported by Phase 1 evidence:
 - The benchmark includes incomplete matches and distinguishes a bounded search miss from an authoritative dispatch rejection. Explain the unresolved salvage data/description discrepancy and how the recorded prefix reproduces it.
 
 The branch contains no evaluation function, Beam Search implementation, learned model, or human-vs-AI Unity flow. Use future measurements before claiming strength, search speedups or improved player experience.
+
+## Stabilization evidence
+
+- The first automatically played 100 matches exposed two previously unobserved progression bugs despite the prior server test suite passing. Fourteen incomplete Alpha 01 games reduced its completion rate to 72%.
+- Saved ordered decks, starter, command log, prior/next state hashes and the last server rejection made two independent reproduction paths possible. Run RandomAgent with the original seeds to reproduce its decisions. Replay the recorded commands under the matching catalog to verify the state where the run stopped.
+- The game owner resolved the two gameplay questions. Codex encoded 2002's optional recovery in both catalogs, reused the existing fizzle result for stale LIFO replacement links, and added server and Unity regressions. Costs remain committed. Initial invalid targets still reject. 4017 grants its shield only on a successful replacement.
+- Identical-seed completion changed from 36/50 to 50/50 in Alpha 01 and stayed 50/50 in Alpha 02. The 1,000 additional games across ten deck pairs completed 985 matches. The replay checks matched all 1,100 runs, including 15 newly observed stalls.
+- A rules-level fix changes the replay catalog fingerprint, so preserve historical benchmarks with their implementation commit. Separate decision costs from copies, probe execution and authority dispatch. The measurements show that session dispatch cost dominates this baseline. The next optimization experiment should first measure the cost of per-command canonical state hashing and projections before changing behavior.
