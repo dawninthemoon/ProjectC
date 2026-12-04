@@ -993,6 +993,9 @@ namespace ProjectC.Tests
             Assert.IsTrue(opponentUi.Bind("YakouFieldSlot" + (slot + 1), out Button necromancySlot));
             necromancySlot.onClick.Invoke();
             yield return Until(() => !b.Yakou.Busy && b.Yakou.State["PendingSelection"] != null);
+            Assert.AreEqual(0, (int)b.Yakou.State["PendingSelection"]["MinCount"]);
+            Assert.IsEmpty(responseBar.Draft.Selected);
+            Assert.IsTrue(responseBar.ConfirmButton.interactable, "Optional salvage lets the player submit an empty choice");
             int target = (int)b.Yakou.State["PendingSelection"]["Candidates"][0];
             responseBar.GetComponentsInChildren<CardWidget>(true)
                 .First(widget => widget.gameObject.activeInHierarchy && widget.Card?.Id == target)
@@ -1038,6 +1041,35 @@ namespace ProjectC.Tests
             yield return SceneManager.UnloadSceneAsync(battleScene);
             b.Yakou.Leave();
             yield return Until(() => a.Yakou.MatchId == null && b.Yakou.MatchId == null);
+        }
+
+        [UnityTest]
+        public IEnumerator AuthoredRaidChainDimsFizzledLinkAndCleansUp()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Battle/BattleScreen.prefab");
+            Assert.IsTrue(prefab.Bind("YakouChainResolution", out YakouChainResolutionView template));
+            _battle = Object.Instantiate(template.gameObject);
+            var view = _battle.GetComponent<YakouChainResolutionView>();
+            JObject Link(int id, int definition, string result) => new JObject
+            {
+                ["Result"] = result,
+                ["Card"] = new JObject
+                {
+                    ["Id"] = id,
+                    ["DefinitionId"] = definition,
+                    ["CardType"] = 1,
+                    ["Attack"] = 0,
+                    ["Hp"] = 0,
+                    ["MaxHp"] = 0,
+                },
+            };
+
+            view.Play(new JArray(Link(1, 3018, "Resolved"), Link(2, 4017, "Fizzled")));
+            Assert.IsTrue(view.Bind("ChainSlot1", out CanvasGroup fizzled));
+            Assert.IsTrue(view.Bind("ChainSlot2", out CanvasGroup resolved));
+            yield return Until(() => !resolved.gameObject.activeSelf && fizzled.gameObject.activeSelf);
+            yield return Until(() => Mathf.Approximately(fizzled.alpha, .3f));
+            yield return Until(() => !_battle.activeSelf);
         }
 
         private Button ActionButton(string text, GameObject root = null)

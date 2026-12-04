@@ -82,7 +82,8 @@
               "From": "FriendlyGraveyard",
               "To": "Hand",
               "CardType": "Monster",
-              "RequiredArchetype": "HyakkiYagyo"
+              "RequiredArchetype": "HyakkiYagyo",
+              "Optional": true
             }
           ],
           "PerTurnLimit": 1,

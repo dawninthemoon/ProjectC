@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <numeric>
 #include <random>
 #include <stdexcept>
@@ -144,6 +145,15 @@ bool Replay(Options const& options)
     return verified;
 }
 
+Json TimingSummary(std::vector<double>& samples)
+{
+    std::sort(samples.begin(), samples.end());
+    auto const count = samples.size();
+    auto const mean = count == 0 ? 0 : std::accumulate(samples.begin(), samples.end(), 0.) / count;
+    auto const p95 = count == 0 ? 0 : samples[static_cast<std::size_t>(std::ceil(.95 * count)) - 1];
+    return {{"count", count}, {"meanUs", mean}, {"p95Us", p95}};
+}
+
 bool Run(Options const& options)
 {
     auto const catalog = LoadProfile(options.Data, options.Profile);
@@ -161,6 +171,7 @@ bool Run(Options const& options)
     Json winners = Json::object();
     Json actionCounts = Json::object();
     std::vector<double> decisionTimes;
+    std::map<std::string, std::vector<double>> stageTimes;
     std::size_t finished = 0;
     std::size_t replays = 0;
     std::size_t probeRejections = 0;
@@ -199,6 +210,12 @@ bool Run(Options const& options)
         playTime += result.value("playUs", 0.);
         auto const samples = result.at("decisionUs").get<std::vector<double>>();
         decisionTimes.insert(decisionTimes.end(), samples.begin(), samples.end());
+        for (auto stage : TimingStages)
+        {
+            auto const values = result.at("timingUs").at(stage).get<std::vector<double>>();
+            auto& aggregate = stageTimes[stage];
+            aggregate.insert(aggregate.end(), values.begin(), values.end());
+        }
         for (auto const& attempt : result.at("commandLog"))
         {
             if (attempt.at("accepted") == true)
@@ -210,20 +227,22 @@ bool Run(Options const& options)
         Write(options.Output / ("match-" + std::to_string(index + 1) + ".json"), result);
     }
 
-    std::sort(decisionTimes.begin(), decisionTimes.end());
-    auto const count = decisionTimes.size();
+    Json timing = Json::object();
+    for (auto& [stage, samples] : stageTimes)
+    {
+        timing[stage] = TimingSummary(samples);
+    }
+    auto const decisions = TimingSummary(decisionTimes);
     constexpr double MicrosecondsPerSecond = 1'000'000.;
     double const seconds = time / MicrosecondsPerSecond;
-    double const mean = count == 0 ? 0 : std::accumulate(decisionTimes.begin(), decisionTimes.end(), 0.) / count;
-    double const p95 = count == 0 ? 0 : decisionTimes[static_cast<std::size_t>(std::ceil(.95 * count)) - 1];
     Json const summary = {{"profile", options.Profile}, {"deckIds", options.DeckIds},
         {"gameSeed", options.Match.GameSeed}, {"agentSeed", options.Match.AgentSeed},
         {"firstPlayer", options.Match.FirstPlayer}, {"maxTurns", options.Match.MaxTurns},
         {"maxCommands", options.Match.MaxCommands}, {"games", options.Games}, {"finished", finished},
         {"reasons", reasons}, {"winners", winners}, {"verifiedReplays", replays},
         {"probeRejections", probeRejections}, {"commandRejections", commandRejections},
-        {"commands", commands}, {"actionCounts", actionCounts}, {"decisionCount", count},
-        {"meanDecisionUs", mean}, {"p95DecisionUs", p95}, {"matchAndReplaySeconds", seconds},
+        {"commands", commands}, {"actionCounts", actionCounts}, {"decisionCount", decisions.at("count")},
+        {"meanDecisionUs", decisions.at("meanUs")}, {"p95DecisionUs", decisions.at("p95Us")}, {"timing", timing}, {"matchAndReplaySeconds", seconds},
         {"matchSeconds", playTime / MicrosecondsPerSecond},
         {"matchesPerSecond", seconds > 0. ? options.Games / seconds : 0.}};
     Write(options.Output / "summary.json", summary);

@@ -1821,6 +1821,13 @@ YakouEffectChoice YakouMatch::PendingEffectChoices(int player) const
     }
     choice.MaxCount = action.value("MaxTargets", 1);
     choice.MinCount = action.value("MinTargets", action.value("Optional", false) ? 0 : 1);
+    // Optional necromancy recovery with no legal target resolves in the
+    // automatic batch after payment, without a client choice or use charge.
+    if (queued.Trigger == "OnNecromancySummoned" && choice.Operation == "Salvage" &&
+        choice.MinCount == 0 && choice.Candidates.empty())
+    {
+        choice.MaxCount = 0;
+    }
     if (Alpha02() && queued.Trigger != "OnResolve" && choice.Candidates.empty() &&
         queued.DefinitionId >= 5101 && queued.DefinitionId <= 5218)
         choice.MinCount = choice.MaxCount = 0;
@@ -3630,9 +3637,9 @@ void YakouMatch::PassRaidResponseImpl(int player)
     if (closed)
     {
         // Resolve supported defensive links in strict reverse activation
-        // order. Every link is checked against the state produced by the
-        // preceding link; any illegal intermediate result rolls back the
-        // entire closing pass and leaves the live response window open.
+        // order. A target invalidated during resolution fizzles only the
+        // affected link. Malformed links and invariant failures still roll
+        // back the closing pass.
         auto const links = response_.TakeResolution();
         Check(links.size() <= static_cast<std::size_t>(MaximumRaidResponseLinks), "Unsupported raid chain length");
         lastChainResolution_ = Json::array();
@@ -3640,6 +3647,7 @@ void YakouMatch::PassRaidResponseImpl(int player)
         {
             RecordBattleEvent({{"Type", "Chain"}});
         }
+        auto markFizzled = [&] { lastChainResolution_.back()["Result"] = "Fizzled"; };
         std::vector<int> successfulResponses;
         for (auto const& link : links)
         {
@@ -3657,7 +3665,7 @@ void YakouMatch::PassRaidResponseImpl(int player)
                 int const target = link.Targets[0];
                 if (!Contains(Alpha02RaidTargets(link.Controller,action),target))
                 {
-                    lastChainResolution_.back()["Result"] = "Fizzled";
+                    markFizzled();
                     continue;
                 }
                 auto const op = action.at("Operation").get<std::string>();
@@ -3769,13 +3777,19 @@ void YakouMatch::PassRaidResponseImpl(int player)
                 auto it = std::find_if(attacks_.begin(), attacks_.end(),
                     [&](YakouAttack const& attack) { return attack.Card == raider; });
                 auto const* unit = FindUnit(Player(link.Controller), newBlocker);
-                Check(it != attacks_.end() && it->Blocker > 0 &&
-                      it->Blocker != newBlocker && unit != nullptr && unit->Hp() > 0,
-                      "Invalid replacement blocker at resolution");
-                int used = 0;
-                for (auto const& attack : attacks_)
-                    if (attack.Blocker == newBlocker) ++used;
-                Check(used < unit->MaxBlocks, "Blocker limit exceeded at resolution");
+                if (it == attacks_.end() || it->Blocker <= 0 ||
+                    it->Blocker == newBlocker || unit == nullptr || unit->Hp() <= 0)
+                {
+                    markFizzled();
+                    continue;
+                }
+                auto const used = std::count_if(attacks_.begin(), attacks_.end(),
+                    [&](YakouAttack const& attack) { return attack.Blocker == newBlocker; });
+                if (used >= unit->MaxBlocks)
+                {
+                    markFizzled();
+                    continue;
+                }
                 it->Blocker = newBlocker;
                 if (id == 4017)
                 {

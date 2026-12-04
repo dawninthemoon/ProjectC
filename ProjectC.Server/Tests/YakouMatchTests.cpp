@@ -1757,7 +1757,8 @@ int main()
             commands.push_back(command(YakouReplayOperation::ResolveRaid, 2));
             auto const first = ReplayYakou(replayProto, 1, decks, commands);
             auto const second = ReplayYakou(replayProto, 1, decks, commands);
-            constexpr std::uint64_t expectedReferenceHash = 1532688032335505412ULL;
+            // The canonical hash includes the authored catalog, including the 2002 optional flag.
+            constexpr std::uint64_t expectedReferenceHash = 5108580514186773470ULL;
             Check(first.FinalState.ServerStateHash() == expectedReferenceHash,
                   "Canonical replay fingerprint must agree across supported platforms");
             Check(first.FinalState.ServerStateHash() == second.FinalState.ServerStateHash() &&
@@ -2375,7 +2376,7 @@ int main()
             match.ResolvePendingEffect(1); // Decline the paid card's queued optional trigger.
             auto const choice = match.PendingEffectChoices(1);
             Check(choice.Operation == "Salvage" && choice.SourceZone == "FriendlyGraveyard" &&
-                      choice.MinCount == 1 && choice.MaxCount == 1 &&
+                      choice.MinCount == 0 && choice.MaxCount == 1 &&
                       choice.Candidates == std::vector<int>{hand[4]},
                   "Salvage candidates must match server-authorized graveyard and card filters");
             Reject([&] { (void)match.PendingEffectChoices(2); });
@@ -2608,9 +2609,17 @@ int main()
         }();
         [&]()
         {
-            // The resolver must never silently treat an unsupported authored
-            // operation (Salvage) as an empty effect.
-            auto match = Make(proto, {2001, 2002, 2009, 3001, 3007}, {});
+            // Preserve the required-target rejection contract using a test
+            // catalog. The production 2002 is optional.
+            auto required = proto;
+            for (auto& card : required.Cards.at("Cards"))
+            {
+                if (card.at("Id") == 2002)
+                {
+                    card.at("Effects")[0].at("Actions")[0]["Optional"] = false;
+                }
+            }
+            auto match = Make(required, {2001, 2002, 2009, 3001, 3007}, {});
             match.StartTurn(1);
             auto const hand = match.Player(1).Hand;
             match.Summon(1, hand[0], "Normal", {}, 0);
@@ -2625,7 +2634,7 @@ int main()
             Reject([&] { match.ResolvePendingEffect(1); });
             Check(match.PendingEffects().size() == count &&
                       match.Player(1).Graveyard.size() == graveCount,
-                  "Unsupported effect must fail without mutations");
+                  "Missing required salvage target must fail without mutations");
         }();
         [&]()
         {

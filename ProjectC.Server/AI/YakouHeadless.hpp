@@ -17,6 +17,11 @@ struct MatchSettings
     std::size_t MaxCommands = 1000;
 };
 
+inline constexpr std::array TimingStages{
+    "candidateGeneration", "agentRank", "probeCopy", "probeApply",
+    "commandCopy", "commandApply", "sessionDispatch",
+};
+
 using Decks = std::array<std::vector<int>, 2>;
 
 [[nodiscard]] Network::YakouPrototype LoadProfile(std::filesystem::path const& data, std::string const& profile);

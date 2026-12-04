@@ -184,21 +184,38 @@ void Apply(YakouMatch& match, int seat, Json const& request)
 }
 } // namespace
 
-bool ProbeYakouCommand(YakouMatch const& match, int seat, Json const& command, std::string* rejection)
+bool ProbeYakouCommand(YakouMatch const& match, int seat, Json const& command, std::string* rejection,
+                       YakouCommandTiming* timing)
 {
     if (seat != 1 && seat != 2)
     {
         throw std::invalid_argument("Invalid probe seat");
     }
+    using Clock = std::chrono::steady_clock;
+    auto const begin = timing != nullptr ? Clock::now() : Clock::time_point{};
     YakouMatch candidate = match;
+    auto const copied = timing != nullptr ? Clock::now() : Clock::time_point{};
+    if (timing != nullptr)
+    {
+        timing->Copy = copied - begin;
+    }
     candidate.BeginPresentationBatch();
+    auto const applyStart = timing != nullptr ? Clock::now() : Clock::time_point{};
     try
     {
         Apply(candidate, seat, command);
+        if (timing != nullptr)
+        {
+            timing->Apply = Clock::now() - applyStart;
+        }
         return true;
     }
     catch (std::invalid_argument const& error)
     {
+        if (timing != nullptr)
+        {
+            timing->Apply = Clock::now() - applyStart;
+        }
         if (rejection != nullptr)
         {
             *rejection = error.what();
@@ -222,14 +239,21 @@ Json YakouCommandGateway::Snapshot(int authenticatedPlayer) const
     return match_.ViewerSnapshot(authenticatedPlayer);
 }
 
-Json YakouCommandGateway::Execute(int authenticatedPlayer, Json const& command)
+Json YakouCommandGateway::Execute(int authenticatedPlayer, Json const& command, YakouCommandTiming* timing)
 {
     // Reject bad server bindings before even forming a viewer projection.
     if (authenticatedPlayer != 1 && authenticatedPlayer != 2)
         throw std::invalid_argument("Invalid authenticated seat");
     bool accepted = false;
+    using Clock = std::chrono::steady_clock;
+    auto const begin = timing != nullptr ? Clock::now() : Clock::time_point{};
     YakouMatch candidate = match_;
+    if (timing != nullptr)
+    {
+        timing->Copy = Clock::now() - begin;
+    }
     candidate.BeginPresentationBatch();
+    auto const applyStart = timing != nullptr ? Clock::now() : Clock::time_point{};
     try
     {
         Apply(candidate, authenticatedPlayer, command);
@@ -240,6 +264,10 @@ Json YakouCommandGateway::Execute(int authenticatedPlayer, Json const& command)
     {
         // No exception detail from internal state, card definitions or hidden
         // targets should escape into the transport response.
+    }
+    if (timing != nullptr)
+    {
+        timing->Apply = Clock::now() - applyStart;
     }
     return {{"Accepted", accepted},
             {"Reason", accepted ? "OK" : "Rejected"},

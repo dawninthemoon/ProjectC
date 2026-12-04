@@ -70,7 +70,8 @@ Json YakouSession::Snapshot(std::string const& connectionKey, bool includeBattle
 }
 
 Json YakouSession::Dispatch(std::string const& connectionKey,
-                            std::string const& requestId, Json const& command)
+                            std::string const& requestId, Json const& command,
+                            YakouCommandTiming* timing)
 {
     int const player = SeatFor(connectionKey);
     ValidKey(requestId, MaximumRequestIdLength);
@@ -94,7 +95,7 @@ Json YakouSession::Dispatch(std::string const& connectionKey,
     auto const before = gateway_.Match().ServerStateHash();
     // The gateway validates command type/fields and performs the action on a
     // candidate copy, so rejected commands cannot mutate authoritative state.
-    Json result = gateway_.Execute(player, command);
+    Json result = gateway_.Execute(player, command, timing);
     bool const accepted = result.at("Accepted").get<bool>();
     auto const after = gateway_.Match().ServerStateHash();
     if (!accepted && before != after)

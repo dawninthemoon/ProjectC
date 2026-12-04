@@ -98,6 +98,14 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
         {"maxCommands", settings.MaxCommands}, {"probeRejections", 0}, {"commandRejections", 0},
         {"automaticCommands", 0}, {"decisionUs", Json::array()}, {"commandLog", Json::array()},
         {"reason", "Exception"}, {"replayVerified", false}, {"winner", 0}, {"turn", 0}, {"commands", 0}};
+    for (auto stage : TimingStages)
+    {
+        result["timingUs"][stage] = Json::array();
+    }
+    auto sample = [&](char const* stage, Clock::duration duration)
+    {
+        result["timingUs"][stage].push_back(Microseconds(duration));
+    };
     try
     {
         if ((settings.FirstPlayer != 1 && settings.FirstPlayer != 2) ||
@@ -146,14 +154,19 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
                 {
                     auto const begin = Clock::now();
                     auto const proposals = provider.Propose(observation);
+                    auto const generated = Clock::now();
+                    sample("candidateGeneration", generated - begin);
                     if (proposals.empty())
                     {
                         result["reason"] = "NoCandidate";
                         result["stalledObservation"] = observation.State;
                         break;
                     }
+                    auto const rankStart = Clock::now();
                     auto const order = agents[index]->Rank(observation, proposals);
-                    result["decisionUs"].push_back(Microseconds(Clock::now() - begin));
+                    auto const ranked = Clock::now();
+                    sample("agentRank", ranked - rankStart);
+                    result["decisionUs"].push_back(Microseconds((generated - begin) + (ranked - rankStart)));
                     if (!ValidOrder(order, proposals.size()))
                     {
                         result["reason"] = "InvalidAgentOrder";
@@ -165,7 +178,11 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
                     for (auto selected : order)
                     {
                         std::string rejection;
-                        if (Network::ProbeYakouCommand(match, actor, proposals[selected], &rejection))
+                        Network::YakouCommandTiming timing;
+                        bool const approved = Network::ProbeYakouCommand(match, actor, proposals[selected], &rejection, &timing);
+                        sample("probeCopy", timing.Copy);
+                        sample("probeApply", timing.Apply);
+                        if (approved)
                         {
                             command = proposals[selected];
                             break;
@@ -183,8 +200,13 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
                     }
                 }
 
+                Network::YakouCommandTiming timing;
+                auto const dispatchStart = Clock::now();
                 auto const reply = session.Dispatch(Connections[index],
-                    "ai-" + std::to_string(session.Audit().size()), command);
+                    "ai-" + std::to_string(session.Audit().size()), command, &timing);
+                sample("sessionDispatch", Clock::now() - dispatchStart);
+                sample("commandCopy", timing.Copy);
+                sample("commandApply", timing.Apply);
                 if (reply.at("Accepted") != true)
                 {
                     result["commandRejections"] = result.at("commandRejections").get<int>() + 1;

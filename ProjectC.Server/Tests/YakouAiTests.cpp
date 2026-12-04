@@ -52,7 +52,12 @@ PlayerObservation Observe(YakouSession const& session, int seat)
 void Apply(YakouSession& session, int seat, Json const& command)
 {
     auto const reply = session.Dispatch(seat == 1 ? "one" : "two", std::to_string(session.Audit().size()), command);
-    Check(reply.at("Accepted") == true, "Gateway rejected test action");
+    if (reply.at("Accepted") != true)
+    {
+        std::string reason;
+        (void)ProbeYakouCommand(session.Match(), seat, command, &reason);
+        throw std::runtime_error("Gateway rejected seat " + std::to_string(seat) + " " + command.dump() + ": " + reason);
+    }
 }
 
 void Play(LegalActionProvider const& provider, YakouSession& session, int seat, std::string_view type,
@@ -220,6 +225,143 @@ void PrivateChoiceAndProbe(YakouPrototype const& proto, Decks const& decks)
         "Accepted shuffle must change the hash and replay");
 }
 
+void OptionalNecromancy(YakouPrototype const& proto, Decks const& decks)
+{
+    for (int mode = 0; mode < 3; ++mode)
+    {
+        // Mode 0 mills one eligible monster and one spell. The single monster
+        // is then consumed as payment, leaving the effect without a target.
+        auto const opening = WithOpening({2001, 2002, 2003, 3001, 3007, 2007, mode == 0 ? 2009 : 2008}, decks[0]);
+        YakouSession session(proto, 1, {opening, decks[1]}, 5);
+        session.Bind(1, "one");
+        session.Bind(2, "two");
+        auto const hand = session.Match().Player(1).Hand;
+        Apply(session, 1, {{"Type", "StartTurn"}});
+        Apply(session, 1, {{"Type", "Summon"}, {"CardId", hand[0]}, {"Method", "Normal"},
+            {"Materials", Json::array()}, {"Slot", 0}});
+        auto const materials = session.Match().Player(1).Graveyard;
+        Check(materials.size() == 2, "Necromancy fixture must mill its two materials");
+        int const paid = materials[0], target = materials[1];
+        Apply(session, 1, {{"Type", "Summon"}, {"CardId", hand[1]}, {"Method", "Necromancy"},
+            {"Materials", {paid}}, {"Slot", 1}});
+        auto const owner = session.Snapshot("one");
+        if (mode == 0)
+        {
+            Check(!owner.contains("PendingSelection"), "Empty optional salvage must auto-skip");
+        }
+        else
+        {
+            auto const& choice = owner.at("PendingSelection");
+            Check(choice.at("MinCount") == 0 && choice.at("MaxCount") == 1 &&
+                choice.at("Candidates") == Json::array({target}) &&
+                !session.Snapshot("two").contains("PendingSelection"), "Optional salvage projection");
+            auto const hash = session.Match().ServerStateHash();
+            auto const rejected = session.Dispatch("one", "invalid",
+                {{"Type", "ChooseEffect"}, {"TargetId", paid}});
+            Check(rejected.at("Accepted") == false && session.Match().ServerStateHash() == hash,
+                "A paid card cannot be recovered");
+            Apply(session, 1, {{"Type", "ChooseEffect"}, {"TargetId", mode == 1 ? 0 : target}});
+        }
+        auto const& player = session.Match().Player(1);
+        Check(player.Exile == std::vector<int>{paid} && player.Field[1]->InstanceId == hand[1] &&
+            player.Graveyard == (mode == 2 ? std::vector<int>{} : std::vector<int>{target}) &&
+            !session.Snapshot("one").contains("PendingSelection"),
+            "Salvage must preserve the summon and payment");
+        Apply(session, 1, {{"Type", "BeginRaid"}});
+        Check(session.VerifyReplay(), "Optional necromancy replay diverged");
+    }
+}
+
+void ReplacementFizzle(YakouPrototype const& proto, Decks const& decks)
+{
+    for (bool shieldFizzles : {true, false})
+    {
+        auto const left = WithOpening({3003}, decks[0]);
+        auto const right = WithOpening({2001, 2002, 4017, 3018, 3001}, decks[1]);
+        YakouSession session(proto, 1, {left, right}, 9);
+        session.Bind(1, "one");
+        session.Bind(2, "two");
+        auto const raider = session.Match().Player(1).Hand[0];
+        auto const hand = session.Match().Player(2).Hand;
+        auto summon = [&](int seat, int card, int slot)
+        {
+            Apply(session, seat, {{"Type", "Summon"}, {"CardId", card}, {"Method", "Normal"},
+                {"Materials", Json::array()}, {"Slot", slot}});
+        };
+        auto turn = [&](int seat)
+        {
+            Apply(session, seat, {{"Type", "StartTurn"}});
+        };
+        auto raid = [&](int seat)
+        {
+            Apply(session, seat, {{"Type", "BeginRaid"}});
+        };
+        turn(1);
+        summon(1, raider, 0);
+        raid(1);
+        turn(2);
+        summon(2, hand[0], 0);
+        raid(2);
+        turn(1);
+        raid(1);
+        turn(2);
+        summon(2, hand[1], 1);
+        raid(2);
+        turn(1);
+        raid(1);
+        Apply(session, 2, {{"Type", "AssignBlockers"}, {"Blockers",
+            Json::array({{{"Attacker", raider}, {"Blocker", hand[0]}}})}});
+        auto const available = session.Match().Player(2).Hand;
+        std::vector<int> payment;
+        for (int card : available)
+        {
+            if (card != hand[2] && card != hand[3])
+            {
+                payment.push_back(card);
+            }
+        }
+        Check(payment.size() >= 3, "Replacement fixture needs three cost cards");
+        Json const shield = {{"Type", "RespondWithRaidTactic"}, {"CardId", hand[2]},
+            {"TargetId", raider}, {"ReplacementBlocker", hand[1]}, {"Costs", {payment[0], payment[1]}}};
+        Json const replace = {{"Type", "RespondWithRaidTactic"}, {"CardId", hand[3]},
+            {"TargetId", raider}, {"ReplacementBlocker", hand[1]}, {"Costs", {payment[2]}}};
+        auto invalid = replace;
+        invalid["ReplacementBlocker"] = hand[0];
+        auto const before = session.Match().ServerStateHash();
+        Check(session.Dispatch("two", "same-blocker", invalid).at("Accepted") == false &&
+            session.Match().ServerStateHash() == before, "Illegal initial target must reject atomically");
+        Apply(session, 2, shieldFizzles ? shield : replace);
+        Apply(session, 1, {{"Type", "PassRaidResponse"}});
+        Apply(session, 2, shieldFizzles ? replace : shield);
+        Apply(session, 1, {{"Type", "PassRaidResponse"}});
+        Apply(session, 2, {{"Type", "PassRaidResponse"}});
+        auto const resolution = session.Snapshot("one").at("ChainResolution");
+        Check(resolution.size() == 2 && resolution[0].at("Result") == "Resolved" &&
+            resolution[1].at("Result") == "Fizzled" &&
+            resolution[1].at("Card").at("DefinitionId") == (shieldFizzles ? 4017 : 3018) &&
+            session.Match().Attacks()[0].Blocker == hand[1],
+            "Closing pass must preserve the newer assignment and public LIFO result");
+        auto const& grave = session.Match().Player(2).Graveyard;
+        for (int id : {hand[2], hand[3], payment[0], payment[1], payment[2]})
+        {
+            Check(std::find(grave.begin(), grave.end(), id) != grave.end(), "Paid response material disappeared");
+        }
+        // Alpha 01 can expose a targetless discard effect after the stack closes.
+        while (!session.Match().PendingEffects().empty())
+        {
+            auto const owner = session.Match().PendingEffects().front().Player;
+            auto const choice = session.Match().PendingEffectChoices(owner);
+            Check(choice.MaxCount == 0, "Unexpected fixture choice after responses");
+            Apply(session, owner, {{"Type", "ChooseEffect"}, {"TargetId", 0}});
+        }
+        Apply(session, 2, {{"Type", "ResolveRaid"}});
+        auto const& blocker = session.Match().Player(2).Field[1];
+        Check(shieldFizzles ? !blocker : blocker && blocker->Hp() == 1,
+            "4017 applies its reduction only on successful replacement");
+        Check(session.VerifyReplay(), "Mixed blocker chain replay diverged");
+    }
+}
+
 class InvalidAgent final : public Agent
 {
     [[nodiscard]] std::vector<std::size_t> Rank(PlayerObservation const&, std::span<Json const>) override
@@ -250,6 +392,10 @@ void Runner(YakouPrototype const& proto, Decks const& decks)
     auto altered = left;
     altered["commandLog"][0]["afterHash"] = 0;
     Check(!VerifyRecordedMatch(proto, altered), "Replay accepted a mismatched hash");
+    for (auto stage : TimingStages)
+    {
+        Check(!left.at("timingUs").at(stage).empty(), "Missing offline timing samples");
+    }
     settings.MaxCommands = 100;
     settings.MaxTurns = 1;
     Check(run(settings).at("reason") == "TurnLimit", "Turn limit must have its own classification");
@@ -272,6 +418,10 @@ int main()
         ObservationPrivacy(alpha01, decks01);
         MainAndCombat(alpha01, decks01);
         PrivateChoiceAndProbe(alpha02, decks02);
+        OptionalNecromancy(alpha01, decks01);
+        OptionalNecromancy(alpha02, decks02);
+        ReplacementFizzle(alpha01, decks01);
+        ReplacementFizzle(alpha02, decks02);
         Runner(alpha01, decks01);
         Runner(alpha02, decks02);
         std::cout << "Yakou AI privacy, actions, simulation and replay passed\n";
