@@ -90,3 +90,31 @@ Microseconds per sample, mean / nearest-rank p95. Each probe attempt is measured
 | Full session dispatch | 685.006 / 813.625 | 1007.975 / 1144.958 | 783.248 / 983.333 | 1454.054 / 2462.583 |
 
 The 100-game rerun used 35.81 seconds of match and replay time. The parallel expansion summed 455.80 seconds of per-match time including replay across workers. This sum is not elapsed benchmark wall time. Match records contain the exit classification, dispatch and probe rejections, final hash, verification result and timing samples. Raw server-private records stay off Git.
+
+## Phase 1 final stabilization
+
+Rules implementation in `238147a`. Apple M4, 16 GB, macOS 15.8.1, CMake Release. The rerun matched the previous 1,100 games by profile, decks, starter, game seed, agent seed, and limits. The new sweep used four workers, ten ordered deck pairs, both starters, 100 turns and 1,000 commands per match. Replay verification reconstructs each run under the revised implementation. Historical records remain tied to their original implementation.
+
+| Run | Normal finishes | Deck exhaustion | Other winner | Stalls | Probe rejects | Dispatch rejects | Replay verified |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Previous 1,100 | 1,085/1,100 | 809 | 276 | 15 | 8,744 | 0 | 1,100/1,100 |
+| Same 1,100 on revised rules | 1,100/1,100 | 827 | 273 | 0 | 7,909 | 0 | 1,100/1,100 |
+| New Alpha 01 | 500/500 | 478 | 22 | 0 | 4,740 | 0 | 500/500 |
+| New Alpha 02 | 500/500 | 332 | 168 | 0 | 3,521 | 0 | 500/500 |
+
+Each of the 15 formerly stalled seeds also ran individually before the sweep. All 15 reached a normal deck-exhaustion result and verified. Ten runs retained the entire previously accepted command prefix. In the other five, the revised legal continuations changed the agent's earlier choices. The targeted tests exercise both rule changes directly in both profiles.
+
+| Profile | Seat 1 vs seat 2 | Game seeds | Normal finishes |
+| --- | --- | --- | ---: |
+| Alpha 01 | Guard vs Guard | 20000–20099 | 100 |
+| Alpha 01 | Raid vs Grave | 20100–20199 | 100 |
+| Alpha 01 | Guard vs Grave | 20200–20299 | 100 |
+| Alpha 01 | Guard vs Raid | 20300–20399 | 100 |
+| Alpha 01 | Grave vs Guard | 20400–20499 | 100 |
+| Alpha 02 | BloodOni vs Onmyoryo | 20500–20599 | 100 |
+| Alpha 02 | Onmyoryo vs Raid | 20600–20699 | 100 |
+| Alpha 02 | BloodOni vs Grave | 20700–20799 | 100 |
+| Alpha 02 | BloodOni vs Guard | 20800–20899 | 100 |
+| Alpha 02 | Guard vs Onmyoryo | 20900–20999 | 100 |
+
+Each row uses starter 1 for the first 50 games and starter 2 for the next 50. Agent seed equals game seed plus 30,000. Individual records include the original bench timing fields and remain private because they contain deck order, unrevealed cards and command histories. These runs sample the RandomAgent's bounded candidate policy and the listed deck pairs.

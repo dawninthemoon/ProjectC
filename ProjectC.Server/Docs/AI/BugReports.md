@@ -27,3 +27,11 @@ The expanded seed set exposed distinct progression blockers. The samples below u
 | Mandatory mill with an empty deck, 2 cases | Alpha 01 Grave mirror seed 10315 and Alpha 02 Grave vs Onmyoryo seed 10824, both starter 1. | The earlier 2005 optional countdown choice is valid. The next 4001 or 4005 forced mill rejects because the deck is empty, so even declining the countdown rolls back. | Decide whether a short mill moves the available cards, fizzles, or is a loss. The existing draw-shortage rule alone does not establish a rule for milling. |
 
 Exhausted-limit seeds `10083, 10088, 10108, 10126, 10177, 10178, 10184, 10302, 10316, 10333, 10340, 10342, 10378`. Mill seeds `10315, 10824`. None failed replay verification.
+
+## Final stabilization disposition
+
+All 15 seeds above now reach a winner and verify against their own new replays. Both profiles check the existing allowance when a trigger is registered and again when it reaches the head. The old Alpha 02 queue deduplication reserved an allowance before activation. Sharing the check instead lets a later optional trigger remain eligible if the first is declined. If an earlier trigger spends the allowance, the scheduler drops the unactivated successor before projecting a selection. Explicit spell activation and its accepted or negated response link retain the existing validation and consumption path.
+
+Mill effects move the available deck prefix and journal its actual size, including zero. This applies to the standalone mill used by 4001 and 4005 and the mill action in 4007's sequence. 4007 continues to its validated countdown action. An exhausted deck still causes a loss if the turn draw cannot be paid in full. The current Yakou cost schema supports discard, necromancy, devour and resources. No authored deck-to-grave milling cost is present, and the effect change does not extend cost parsing.
+
+No additional progression stalls were observed across the identical 1,100-game rerun and the 1,000-game expansion. See [BenchmarkResults](BenchmarkResults.md) for the deck and seed matrix.

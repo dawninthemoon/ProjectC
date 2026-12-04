@@ -2335,7 +2335,8 @@ int main()
             Reject([&] { match.ResolvePendingEffect(1, hand[0]); });
             auto const& owner = match.Player(1);
             Check(owner.Field[0]->Countdown == before && match.PendingEffects().empty() &&
-                      owner.Field[2] && owner.Field[2]->InstanceId == hand[1] && owner.Exile == grave &&
+                      owner.Field[2] && owner.Field[2]->InstanceId == hand[1] &&
+                      owner.Exile == std::vector<int>{grave[0], grave[1]} &&
                       match.ServerStateHash() == paidHash,
                   "Shared-name trigger must be skipped without undoing the summon or its payment");
         }();
