@@ -27,6 +27,9 @@ namespace ProjectC.Client
             IDragHandler,
             IEndDragHandler
     {
+        [SerializeField] private bool _referenceFieldFace;
+        [SerializeField] private Sprite _referenceOutline;
+        internal bool ReferenceHandLayout { get; set; }
         internal const float ExpandedHandFocusScale = 1.1f;
         private const float FieldHoverScale = 1.035f;
         public RectTransform Face;
@@ -168,12 +171,12 @@ namespace ProjectC.Client
                 Title.text = hidden ? "" : CardPresentation.Name(card);
             }
             bool visible = card != null && !hidden;
-            bool hasStats = visible && card.CardType != 1;
+            bool hasStats = visible && card.CardType != 1 && !ReferenceHandLayout;
             if (_cardFrame != null)
             {
                 bool spell = visible && card.CardType == 1;
                 _cardFrame.sprite = spell ? _spellFrame : _monsterFrame;
-                _frameGlow.sprite = spell ? _spellFrame : _defaultGlow;
+                _frameGlow.sprite = _referenceOutline != null ? _referenceOutline : spell ? _spellFrame : _defaultGlow;
             }
             if (hasStats && (_attack == null || _health == null))
             {
@@ -192,6 +195,7 @@ namespace ProjectC.Client
                 bool catalogMatches = ClientApp.Instance == null || string.IsNullOrEmpty(ClientApp.Instance.Network.CatalogProblem);
                 bool showCountdown = visible && card.Yakou && !hand && card.YakouCountdown >= 0;
                 bool showCost = visible && hand && !card.Yakou && catalogMatches && costs != null && costs.Length > 0;
+                _cost.gameObject.SetActive(showCost || showCountdown);
                 _cost.transform.parent.gameObject.SetActive(showCost || showCountdown);
                 _cost.text = showCountdown ? card.YakouCountdown.ToString() : showCost ? string.Join("/", costs) : "";
             }
@@ -219,7 +223,8 @@ namespace ProjectC.Client
             ArtworkImage.gameObject.SetActive(!hidden);
             if (Title != null)
             {
-                Title.gameObject.SetActive(!hidden && (hand || card?.Yakou == true || _fieldCropProfile == null));
+                Title.gameObject.SetActive(!hidden && !ReferenceHandLayout
+                    && (hand || card?.Yakou == true || _fieldCropProfile == null));
             }
             RenderStatus();
         }
@@ -328,8 +333,17 @@ namespace ProjectC.Client
             {
                 return;
             }
-            float lift =
-                IsHovered && !dragging ? (InHand ? (ExpandedHand || IsSelected ? 12 : 0) : 8)
+            if (_referenceFieldFace)
+            {
+                if (pulse > 0)
+                {
+                    pulse = Mathf.MoveTowards(pulse, 0, Time.unscaledDeltaTime * 3);
+                    ApplyFrameGlow();
+                }
+                return;
+            }
+            float lift = ReferenceHandLayout ? 0
+                : IsHovered && !dragging ? (InHand ? (ExpandedHand || IsSelected ? 12 : 0) : 8)
                 : IsSelected ? 12
                 : 0;
             Face.anchoredPosition = Vector2.Lerp(

@@ -30,6 +30,7 @@ namespace ProjectC.Client
         private BattlePresenter _screen;
         private BattleLogView _log;
         private BattleTurnHudView _turnHud;
+        private BattleReferenceHud _referenceHud;
         private TurnFrameGlow _turnFrame;
         private TMP_Text _feedback;
         private TMP_Text _turnNumberBadge;
@@ -73,6 +74,8 @@ namespace ProjectC.Client
             _screen = GetComponent<BattlePresenter>();
             _session = ClientApp.Instance.Network.Yakou;
             _turnHud = GetComponentInChildren<BattleTurnHudView>(true);
+            _referenceHud = GetComponent<BattleReferenceHud>();
+            _referenceHud?.BindActions(BeginRaidFromHud, ManifestFromHud);
             _turnFrame = GetComponentInChildren<TurnFrameGlow>(true);
             var legacyLog = GetComponentInChildren<BattleLogView>(true);
             if (legacyLog != null)
@@ -123,8 +126,11 @@ namespace ProjectC.Client
                 _fieldSlotButtons[index].gameObject.SetActive(false);
             }
             _screen.PhaseLabel.enableAutoSizing = true;
-            _screen.PhaseLabel.fontSizeMin = 13;
-            _screen.PhaseLabel.fontSizeMax = 26;
+            if (_referenceHud == null)
+            {
+                _screen.PhaseLabel.fontSizeMin = 13;
+                _screen.PhaseLabel.fontSizeMax = 26;
+            }
             if (this.Bind("OwnCaptionText", out TMP_Text ownCaption))
             {
                 ownCaption.text = YakouUiText.Get("ui_battle_my_graveyard");
@@ -352,6 +358,7 @@ namespace ProjectC.Client
                 ShowFeedback(!string.IsNullOrEmpty(_session.Error)
                     ? YakouUiText.Error(_session.Error) : YakouUiText.Get("ui.yakou.status.wait_snapshot"));
                 _screen.EndTurn.interactable = false;
+                _referenceHud?.SetActionAvailability(false, false);
                 return;
             }
             if (_log != null && _session.Sequence != _loggedSequence)
@@ -391,7 +398,7 @@ namespace ProjectC.Client
             _ownExileCount.text = ((JArray)own["Exile"]).Count.ToString();
             _enemyExileCount.text = ((JArray)enemy["Exile"]).Count.ToString();
             _screen.TurnLabel.text = ((int)_state["TurnNumber"]).ToString();
-            _turnNumberBadge.text = _screen.TurnLabel.text;
+            _turnNumberBadge.text = "--:--";
             string phase = (string)_state["Phase"];
             _screen.PhaseLabel.text = YakouUiText.Phase(phase);
             var stack = _state["ResponseStack"] as JArray;
@@ -400,6 +407,11 @@ namespace ProjectC.Client
             bool finished = (string)_state["Phase"] == "Finished";
             _turnHud?.Render((int)_state["TurnNumber"], (int)_state["ActivePlayerId"], false, 0,
                 _session.Seat, true, finished, _state["PendingSelection"] != null);
+            int activeSeat = (int)_state["ActivePlayerId"];
+            int prioritySeat = phase == "SpellResponse" || phase == "RaidResponse"
+                ? (int)_state["PriorityPlayerId"] : phase == "Finished" ? 0 : activeSeat;
+            _referenceHud?.Render(_session.Seat, activeSeat, prioritySeat,
+                ((JArray)own["Hand"]).Count, (int)enemy["HandCount"]);
             _turnFrame?.SetOpponentTurn((int)_state["ActivePlayerId"] != _session.Seat);
             if (_screen.ResultPanel != null)
             {
@@ -507,6 +519,7 @@ namespace ProjectC.Client
         {
             bool enabled = CanUsePrimary();
             _screen.EndTurn.interactable = enabled;
+            RenderReferenceActions();
             _turnArrow.gameObject.SetActive(enabled);
             string phase = (string)_state?["Phase"];
             string label = _choiceMode == "SummonSlot" || _choiceMode == "EffectSlot" ? BattleText.Get("ui_battle_cancel")
@@ -519,6 +532,44 @@ namespace ProjectC.Client
                 : enabled ? YakouUiText.Get("ui.yakou.action.menu")
                 : BattleText.Get(InactivePrimaryLabel());
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = label;
+        }
+
+        private void RenderReferenceActions()
+        {
+            if (_referenceHud != null)
+            {
+                bool mainActions = CanUseReferenceMainActions();
+                _referenceHud.SetActionAvailability(mainActions, mainActions && CanManifestSelected());
+            }
+        }
+
+        private bool CanUseReferenceMainActions()
+        {
+            return CanUsePrimary() && _choiceMode == null && _responseType == null
+                && (string)_state["Phase"] == "Main";
+        }
+
+        private bool CanManifestSelected()
+        {
+            var own = ((JArray)_state["Players"]).First(player => (int)player["PlayerId"] == _session.Seat);
+            return own["ManifestChoices"] is JArray choices
+                && choices.Any(choice => (int)choice["CardId"] == _selected);
+        }
+
+        private void BeginRaidFromHud()
+        {
+            if (CanUseReferenceMainActions())
+            {
+                Send("BeginRaid", new JObject());
+            }
+        }
+
+        private void ManifestFromHud()
+        {
+            if (CanUseReferenceMainActions() && CanManifestSelected())
+            {
+                ShowManifestChoices(_selected);
+            }
         }
 
         private string InactivePrimaryLabel()
@@ -564,6 +615,7 @@ namespace ProjectC.Client
             _selected = card?.Id ?? 0;
             _transientInspection = false;
             _detail.Show(card);
+            RenderReferenceActions();
         }
 
         private void InspectGalleryCard(CardView card)
@@ -1384,8 +1436,15 @@ namespace ProjectC.Client
                 var rect = (RectTransform)button.transform;
                 rect.anchoredPosition = point;
                 rect.sizeDelta = _ownField.Layout.CardSize * _ownField.Layout.CardScale;
+                _ownField.Layout.ApplyFieldProjection(button, index, YakouFieldSlotCount);
             }
-            frame.Border = selectable ? _slotReady : new Color(_slotReady.r, _slotReady.g, _slotReady.b, .20f);
+            var outline = button.GetComponentInChildren<Image>(true);
+            if (outline != null)
+            {
+                outline.color = selectable ? Color.white : Color.clear;
+            }
+            frame.Border = outline != null ? Color.clear
+                : selectable ? _slotReady : new Color(_slotReady.r, _slotReady.g, _slotReady.b, .20f);
             frame.raycastTarget = selectable;
             frame.SetVerticesDirty();
             button.interactable = selectable;
@@ -1411,7 +1470,10 @@ namespace ProjectC.Client
             }
             _hoveredSlot = slot;
             var frame = _fieldSlotButtons[slot].GetComponent<SelectionFrameGraphic>();
-            frame.Border = new Color(1, .96f, .81f, 1);
+            if (_fieldSlotButtons[slot].GetComponentInChildren<Image>(true) == null)
+            {
+                frame.Border = new Color(1, .96f, .81f, 1);
+            }
             frame.BorderWidth = 3;
             frame.SetVerticesDirty();
             if (_slotGhost == null)
@@ -1433,6 +1495,7 @@ namespace ProjectC.Client
             rect.sizeDelta = _ownField.Layout.CardSize;
             rect.localRotation = Quaternion.identity;
             rect.localScale = Vector3.one * _ownField.Layout.CardScale;
+            _ownField.Layout.ApplyFieldProjection(_slotGhost, slot, YakouFieldSlotCount);
         }
 
         private void ClearSlotGhost()
@@ -1440,7 +1503,8 @@ namespace ProjectC.Client
             if (_hoveredSlot >= 0)
             {
                 var frame = _fieldSlotButtons[_hoveredSlot].GetComponent<SelectionFrameGraphic>();
-                frame.Border = _slotReady;
+                frame.Border = _fieldSlotButtons[_hoveredSlot].GetComponentInChildren<Image>(true) == null
+                    ? _slotReady : Color.clear;
                 frame.BorderWidth = 2;
                 frame.SetVerticesDirty();
             }

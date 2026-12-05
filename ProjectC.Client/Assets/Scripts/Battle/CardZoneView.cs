@@ -45,6 +45,7 @@ namespace ProjectC.Client
                 widget.Hovered = hover;
                 widget.HoverLeft = leave;
                 widget.SortRequested = RestoreSorting;
+                widget.ReferenceHandLayout = Hand && Layout != null && Layout.UsesReferenceFan;
                 widget.Bind(card, hidden, card != null && card.Id == selected, targets && card != null, Hand, OwnedByLocalPlayer);
             }
             foreach (var widget in previous)

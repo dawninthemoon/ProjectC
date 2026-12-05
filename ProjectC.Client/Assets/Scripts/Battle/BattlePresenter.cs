@@ -42,6 +42,7 @@ namespace ProjectC.Client
         private bool _resultWasVisible;
         private string _hudLanguage;
         private BattleTurnHudView _turnHud;
+        private BattleReferenceHud _referenceHud;
         private bool _yakouMode;
 
         public void SetHandExpanded(bool expanded)
@@ -182,6 +183,7 @@ namespace ProjectC.Client
                 enabled = false;
                 return;
             }
+            _referenceHud = GetComponent<BattleReferenceHud>();
             BattleText.StyleValue(TurnLabel);
             BattleText.StyleHud(PhaseLabel);
             BattleText.StyleHeading(EndTurn.GetComponentInChildren<TMP_Text>(), true);
@@ -518,6 +520,11 @@ namespace ProjectC.Client
 
         private void UpdateHandBounds()
         {
+            if (Hand.Layout.UsesReferenceFan)
+            {
+                return;
+            }
+
             var parent = (RectTransform)_handRect.parent;
             var canvas = (RectTransform)GetComponentInParent<Canvas>().rootCanvas.transform;
             Vector3 topLeft = parent.InverseTransformPoint(canvas.TransformPoint(new Vector3(canvas.rect.xMin, canvas.rect.yMax)));
@@ -717,7 +724,7 @@ namespace ProjectC.Client
             }
             double remaining = Math.Max(0, _turnDeadline - Time.realtimeSinceStartupAsDouble);
             int seconds = _turnTimerRunning ? (int)Math.Ceiling(remaining) : 0;
-            _turnTimer.text = _turnTimerRunning ? seconds.ToString() : "--";
+            _turnTimer.text = _turnTimerRunning ? BattleTurnHudView.FormatTimer(seconds) : "--:--";
             _turnHud.Render(Client.State?.TurnNumber ?? 0, Client.State?.ActivePlayerId ?? 0, _turnTimerRunning, remaining,
                 Client.PlayerId, Client.State?.Started ?? false, Client.State?.Finished ?? false, Client.Input.HasSelection);
             ResultRematch.interactable = !Client.WebsiteMode && Client.Connected && !Client.Busy && !RematchRequested();
@@ -841,6 +848,8 @@ namespace ProjectC.Client
                 rendered.MaxYokaiPower
             );
             GetComponentInChildren<BattleHudView>().Render(visibleMine, visibleEnemy, rendered.MaxYokaiPower);
+            _referenceHud?.Render(mine.PlayerId, rendered.ActivePlayerId, rendered.ActivePlayerId,
+                visibleMine.HandCount, visibleEnemy.HandCount);
             TurnLabel.text = rendered.TurnNumber.ToString();
             PhaseLabel.text = BattleText.Get(
                 rendered.Phase == (int)BattlePhaseKind.Main1 ? "ui_battle_main_phase_1" : rendered.Phase == (int)BattlePhaseKind.Battle ? "ui_battle_battle_phase"

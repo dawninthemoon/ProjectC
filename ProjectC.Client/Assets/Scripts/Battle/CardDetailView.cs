@@ -1,4 +1,6 @@
 using Game.Utils;
+using System.Linq;
+using Newtonsoft.Json.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +22,10 @@ namespace ProjectC.Client
         private TMP_Text _attackBadge, _healthBadge;
         private GameObject _statsGroup;
         private RectTransform _viewport, _content, _inset;
+        private TMP_Text _effectTag;
+        private string _detailLanguage;
+        private Vector2 _bodyPosition;
+        private const float EffectTagClearance = 45f;
         private float _panelHeight, _viewportHeight, _insetHeight, _scrollbarHeight;
         private ScrollRect _scroll;
         bool bound;
@@ -48,6 +54,11 @@ namespace ProjectC.Client
                 _statsGroup = statsGroup.gameObject;
                 this.Bind("DetailViewportImage", out _viewport);
                 this.Bind("DetailContentImage", out _content);
+                this.Bind("ReferenceEffectTagText", out _effectTag);
+                if (_viewport != null)
+                {
+                    _bodyPosition = _viewport.anchoredPosition;
+                }
                 if ((_viewport == null) != (_content == null))
                 {
                     throw new System.InvalidOperationException("Card inspector requires both detail viewport and content.");
@@ -76,7 +87,10 @@ namespace ProjectC.Client
             {
                 return;
             }
+            string language = CardPresentation.Library.Localization.Language;
             bool cardChanged = _shownCardId != card.Id || _shownDefinitionId != card.DefinitionId;
+            bool languageChanged = _detailLanguage != language;
+            _detailLanguage = language;
             if (cardChanged)
             {
                 _keyword = null;
@@ -98,8 +112,22 @@ namespace ProjectC.Client
             }
             _type.text = BattleText.Get(card.CardType == 1 ? "ui.card.spell" : "ui.card.monster");
             var library = CardPresentation.LibraryFor(card);
+            var definition = library.Find(card.DefinitionId);
+            if (_effectTag != null)
+            {
+                bool onSummon = definition?.Data?["Effects"] is JArray effects
+                    && effects.Any(effect => (string)effect["Trigger"] == "OnSummoned");
+                _effectTag.transform.parent.gameObject.SetActive(onSummon);
+                if (onSummon)
+                {
+                    _effectTag.text = BattleText.Get("ui.battle.reference.on_summon");
+                }
+                float clearance = onSummon ? EffectTagClearance : 0;
+                _viewport.anchoredPosition = _bodyPosition - Vector2.up * (clearance * .5f);
+                _viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _viewportHeight - clearance);
+            }
             string costs = card.Yakou || (ClientApp.Instance != null && !string.IsNullOrEmpty(ClientApp.Instance.Network.CatalogProblem))
-                ? "" : CardPresentation.Costs(library.Find(card.DefinitionId));
+                ? "" : CardPresentation.Costs(definition);
             if (!string.IsNullOrEmpty(costs))
             {
                 _type.text += " / " + costs;
@@ -122,10 +150,20 @@ namespace ProjectC.Client
                     {
                         _scroll.verticalNormalizedPosition = 0;
                     }
-                });
+                }, lightBackground: _effectTag != null);
             Forms.text = _keyword == null ? CardPresentation.Manifestations(card)
                 : _keyword.Name + "\n" + _keyword.Description;
             Forms.gameObject.SetActive(!string.IsNullOrWhiteSpace(Forms.text));
+            if (cardChanged || languageChanged)
+            {
+                foreach (var label in new[] { Title, Rules, Forms, _type, _effectTag })
+                {
+                    if (label != null && label.TryGetComponent(out LocalizedBattleFont font))
+                    {
+                        font.Apply(language);
+                    }
+                }
+            }
             RefreshHeight();
             if (cardChanged && _scroll != null)
             {
@@ -140,7 +178,7 @@ namespace ProjectC.Client
                 return;
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
-            if (_inset == null || _scroll == null)
+            if (_inset == null || _scroll == null || _panelHeight >= MaximumPanelHeight)
             {
                 return;
             }

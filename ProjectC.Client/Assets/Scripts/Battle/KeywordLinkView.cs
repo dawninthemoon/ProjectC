@@ -25,7 +25,7 @@ namespace ProjectC.Client
         public FormattedCardText Content { get; private set; }
 
         public static KeywordLinkView Render(TMP_Text label, FormattedCardText content,
-            LocalizationService localization, Action<KeywordInfo> selected)
+            LocalizationService localization, Action<KeywordInfo> selected, bool lightBackground = false)
         {
             var view = label.GetComponent<KeywordLinkView>() ?? label.gameObject.AddComponent<KeywordLinkView>();
             view._label = label;
@@ -35,6 +35,7 @@ namespace ProjectC.Client
             label.richText = true;
             label.raycastTarget = content.Segments.Any(segment => segment.IsKeyword);
             var text = new StringBuilder();
+            string keywordColor = lightBackground ? "#704700" : "#FFD77A";
             foreach (var segment in content.Segments)
             {
                 // Escape translated/argument markup while keeping generated TMP links active.
@@ -42,7 +43,7 @@ namespace ProjectC.Client
                 if (segment.IsKeyword)
                 {
                     text.Append("<link=\"").Append(LinkPrefix).Append(segment.KeywordId)
-                        .Append("\"><color=#FFD77A><u>").Append(escaped).Append("</u></color></link>");
+                        .Append("\"><color=").Append(keywordColor).Append("><u>").Append(escaped).Append("</u></color></link>");
                 }
                 else
                 {
