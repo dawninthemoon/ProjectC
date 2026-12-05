@@ -386,6 +386,56 @@ void ForwardTransitions(YakouPrototype const& catalog, Decks const& decks)
           session.VerifyReplay(), "Manifest resources, field and countdown must match the authority");
 }
 
+void EmptyOptionalBoundary(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto const opening = WithOpening({4010}, decks[0]);
+    YakouSession session(catalog, 1, {opening, decks[1]}, 73);
+    session.Bind(1, "one");
+    session.Bind(2, "two");
+    Apply(session, 1, {{"Type", "StartTurn"}});
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    auto const root = model.Root({1, session.Snapshot("one", false, true)});
+    Json const summon = {{"Type", "Summon"}, {"CardId", 1}, {"Method", "Normal"}, {"Materials", Json::array()}, {"Slot", 0}};
+    auto const projected = model.Apply(root, summon);
+    Apply(session, 1, summon);
+    auto const choice = session.Snapshot("one").at("PendingSelection");
+    Check(projected.Boundary == SearchBoundary::Unsupported && model.Candidates(projected, 20).empty() &&
+          choice.at("Candidates").empty() && choice.at("MinCount") == 0 && choice.at("MaxCount") == 1,
+          "An empty optional choice may still require acknowledgement, so end the projected path");
+}
+
+void ForwardTriggerAllowance(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto const opening = WithOpening({2001, 2002, 2002, 2009, 2008, 2005, 2005}, decks[0]);
+    YakouSession session(catalog, 1, {opening, decks[1]}, 61);
+    session.Bind(1, "one");
+    session.Bind(2, "two");
+    Apply(session, 1, {{"Type", "StartTurn"}});
+    Apply(session, 1, {{"Type", "Summon"}, {"CardId", 1}, {"Method", "Normal"}, {"Materials", Json::array()}, {"Slot", 0}});
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    auto const root = model.Root({1, session.Snapshot("one", false, true)});
+    Json const first = {{"Type", "Summon"}, {"CardId", 2}, {"Method", "Necromancy"}, {"Materials", {6}}, {"Slot", 1}};
+    Json const use = {{"Type", "ChooseEffect"}, {"TargetId", 1}};
+    Json const decline = {{"Type", "ChooseEffect"}, {"TargetIds", Json::array()}};
+    Json const second = {{"Type", "Summon"}, {"CardId", 3}, {"Method", "Necromancy"}, {"Materials", {7}}, {"Slot", 2}};
+    auto const summoned = model.Apply(root, first);
+    auto const reduced = model.Apply(summoned, use);
+    auto const declined = model.Apply(reduced, decline);
+    auto const final = model.Apply(declined, second);
+    Check(final.Boundary == SearchBoundary::Open &&
+          final.View.State.at("PendingEffectCount") == 0,
+          "An already spent trigger must not recur when another copy is paid");
+    for (auto const* command : {&first, &use, &decline, &second})
+    {
+        Apply(session, 1, *command);
+    }
+    auto const expected = final.View.State.at("Players")[0].at("FieldSlots")[0].at("AttackCounter");
+    auto const actual = session.Snapshot("one", false, true);
+    Check(actual.at("Players")[0].at("FieldSlots")[0].at("AttackCounter") == expected &&
+          actual.at("PendingEffectCount") == 0 && session.VerifyReplay(),
+          "Suppressed trigger and retained summon must match the real server");
+}
+
 void BeamInformationBoundary(YakouPrototype const& catalog, Decks const& decks)
 {
     auto other = decks;
@@ -963,6 +1013,9 @@ int main()
         BeamInformationBoundary(alpha01, decks01);
         ForwardTransitions(alpha01, decks01);
         ForwardTransitions(alpha02, decks02);
+        ForwardTriggerAllowance(alpha01, decks01);
+        ForwardTriggerAllowance(alpha02, decks02);
+        EmptyOptionalBoundary(alpha01, decks01);
         GreedyReplay(alpha01, decks01);
         GreedyReplay(alpha02, decks02);
         MainAndCombat(alpha01, decks01);

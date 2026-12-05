@@ -646,12 +646,17 @@ void ForwardModel::AdvanceEffects(ForwardPosition& node) const
                 {"MinCount", action.value("Optional", false) ? 0 : 1}, {"MaxCount", 1}, {"Candidates", targets}};
             break;
         }
-        if (!action.value("Optional", false))
+        // Empty optional choices can still require a real acknowledgement
+        // (for example an isolated countdown source). Only this authored
+        // Necromancy salvage path guarantees a targetless automatic drain.
+        if (operation == "Salvage" && trigger.Effect->at("Trigger") == "OnNecromancySummoned" &&
+            action.value("Optional", false))
         {
-            node.Boundary = SearchBoundary::Unsupported;
-            break;
+            node.Triggers.erase(node.Triggers.begin());
+            continue;
         }
-        node.Triggers.erase(node.Triggers.begin());
+        node.Boundary = SearchBoundary::Unsupported;
+        break;
     }
     state["PendingEffectCount"] = node.Triggers.size();
 }
