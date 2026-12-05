@@ -14,12 +14,6 @@ namespace ProjectC.Client.Editor
     // Static authoring preview, with synthetic visible cards; does not connect to a match.
     public static class IntegratedBattlePreview
     {
-        public static void UpgradeAndCapture()
-        {
-            UpgradeIntegratedBattleAssets.Upgrade();
-            Capture();
-        }
-
         [MenuItem("ProjectC/Capture Integrated Battle Preview")]
         public static void Capture()
         {

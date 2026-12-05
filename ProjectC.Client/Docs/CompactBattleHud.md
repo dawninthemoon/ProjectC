@@ -10,7 +10,7 @@
 - `BattleScene.unity`는 기존 BattleScreen 프리팹 참조를 통해 변경 사항을 사용한다. 씬 파일 자체와 카메라는 변경하지 않았다.
 - `Assets/Scripts/Battle/BattleTurnHudView.cs`, `BattleSpecialCostsView.cs`, `BattleCostItemView.cs`, `BattleCostDefinition.cs`: 표현 컴포넌트.
 - `BattleHudView.cs`, `BattlePresenter.cs`: 기존 스냅샷·타이머와 새 표현 컴포넌트 연결.
-- `Assets/Editor/ApplyCompactBattleHud.cs`: 프리팹 적용 도구. 자동 실행하지 않는다. 기존 프리팹을 다시 변경하는 명시적 제작 도구이므로 이후 수동 편집을 보존해야 할 때 무심코 재실행하지 않는다.
+- 컴팩트 HUD 배치는 저장된 프리팹에서 편집한다. 당시 적용 도구는 Git 이력에 있다.
 - 지역화 JSON: 초 단위와 요력 설명의 한국어·일본어·영어 추가.
 
 ## 레이아웃 및 데이터

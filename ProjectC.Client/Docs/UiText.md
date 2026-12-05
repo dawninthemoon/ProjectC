@@ -10,6 +10,6 @@ LobbyScene, DeckEditorScene, BattleScene의 공용 UI 프리팹은 TextMeshPro�
 
 기존 Text 151개, InputField 6개, Dropdown 1개를 변환했다. TMP 필수 셰이더·설정·줄바꿈 리소스는 Unity UI 패키지에서 제공하는 기본 리소스를 사용한다. 게임 규칙과 네트워크 프로토콜은 이 전환으로 변경하지 않았다.
 
-`Project C/Validate TMP scene fonts`로 저장된 프리팹과 모든 씬의 레거시 컴포넌트 잔존 여부, Harmonic SDF 지정, 입력창/드롭다운 연결을 확인할 수 있다. 원본 프로젝트에서 Unity 6000.0.81f1 컴파일과 해당 확인 명령을 실행했다. 로그: `build/TMP-original-validate.log`. PlayMode 테스트는 이번 작업에서 실행하지 않았다.
+당시에는 Unity 6000.0.81f1에서 컴파일하고 초기 TMP 프리팹과 씬을 검사했다. 검사 로그는 `build/TMP-original-validate.log`에 있었다. 현재 전투 폰트는 `Resources/UI/BattleFontPalette.asset`의 로케일별 폰트를 사용한다.
 
 기존 실행 경로 `ProjectC.Client/Build/Multiplayer/ProjectC.Client.exe`의 Windows x64 Development 빌드도 갱신했다. 빌드 로그: `build/TMP-original-build.log`.

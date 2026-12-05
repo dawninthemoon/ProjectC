@@ -52,7 +52,7 @@
 - `BattlePresenter.cs`: 기존 네트워크 이벤트/스냅샷 및 타이머 연결.
 - `BattleInteractionController.cs`: 로그가 열린 동안 ESC/단축키 처리.
 - `BattlePresentationState.cs`: 기존 프로토콜 이벤트 번호를 표현용 enum에 명명.
-- `ApplyTurnLogArtwork.cs`: 명시적 프리팹 제작 도구. 자동 실행하지 않는다.
+- 당시 턴 HUD 및 로그 스프라이트 제작 도구는 Git 이력에 있다.
 - 지역화 JSON: 한국어·일본어·영어 UI 문구. 기존 카드 번역 데이터는 변경하지 않았다.
 - PlayMode 테스트 asmdef에 기존 설치된 Unity.InputSystem 참조만 추가했다. 새 패키지는 설치하지 않았다.
 
