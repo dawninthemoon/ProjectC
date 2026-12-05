@@ -111,7 +111,7 @@
 - `Assets/Prefabs/Battle/CardSelectionBar.prefab`, `DefenseAssignment.prefab` 및 `.meta`.
 - `Assets/Scenes/Previews/BattleSelectionPreview.unity` 및 `.meta`.
 - `Assets/Scripts/Battle/Selection/`: 요청·초안 모델, 선택 바, 수평 스크롤, UI 도형, 필드 체크, 방어 핸들·베지어선·표시, 큰 버튼 override, Editor 전용 프리뷰 드라이버.
-- `Assets/Editor/AuthorBattleSelection.cs`, `BattleSelectionPreviewWindow.cs`: 프리팹 작성과 프리뷰 진입.
+- `Assets/Editor/BattleSelectionPreviewWindow.cs`는 저장된 선택 및 방어 프리뷰 씬을 연다.
 - `Assets/Tests/PlayMode/CardSelectionFrameworkTests.cs`.
 
 신규 래스터 아트·Shader·Material은 추가하지 않았다. 기존 카드/캐릭터/배경/턴 버튼을 재사용하고 패널·체크·눈·방패·간단한 꽃은 해상도 독립적인 Unity UI Mesh로 만들었다. 텍스트와 장식선은 별도 노드다. 원본 카드 프리팹과 Sprite/Material 참조를 교체하지 않았다.

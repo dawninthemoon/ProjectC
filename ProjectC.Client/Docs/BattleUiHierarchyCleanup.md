@@ -62,4 +62,4 @@ FrameImage
 
 전체 과거 테스트 모음과 두 운영체제 창에서의 수동 마우스 플레이는 실행하지 않았다. 기존 일본어 글리프 경고는 남아 있다. 새 Console 오류는 검증 테스트에서 발생하지 않았다. 추가 Unity 수동 설정, 커밋·푸시·배포 빌드는 수행하지 않았다.
 
-이전 디자인의 Apply 도구는 수동 배치를 재작성하는 일회성 도구다. 정리된 UI는 저장된 프리팹을 그대로 사용하며, 해당 도구를 다시 실행할 필요가 없다. 이번 구조 마이그레이션의 검토용 소스는 [CleanupBattleUiHierarchy.cs](../Artifacts/UiHierarchy/CleanupBattleUiHierarchy.cs)에 보관했다.
+정리된 UI는 저장된 프리팹을 사용한다. 당시의 일회성 마이그레이션 소스는 [Git 이력](https://github.com/dawninthemoon/ProjectC/blob/594b6b8/ProjectC.Client/Artifacts/UiHierarchy/CleanupBattleUiHierarchy.cs)에서 볼 수 있다.

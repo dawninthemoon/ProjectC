@@ -46,7 +46,7 @@ Hover/선택 변경 즉시 표시를 갱신하고, 선택/Hover 카드는 기존
 - `Assets/Prefabs/Battle/BattleFieldCard.prefab`
 - `Assets/Shaders/UI/CardFrameAura.shader`
 - `Assets/Art/UI/BattleCardAura/`: HandAura/FieldAura SVG·PNG, CardFrameAura Material.
-- `Assets/Editor/ApplyCardAura.cs`: 명시적 제작 도구. 자동 실행하지 않음.
+- 당시 제작 도구는 Git 이력에 있다.
 - `Assets/Tests/PlayMode/CardAuraPlayModeTests.cs`
 
 ## Unity 검증 및 캡처

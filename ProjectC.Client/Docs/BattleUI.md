@@ -39,9 +39,9 @@
 
 화면과 연출 오브젝트는 프리팹에 저장되어 있다. 실행 중에는 저장된 카드/버튼 프리팹을 Instantiate하고 데이터·위치·색상만 갱신한다. 런타임 화면 생성기나 IMGUI 배틀 화면은 사용하지 않는다. 기존 전역 SUMMON/ATTACK/DIRECT/CLEAR 버튼은 비활성 `LegacyDebugControls` 안에 보존하며 플레이 화면에 노출하지 않는다.
 
-`Assets/Editor/UpgradeBattleInteractionAssets.cs`는 이번 변경을 저장한 **명시적 에디터 도구**다. 기존 BattleScreen을 수정하고 기존 BattleScene을 열어 저장한다. 일반 실행·빌드에는 실행할 필요가 없다. 수동 프리팹 배치를 편집한 뒤에는 다시 실행하면 배치가 도구의 값으로 돌아가므로 주의한다. 기존 `AuthorBattleAssets.Build`는 Scene을 다시 만드는 이전 도구이며 이번 작업에서 실행하지 않았다.
+전투 UI 배치는 저장된 `BattleScreen` 프리팹과 `BattleScene`에서 편집한다. 과거 프리팹 재생성 도구는 Git 이력에 있다.
 
-UI 참조는 프로젝트의 `Game.Utils.UnityBindingExtensions.Bind` 실제 API를 사용한다. 원본 `ProjectC.Client/Scripts/Utils`는 Assets 밖에 있고 일부 텍스트 확장이 없는 현지화 모듈에 의존하므로, 공통 Bind/BindButton/BindNoRecursive만 `Assets/Scripts/Utils`로 이식했다. 원본 파일은 수정하지 않았다. 중복 이름은 카드·플레이어·로비 등의 하위 루트로 범위를 제한한다. 프리팹/설정 에셋 참조는 인스펙터에 저장한다.
+UI 참조에는 `Assets/Scripts/Utils/UnityBindingExtensions.cs`의 `Game.Utils` 바인딩을 사용한다. 중복 이름은 카드·플레이어·로비 등의 하위 루트로 범위를 제한한다. 프리팹과 설정 에셋 참조는 인스펙터에 저장한다.
 
 ## 서버 승인과 입력 상태
 

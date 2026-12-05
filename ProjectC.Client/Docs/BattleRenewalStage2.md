@@ -6,7 +6,7 @@
 - `BattleCard.prefab`, `BattleFieldCard.prefab`: 회색 사각형 바탕을 프레임 실루엣과 절단형 안쪽 바탕으로 변경했다. 선택 테두리와 카드의 기존 Image/Raycast 및 데이터 연결은 유지한다.
 - `BattleVisualSettings.asset`: 확장 손패 크기를 0.9로 조절했다. `CardTableLayout.cs`는 손패 장수에 따른 간격과 최대 7도 부채꼴을 계산하며, 선택된 카드는 정면으로 확대한다. `BattlePresenter.cs`의 기존 화면 경계 계산에 회전된 카드의 높이를 반영하고, 손패 폭과 위치를 조절했다. 기존 드로우는 동일한 GetSlot과 기존 오른쪽 덱 출발점을 사용한다.
 - `Assets/Art/UI/BattleRenewalStage2/`: 편집 가능한 `ArenaGuides.svg`, `CardInset.svg`, `ZoneVertical.svg`와 PNG. 각각 공통 전장 가이드, 카드 바탕, 존 프레임이다. 전장 가이드는 Raycast를 받지 않는다.
-- `Assets/Editor/ApplyBattleRenewalStage2.cs`: 명시적으로 실행하는 에디터 적용 도구. 실행할 때 프리팹 배치와 확장 손패 설정을 이 단계 값으로 다시 저장한다.
+- 이 단계에서 사용한 일회성 프리팹 적용 도구는 Git 이력에 있다.
 - `Assets/Tests/PlayMode/BattleRenewalStage2PlayModeTests.cs`: 실제 BattleScene과 합성 서버 스냅샷으로 화면 배치 및 Raycast를 검사한다.
 
 ## 배치와 데이터 경계

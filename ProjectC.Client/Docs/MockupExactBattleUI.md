@@ -118,7 +118,7 @@ B~G의 UI 검증은 합성 서버 메시지/DTO를 사용한 실제 Play Mode다
 
 프리팹, Sprite 메타, 원본 영역 Sprite 에셋, 설정은 모두 저장되어 있어 **추가 수동 배치/스프라이트 지정은 필요 없다.** 원본 에디터가 새 파일을 임포트한 뒤 `BattleScene`을 실행하면 적용된다. 열어 둔 Prefab Mode에 저장하지 않은 수동 변경이 있다면 해당 변경과 디스크 에셋을 확인해야 한다.
 
-명시적 재적용 메뉴는 **Project C → Apply original mockup battle UI**다. 일반 플레이에는 실행하지 않아도 된다. 기존 `ApplySunsetCelBattleUi`, `ApplyReferenceBattleLayout` 등 이전 적용 도구는 새 배치를 덮어쓸 수 있으므로 재실행하지 않는다.
+이전 적용 도구와 교체 전 스프라이트는 Git 이력에서 확인할 수 있다. 현재 전투 UI는 저장된 BattleScene과 프리팹에서 편집한다.
 
 검증 재현 명령은 다음과 같다. 원본 에디터와 충돌하지 않도록 복제본을 사용했고, 캡처를 위해 batchmode 없이 실행했다.
 
