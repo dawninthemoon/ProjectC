@@ -18,6 +18,24 @@ namespace ProjectC.Client
         public bool OpponentHand;
         public BattleVisualSettings Settings;
         [SerializeField, Min(0)] private float _fieldSpacing = FieldSpacing;
+        [System.Serializable]
+        private sealed class FieldSlot
+        {
+            public Vector2 Center;
+            public Vector2[] Corners;
+        }
+
+        [SerializeField] private FieldSlot[] _fieldSlots;
+        [SerializeField] private bool _referenceFan;
+        private const float FanAngle = 5.8f;
+        private const float FanRadius = 1650f;
+        private const float FanHalfSpan = 332f;
+        private const float FanLift = 24f;
+        private const float OpponentFanRadius = 900f;
+        private const float OpponentHalfSpan = 204f;
+
+        public bool UsesReferenceFan => _referenceFan;
+
         private List<CardWidget> _cards;
         private IReadOnlyList<int> _slotIndices;
         private int _slotCount;
@@ -33,7 +51,7 @@ namespace ProjectC.Client
             get
             {
                 int count = _slotIndices != null ? _slotCount : _cards?.Count ?? 0;
-                if (OpponentHand)
+                if (_referenceFan || (HasFieldProjection && count <= _fieldSlots.Length) || OpponentHand)
                 {
                     return 1;
                 }
@@ -94,6 +112,29 @@ namespace ProjectC.Client
 
         public void GetSlot(int index, int count, out Vector2 position, out Quaternion rotation)
         {
+            if (_referenceFan)
+            {
+                float radius = OpponentHand ? OpponentFanRadius : FanRadius;
+                float maximumSpan = OpponentHand ? OpponentHalfSpan : FanHalfSpan;
+                float span = Mathf.Min(maximumSpan,
+                    Mathf.Max(0, (((RectTransform)transform).rect.width - CardSize.x - EdgePadding) * .5f));
+                float maximumAngle = Mathf.Asin(Mathf.Clamp01(span / radius)) * Mathf.Rad2Deg;
+                float mid = (count - 1) * .5f;
+                float step = count > 1 ? Mathf.Min(FanAngle, maximumAngle / mid) : 0;
+                float theta = (index - mid) * step;
+                float radiansAtSlot = theta * Mathf.Deg2Rad;
+                float rise = radius * (1 - Mathf.Cos(radiansAtSlot));
+                position = new Vector2(radius * Mathf.Sin(radiansAtSlot), OpponentHand ? rise : -rise);
+                rotation = Quaternion.Euler(0, 0, OpponentHand ? theta : -theta);
+                return;
+            }
+            if (HasFieldProjection && count <= _fieldSlots.Length && index >= 0 && index < count)
+            {
+                position = _fieldSlots[FieldIndex(index, count)].Center;
+                rotation = Quaternion.identity;
+                return;
+            }
+
             float angle = Hand
                 ? (Settings?.HandRotation ?? DefaultHandRotation) * Mathf.Clamp01((count - 1) / (FullFanCardCount - 1))
                 : 0;
@@ -109,6 +150,19 @@ namespace ProjectC.Client
             float ratio = count > 1 ? offset / ((count - 1) * .5f) : 0;
             position = new Vector2(offset * Spacing, Hand ? -ratio * ratio * (Settings?.HandCurve ?? 24f) : 0);
             rotation = Quaternion.Euler(0, 0, -ratio * angle);
+        }
+
+        private bool HasFieldProjection => _fieldSlots != null && _fieldSlots.Length > 0;
+
+        private int FieldIndex(int index, int count) => (_fieldSlots.Length - count) / 2 + index;
+
+        internal void ApplyFieldProjection(Component item, int index, int count)
+        {
+            if (item.TryGetComponent(out BattleFieldSurface surface))
+            {
+                surface.SetQuad(HasFieldProjection && count <= _fieldSlots.Length && index >= 0 && index < count
+                    ? _fieldSlots[FieldIndex(index, count)].Corners : null);
+            }
         }
 
         private float FocusPositionX(float x)
@@ -131,14 +185,26 @@ namespace ProjectC.Client
             GetSlot(index, count, out var position, out var rotation);
             if (Hand && (card.IsHovered || (!Compact && card.IsSelected)))
             {
-                position.y = UseReducedSelectionLift ? FocusLift - SlotSelectionClearance : FocusLift;
-                position.x = FocusPositionX(position.x);
-                rotation = Quaternion.identity;
+                ApplyFocus(ref position, ref rotation);
             }
             rect.anchoredPosition = position;
             rect.localRotation = rotation;
             rect.localScale = Vector3.one * CardScale;
+            ApplyFieldProjection(card, index, count);
             _motions.Remove(card);
+        }
+
+        private void ApplyFocus(ref Vector2 position, ref Quaternion rotation)
+        {
+            if (_referenceFan)
+            {
+                position += (Vector2)(rotation * Vector3.up) * FanLift;
+                return;
+            }
+
+            position.y = UseReducedSelectionLift ? FocusLift - SlotSelectionClearance : FocusLift;
+            position.x = FocusPositionX(position.x);
+            rotation = Quaternion.identity;
         }
 
         public void SetExpanded(bool expanded)
@@ -178,14 +244,9 @@ namespace ProjectC.Client
                 GetSlot(positionIndex, positionCount, out var target, out var rotation);
                 if (Hand && (card.IsHovered || (!Compact && card.IsSelected)))
                 {
-                    target.y = FocusLift;
-                    target.x = FocusPositionX(target.x);
-                    rotation = Quaternion.identity;
+                    ApplyFocus(ref target, ref rotation);
                 }
-                if (Hand && UseReducedSelectionLift && (card.IsSelected || card.IsHovered))
-                {
-                    target.y -= SlotSelectionClearance;
-                }
+                ApplyFieldProjection(card, positionIndex, positionCount);
                 if (snap)
                 {
                     Place(card, i, count);

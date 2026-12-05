@@ -18,7 +18,10 @@ namespace ProjectC.Client
             {
                 return;
             }
-            label.color = new Color(1f, .94f, .78f);
+            if (!label.TryGetComponent<BattleGlyphCenter>(out _))
+            {
+                label.color = new Color(1f, .94f, .78f);
+            }
             LocalizedBattleFont.SetRole(label, BattleFontRole.Heading);
         }
 
@@ -26,8 +29,12 @@ namespace ProjectC.Client
         {
             if (label != null)
             {
-                label.color = new Color(1f, .96f, .84f);
-                LocalizedBattleFont.SetRole(label, BattleFontRole.Number);
+                if (!label.TryGetComponent<BattleGlyphCenter>(out _))
+                {
+                    label.color = new Color(1f, .96f, .84f);
+                }
+                LocalizedBattleFont.SetRole(label, label.TryGetComponent<BattleGlyphCenter>(out _)
+                    ? BattleFontRole.Hud : BattleFontRole.Number);
             }
         }
 

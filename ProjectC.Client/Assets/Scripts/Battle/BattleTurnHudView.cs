@@ -10,12 +10,17 @@ namespace ProjectC.Client
     {
         private Image _ring;
         private TMP_Text _status;
+        private TMP_Text _turnCaption;
         [SerializeField] private bool _showCenterStatus;
         private TMP_Text _centerStatus, _centerTurn;
         private Shadow _statusGlow;
         private bool _bound;
         private int _turn = -1, _activePlayer = -1;
         private double _observedDuration;
+        private const int SecondsPerMinute = 60;
+
+        public static string FormatTimer(int seconds) => $"{seconds / SecondsPerMinute:00}:{seconds % SecondsPerMinute:00}";
+
         public float FillAmount => _ring.fillAmount;
 
         public void ResetTimer()
@@ -40,6 +45,7 @@ namespace ProjectC.Client
             {
                 throw new InvalidOperationException("Turn HUD requires TimerTicksOnImage and TurnOwnerText.");
             }
+            this.Bind("ReferenceTurnCaption", out _turnCaption);
             _statusGlow = _status.GetComponent<Shadow>();
             if (_showCenterStatus)
             {
@@ -70,6 +76,11 @@ namespace ProjectC.Client
             _ring.fillAmount = running && _observedDuration > 0 ? (float)(remaining / _observedDuration) : 0;
             // Timer art already contains the intended red ticks; only their exposure changes.
             _ring.color = Color.white;
+            if (_turnCaption != null)
+            {
+                _turnCaption.text = "TURN";
+            }
+
             bool ownTurn = activePlayer != 0 && activePlayer == ownPlayer;
             _status.text = BattleText.Get(finished ? "ui.turn.finished" : !started ? "ui.turn.waiting"
                 : choosing ? "ui.turn.choose" : ownTurn ? "ui.turn.yours" : "ui.turn.theirs");

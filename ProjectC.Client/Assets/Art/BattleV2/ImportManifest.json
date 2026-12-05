@@ -1,0 +1,991 @@
+{
+  "assets": [
+    {
+      "path": "sprites/board/base.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/diagonal_pattern.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/halftone_corner.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/corner_accent.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/divider_cap_left.png",
+      "pivot": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/divider_cap_right.png",
+      "pivot": [
+        1,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/divider_center.png",
+      "pivot": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/field_frame.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/field_art_mask.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/hand_frame.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/hand_art_mask.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/field_slot.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/slot_plus.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/counter_badge.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/stat_attack.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/stat_health.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/outline_selected.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/outline_legal.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/outline_enemy.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/outline_disabled.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/back.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/outer_frame.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/paper.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/art_frame.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/art_mask.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/title_strip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/type_strip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/stat_plate.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/rule.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/detail/effect_tag.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/life_enemy.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/life_player.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/portrait_accent_enemy.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/portrait_mask_enemy.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/portrait_accent_player.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/portrait_mask_player.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/resource_chip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/zone_chip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/timer_frame.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/timer_track.png",
+      "pivot": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/timer_fill.png",
+      "pivot": [
+        0,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/turn_badge.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/phase_plate.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/settings_plate.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/panel.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/priority_base.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/priority_owner.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/button_primary.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/button_secondary.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/button_outline.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/raid.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/manifest.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/pass.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/double_arrow.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/hourglass.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/settings.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/ki.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/spirit.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/deck.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/grave.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/exile.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/hand.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/body.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/header_tag.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/tile_frame.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/tile_selected.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/tile_disabled.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/row.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/number_plate.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/nav_button.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/page_dot_active.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/page_dot_inactive.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/scroll_track.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/scroll_thumb.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/status_pending.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/status_resolved.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/status_fizzled.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/status_negated.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/arrow_left.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/arrow_right.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/check.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/close.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/blood.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/defense.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/eye.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/redraw.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/icon/summon.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/cutin_portrait_mask.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/cutin_portrait_outline.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/impact_slash.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/link_tip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/shade.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/speed_streak.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/slash_cluster.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/ribbon_black.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/motion/ribbon_yellow.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/name_strip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/state_badge.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/instruction_strip.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/manifest.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/chain_resolution.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/raid.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/your_turn.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/enemy_turn.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/response.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/summon.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/defense.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/defeat.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ja/victory.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/manifest.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/chain_resolution.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/raid.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/your_turn.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/enemy_turn.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/response.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/summon.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/defense.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/defeat.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/ko/victory.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/manifest.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/chain_resolution.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/raid.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/your_turn.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/enemy_turn.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/response.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/summon.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/defense.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/defeat.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/title/en/victory.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/button_hover.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/button_pressed.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/action/button_disabled.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/corner_right.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/corner_left.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/chain/row_current.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/gallery/tile_art_mask.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/enemy_underbar.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/board/corner_bottom_right.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/hud/player_underbar.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/shadow_field.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "path": "sprites/card/shadow_hand.png",
+      "pivot": [
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

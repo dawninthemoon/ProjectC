@@ -15,6 +15,7 @@ namespace ProjectC.Client
         {
             public string ResourceId;
             public Sprite Sprite;
+            public Rect VisibleBounds;
         }
 
         [Serializable]
@@ -30,6 +31,8 @@ namespace ProjectC.Client
         [SerializeField] private ResourceCrest[] _resourceCrests;
         [SerializeField] private ResourceSlot[] _resourceSlots;
         private bool _bound;
+        private TMP_Text _seatLabel;
+        private Rect[] _resourceIconBoxes;
         private readonly Dictionary<string, TMP_Text> _resourceAmounts = new Dictionary<string, TMP_Text>(StringComparer.Ordinal);
         private readonly HashSet<string> _warnedResourceIds = new HashSet<string>();
 
@@ -42,9 +45,14 @@ namespace ProjectC.Client
                     throw new InvalidOperationException("Player panel requires its live health text.");
                 }
                 BattleText.StyleValue(Life);
+                this.Bind("ReferenceSeatLabel", out _seatLabel);
                 _bound = true;
             }
             Life.text = player.Life.ToString();
+            if (_seatLabel != null)
+            {
+                _seatLabel.text = BattleText.Get(own ? "ui.battle.reference.player" : "ui.battle.reference.enemy");
+            }
         }
 
         public void RenderResources(JObject resources, int? legacyKi = null)
@@ -53,6 +61,19 @@ namespace ProjectC.Client
             {
                 throw new InvalidOperationException("Player panel requires two authored resource crest slots.");
             }
+            if (_resourceIconBoxes == null)
+            {
+                _resourceIconBoxes = new Rect[_resourceSlots.Length];
+                for (int i = 0; i < _resourceSlots.Length; ++i)
+                {
+                    if (_resourceSlots[i].Icon != null)
+                    {
+                        var rect = _resourceSlots[i].Icon.rectTransform;
+                        _resourceIconBoxes[i] = new Rect(rect.anchoredPosition, rect.sizeDelta);
+                    }
+                }
+            }
+
             var values = new Dictionary<string, int>(StringComparer.Ordinal);
             if (resources != null)
             {
@@ -104,7 +125,8 @@ namespace ProjectC.Client
                     continue;
                 }
                 string resourceId = orderedIds[index];
-                Sprite sprite = FindCrest(resourceId);
+                ResourceCrest crest = FindCrest(resourceId);
+                Sprite sprite = crest.Sprite;
                 if (sprite == null && _warnedResourceIds.Add(resourceId))
                 {
                     Debug.LogWarning($"No resource crest sprite is mapped for '{resourceId}'.", this);
@@ -113,6 +135,7 @@ namespace ProjectC.Client
                 if (slot.Icon.sprite != sprite)
                 {
                     slot.Icon.sprite = sprite;
+                    AlignResourceIcon(slot.Icon, _resourceIconBoxes[index], crest);
                 }
                 string amount = values[resourceId].ToString();
                 if (slot.Amount.text != amount)
@@ -129,7 +152,23 @@ namespace ProjectC.Client
             return _resourceAmounts.TryGetValue(resourceId, out var amount) ? amount : null;
         }
 
-        private Sprite FindCrest(string resourceId)
+        private static void AlignResourceIcon(Image image, Rect box, ResourceCrest crest)
+        {
+            var bounds = crest.VisibleBounds;
+            if (crest.Sprite == null || bounds.width <= 0 || bounds.height <= 0)
+            {
+                return;
+            }
+
+            var source = crest.Sprite.rect.size;
+            float scale = Mathf.Min(box.width / (source.x * bounds.width), box.height / (source.y * bounds.height));
+            var size = source * scale;
+            var rect = image.rectTransform;
+            rect.sizeDelta = size;
+            rect.anchoredPosition = box.position - Vector2.Scale(bounds.center - rect.pivot, size);
+        }
+
+        private ResourceCrest FindCrest(string resourceId)
         {
             if (_resourceCrests != null)
             {
@@ -137,11 +176,11 @@ namespace ProjectC.Client
                 {
                     if (string.Equals(crest.ResourceId, resourceId, StringComparison.Ordinal))
                     {
-                        return crest.Sprite;
+                        return crest;
                     }
                 }
             }
-            return null;
+            return default;
         }
     }
 }

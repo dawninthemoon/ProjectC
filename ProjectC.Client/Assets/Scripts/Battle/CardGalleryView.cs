@@ -13,6 +13,7 @@ namespace ProjectC.Client
     {
         private BattlePresenter _presenter;
         private CardWidget _yakouCardPrefab;
+        [SerializeField] private CardWidget _selectionCardPrefab;
         private CardDetailView _yakouDetail;
         private Action<CardView> _yakouInspect;
         private Action _yakouBrowseClosed;
@@ -65,8 +66,8 @@ namespace ProjectC.Client
         public void InitializeYakou(CardWidget cardPrefab, CardDetailView detail, Action<CardView> inspect,
             Action browseClosed, Action<bool> visibilityChanged)
         {
-            _yakouCardPrefab = cardPrefab != null ? cardPrefab
-                : throw new ArgumentNullException(nameof(cardPrefab));
+            _yakouCardPrefab = _selectionCardPrefab != null ? _selectionCardPrefab
+                : cardPrefab != null ? cardPrefab : throw new ArgumentNullException(nameof(cardPrefab));
             _yakouDetail = detail != null ? detail
                 : throw new ArgumentNullException(nameof(detail));
             _yakouInspect = inspect;
@@ -332,7 +333,8 @@ namespace ProjectC.Client
         private void ShowSelection(CardSelectionRequest request, Action<string> pick)
         {
             var picker = _presenter.GetComponentInChildren<EffectTargetPicker>(true);
-            _selectionBar.Show(request, _presenter.Hand.CardPrefab, pick, picker.ConfirmSelection,
+            _selectionBar.Show(request, _selectionCardPrefab != null ? _selectionCardPrefab : _presenter.Hand.CardPrefab,
+                pick, picker.ConfirmSelection,
                 picker.CancelSelection, card => _presenter.InspectCard(card, true));
         }
 

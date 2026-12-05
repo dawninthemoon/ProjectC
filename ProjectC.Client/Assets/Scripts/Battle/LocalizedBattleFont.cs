@@ -10,6 +10,7 @@ namespace ProjectC.Client
         [SerializeField] private BattleFontPalette _palette;
         [SerializeField] private BattleFontRole _role = BattleFontRole.Hud;
         [SerializeField] private bool _useAuthoredColor;
+        [SerializeField] private bool _useAuthoredWeight;
         [SerializeField] private Color _authoredColor = Color.white;
         [SerializeField] private bool _useKoreanGlyphFallback;
         [SerializeField, Range(0, 1)] private float _outlineWidth;
@@ -95,7 +96,10 @@ namespace ProjectC.Client
                 _label.color = _authoredColor;
             }
             // The supplied files already contain their intended medium/semibold/bold weight.
-            _label.fontStyle &= ~FontStyles.Bold;
+            if (!_useAuthoredWeight)
+            {
+                _label.fontStyle &= ~FontStyles.Bold;
+            }
             _label.UpdateMeshPadding();
             _language = effectiveLanguage;
         }

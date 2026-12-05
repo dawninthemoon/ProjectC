@@ -792,12 +792,14 @@
   {
     "lmk": "ui.card.monster",
     "korean": "몬스터",
-    "english": "Monster"
+    "english": "Monster",
+    "japanese": "モンスター"
   },
   {
     "lmk": "ui.card.spell",
     "korean": "주문",
-    "english": "Spell"
+    "english": "Spell",
+    "japanese": "呪文"
   },
   {
     "lmk": "ui.card.stats",
@@ -1408,5 +1410,41 @@
     "korean": "무효화",
     "english": "Negate",
     "japanese": "無効化"
+  },
+  {
+    "lmk": "ui.battle.reference.player",
+    "korean": "나",
+    "english": "Player",
+    "japanese": "自分"
+  },
+  {
+    "lmk": "ui.battle.reference.enemy",
+    "korean": "상대",
+    "english": "Enemy",
+    "japanese": "相手"
+  },
+  {
+    "lmk": "ui.battle.reference.priority",
+    "korean": "우선권",
+    "english": "Priority",
+    "japanese": "優先権"
+  },
+  {
+    "lmk": "ui.battle.reference.raid",
+    "korean": "습격",
+    "english": "Raid",
+    "japanese": "襲撃"
+  },
+  {
+    "lmk": "ui.battle.reference.manifest",
+    "korean": "현현",
+    "english": "Manifest",
+    "japanese": "顕現"
+  },
+  {
+    "lmk": "ui.battle.reference.on_summon",
+    "korean": "등장 시",
+    "english": "On Summon",
+    "japanese": "登場時"
   }
 ]
