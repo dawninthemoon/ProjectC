@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectC · Motion Lab V2</title><link rel="stylesheet" href="lab.css">
+<script defer src="project-data.js"></script><script defer src="motions.js"></script>
+<script defer src="renderer.js"></script><script defer src="lab.js"></script>
+</head><body>
+<main>
+  <header class="heading"><h1>ProjectC <span>Motion Lab V2</span></h1><p>BattleScreen V2.3 · 브라우저 연출 검수</p></header>
+  <section class="transport" aria-label="재생">
+    <label>장면 <select id="scenario"></select></label>
+    <button id="play" class="primary">재생</button>
+    <button id="reset">초기화</button>
+    <button id="prev" aria-label="이전 프레임">−1f</button><button id="next" aria-label="다음 프레임">+1f</button>
+    <label>속도 <select id="speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+    <label><input id="loop" type="checkbox"> 반복</label>
+    <label><input id="compare" type="checkbox"> A/B 비교</label>
+    <label><input id="audio" type="checkbox"> 효과음</label>
+    <button id="fullscreen">전체 화면</button>
+  </section>
+  <section id="stage" aria-label="BattleScreen 미리보기">
+    <div class="preview"><span class="compare-label">B · 현재 설정</span><canvas id="screen" width="1920" height="1080" tabindex="0" aria-label="BattleScreen V2.3 미리보기"></canvas></div>
+    <div class="preview baseline"><span class="compare-label">A · 기본 설정</span><canvas id="reference" width="1920" height="1080" aria-label="기본 설정 미리보기"></canvas></div>
+    <p id="loading" role="status">게임 리소스를 불러오는 중…</p>
+  </section>
+  <section class="timeline" aria-label="타임라인">
+    <div><output id="time">0.000 s</output><output id="current">준비</output><output id="length">0.000 s</output></div>
+    <input id="seek" type="range" min="0" max="1" step="1" value="0" aria-label="재생 위치">
+    <div id="markers" aria-label="이벤트 시작 위치"></div>
+  </section>
+  <div class="panels">
+    <section><header><h2>이벤트 큐</h2><span id="queue-count"></span></header><ol id="queue"></ol></section>
+    <section><header><h2>연출 조정</h2><button id="export">JSON 내보내기</button></header>
+      <label class="edit-clip">클립 <select id="clip"></select></label><div id="fields"></div>
+      <button id="restore">이 클립 기본값</button>
+    </section>
+  </div>
+</main>
+</body></html>
