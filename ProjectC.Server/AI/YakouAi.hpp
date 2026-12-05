@@ -41,6 +41,7 @@ class Agent
 {
 public:
     virtual ~Agent() = default;
+    [[nodiscard]] virtual bool UsesPlanningObservation() const { return false; }
 
     [[nodiscard]] virtual std::vector<std::size_t> Rank(
         PlayerObservation const& observation, std::span<Json const> proposals) = 0;

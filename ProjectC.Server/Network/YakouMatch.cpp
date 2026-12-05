@@ -537,7 +537,7 @@ void YakouMatch::SpendLegacyKi(YakouPlayer& player, int amount)
     }
 }
 
-Json YakouMatch::ViewerSnapshot(int viewer) const
+Json YakouMatch::ViewerSnapshot(int viewer, bool includePlanning) const
 {
     Check(viewer == 1 || viewer == 2, "Unknown snapshot viewer");
     auto visibleCard = [&](int instance)
@@ -589,6 +589,10 @@ Json YakouMatch::ViewerSnapshot(int viewer) const
                              {"CardType", 0}, {"Attack", unit.Attack()}, {"Hp", unit.Hp()},
                              {"MaxHp", unit.MaxHp()}, {"AttackCounter", unit.Countdown},
                              {"MaxBlocks", unit.MaxBlocks}});
+            if (includePlanning && player.Id == viewer)
+            {
+                field.back()["WasDevourSummoned"] = unit.WasDevourSummoned;
+            }
             if (auto const shield = nextDamageShields_.find(unit.InstanceId);
                 shield != nextDamageShields_.end())
             {
@@ -616,6 +620,19 @@ Json YakouMatch::ViewerSnapshot(int viewer) const
             visiblePlayer["Resources"] = PublicResources(player);
         if (player.Id == viewer)
         {
+            if (includePlanning)
+            {
+                Json uses = Json::array();
+                for (auto const& [key, count] : effectUses_)
+                {
+                    auto const& [turn, owner, name, effect] = key;
+                    if (turn == turn_ && owner == viewer && count > 0)
+                    {
+                        uses.push_back({{"NameKey", name}, {"EffectId", effect}, {"Count", count}});
+                    }
+                }
+                visiblePlayer["PlanningEffectUses"] = std::move(uses);
+            }
             bool canNormal = false;
             for (int instance : player.Hand)
             {

@@ -33,7 +33,7 @@ public:
     // snapshot is always projected for the authenticated seat only.
     [[nodiscard]] Json Execute(int authenticatedPlayer, Json const& command,
                                YakouCommandTiming* timing = nullptr);
-    [[nodiscard]] Json Snapshot(int authenticatedPlayer) const;
+    [[nodiscard]] Json Snapshot(int authenticatedPlayer, bool includePlanning = false) const;
     [[nodiscard]] YakouMatch const& Match() const { return match_; }
 
 private:

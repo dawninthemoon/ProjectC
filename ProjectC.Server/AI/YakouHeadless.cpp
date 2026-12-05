@@ -148,7 +148,7 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
 
                 int const actor = DecisionSeat(match);
                 auto const index = static_cast<std::size_t>(actor - 1);
-                PlayerObservation const observation{actor, session.Snapshot(Connections[index])};
+                PlayerObservation const observation{actor, session.Snapshot(Connections[index], false, agents[index]->UsesPlanningObservation())};
                 auto const choice = observation.State.find("PendingSelection");
                 bool const automatic = match.PriorityPlayer() == 0 && choice != observation.State.end() &&
                     choice->at("Status") == "Ready" && choice->at("MaxCount") == 0;

@@ -128,7 +128,7 @@ public:
     [[nodiscard]] int WinnerPlayer() const { return winner_; }
     // Viewer projection excludes both deck orders and every opponent hand identity.
     // This is a server prototype API, not yet a public WebSocket schema.
-    [[nodiscard]] Json ViewerSnapshot(int viewer) const;
+    [[nodiscard]] Json ViewerSnapshot(int viewer, bool includePlanning = false) const;
     void BeginPresentationBatch() { battleEvents_ = Json::array(); }
     [[nodiscard]] Json BattleEvents(int viewer) const;
     // Internal replay verification only: includes private hands and deck order.
