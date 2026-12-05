@@ -2,6 +2,7 @@
 #include "YakouAi.hpp"
 #include "YakouCommandGateway.hpp"
 #include "YakouHeadless.hpp"
+#include "YakouUtility.hpp"
 #include "YakouSession.hpp"
 
 #include <algorithm>
@@ -92,6 +93,17 @@ void ObservationPrivacy(YakouPrototype const& alpha, Decks const& decks)
         "Privacy fixture start");
     PlayerObservation const a{1, left.Snapshot(1)};
     PlayerObservation const b{1, right.Snapshot(1)};
+    UtilityEvaluator const evaluator(alpha.Cards.at("Cards"));
+    LegalActionProvider const utilityProvider(alpha);
+    auto const utilityProposals = utilityProvider.Propose(a);
+    auto const scoresA = evaluator.EstimateActions(a, utilityProposals);
+    auto const scoresB = evaluator.EstimateActions(b, utilityProvider.Propose(b));
+    Check(!scoresA.empty() && scoresA.size() == scoresB.size(), "Privacy test must exercise utility scores");
+    for (std::size_t i = 0; i < scoresA.size(); ++i)
+    {
+        Check(scoresA[i].Total() == scoresB[i].Total(),
+              "Private match differences must not change a utility score");
+    }
     Check(left.Match().ServerStateHash() != right.Match().ServerStateHash() && a.State == b.State,
         "Hidden decks, hands and private seed must not influence this observation");
     auto const& enemy = a.State.at("Players").at(1);
@@ -112,6 +124,118 @@ void ObservationPrivacy(YakouPrototype const& alpha, Decks const& decks)
         Check(accepted == ProbeYakouCommand(right.Match(), 1, actions.at(index)),
             "The privacy fixture should have the same executable decisions");
     }
+}
+
+Json ObservedUnit(int id, int definition, int attack, int hp, int countdown)
+{
+    return {{"Id", id}, {"DefinitionId", definition}, {"Attack", attack}, {"Hp", hp},
+        {"MaxHp", hp}, {"AttackCounter", countdown}, {"MaxBlocks", 1}};
+}
+
+void UtilityRules(YakouPrototype const& catalog, Decks const& decks)
+{
+    UtilityEvaluator const evaluator(catalog.Cards.at("Cards"));
+    GreedyAgent greedy(evaluator, 1);
+    YakouSession session(catalog, 1, {WithOpening({2001, 2008, 2011, 3007, 2005}, decks[0]), decks[1]}, 17);
+    session.Bind(1, "one");
+    session.Bind(2, "two");
+    Apply(session, 1, {{"Type", "StartTurn"}});
+    auto observed = Observe(session, 1);
+    auto const start = observed;
+    auto& own = observed.State["Players"][0];
+    auto& enemy = observed.State["Players"][1];
+    own["Life"] = 15;
+    Check(evaluator.Evaluate(observed).Total() < evaluator.Evaluate(start).Total(),
+          "Lost life must reduce utility");
+    own["FieldSlots"][0] = ObservedUnit(97, 2001, 2, 3, 2);
+    auto const field = evaluator.Evaluate(observed);
+    Check(field.Field > evaluator.Evaluate(start).Field, "Field presence must improve utility");
+    own["FieldSlots"][0]["AttackCounter"] = 0;
+    Check(evaluator.Evaluate(observed).Readiness > field.Readiness, "Ready attackers have higher utility");
+    auto const safe = evaluator.Evaluate(observed);
+    own["DeckCount"] = 0;
+    Check(evaluator.Evaluate(observed).DeckSafety < safe.DeckSafety,
+          "Short refill capacity must reduce utility");
+    own["DeckCount"] = 24;
+
+    own["FieldSlots"][1] = ObservedUnit(98, 2001, 9, 7, 0);
+    int const devour = own["Hand"][1].at("Id").get<int>();
+    Json cheap = {{"Type", "Summon"}, {"CardId", devour}, {"Method", "Devour"},
+        {"Materials", {97}}, {"Slot", 0}};
+    auto expensive = cheap;
+    expensive["Materials"] = {98};
+    auto const materialScores = evaluator.EstimateActions(observed, std::array{cheap, expensive});
+    Check(materialScores[0].Total() > materialScores[1].Total(),
+          "Devour should preserve a strong ready unit when it inherits the same printed stats");
+    Json option = {{"CardId", devour}, {"Method", "Devour"}};
+    own["SummonChoices"] = Json::array({option});
+    auto const beforeCost = evaluator.EstimateActions(observed, std::array{cheap}).front();
+    own["SummonChoices"][0]["ResourceCosts"] = {{"Ki", 2}};
+    auto const afterCost = evaluator.EstimateActions(observed, std::array{cheap}).front();
+    Check(afterCost.Resources < beforeCost.Resources, "Typed resource payment must reduce utility");
+
+    enemy["FieldSlots"][0] = ObservedUnit(100, 2001, 4, 3, 0);
+    observed.State["Phase"] = "AssignBlockers";
+    observed.State["ActivePlayerId"] = 2;
+    own["Life"] = 3;
+    observed.State["Attacks"] = Json::array({{{"AttackerId", 100}, {"BlockerId", 0}}});
+    Json skip = {{"Type", "AssignBlockers"}, {"Blockers", Json::array()}};
+    auto good = skip;
+    good["Blockers"].push_back({{"Attacker", 100}, {"Blocker", 98}});
+    auto bad = skip;
+    bad["Blockers"].push_back({{"Attacker", 100}, {"Blocker", 97}});
+    auto const blocks = std::array{skip, bad, good};
+    Check(greedy.Rank(observed, blocks) == std::vector<std::size_t>{2, 1, 0},
+          "Defense should favor surviving removal and prevent lethal direct damage");
+
+    observed.State["Phase"] = "Main";
+    observed.State["ActivePlayerId"] = 1;
+    enemy["FieldSlots"][0] = nullptr;
+    Json const raid = {{"Type", "BeginRaid"}};
+    Json const postpone = {{"Type", "Postpone"}, {"CardId", 98}};
+    Check(greedy.Rank(observed, std::array{postpone, raid}).front() == 1,
+          "Do not pay to postpone a safe attack");
+    Check(greedy.Rank(observed, std::array{raid, raid}) == std::vector<std::size_t>{0, 1},
+          "Equal scores must preserve deterministic proposal order");
+    Check(greedy.Diagnostics().size() == 1, "Greedy diagnostics must respect the configured cap");
+
+    int const source = own["Hand"][3].at("Id").get<int>();
+    observed.State["PendingSelection"] = {{"SourceCardId", source}, {"EffectId", 1},
+        {"Trigger", "OnSummoned"}, {"MinCount", 0}, {"MaxCount", 1}};
+    Json const decline = {{"Type", "ChooseEffect"}, {"TargetIds", Json::array()}};
+    Json const choose = {{"Type", "ChooseEffect"}, {"TargetId", 97}};
+    Check(greedy.Rank(observed, std::array{decline, choose}).front() == 0,
+          "Decline a countdown effect on a ready monster");
+    own["FieldSlots"][0]["AttackCounter"] = 2;
+    Check(greedy.Rank(observed, std::array{decline, choose}).front() == 1,
+          "Use an optional effect when countdown acceleration helps");
+
+    observed.State["Phase"] = "RaidResponse";
+    auto const responding = own["Hand"][2].at("Id").get<int>();
+    observed.State["Attacks"] = Json::array({{{"AttackerId", 98}, {"BlockerId", 0}}});
+    Json const pass = {{"Type", "PassRaidResponse"}};
+    Json const useless = {{"Type", "RespondWithRaidTactic"}, {"CardId", responding},
+        {"TargetId", 100}, {"Costs", {own["Hand"][4].at("Id")}}};
+    Check(greedy.Rank(observed, std::array{useless, pass}).front() == 1,
+          "Pass should outrank a paid response with no estimated benefit");
+}
+
+void GreedyReplay(YakouPrototype const& catalog, Decks const& decks)
+{
+    UtilityEvaluator const evaluator(catalog.Cards.at("Cards"));
+    MatchSettings const settings;
+    auto run = [&]
+    {
+        GreedyAgent greedy(evaluator);
+        RandomAgent random(71);
+        return RunMatch(catalog, decks, settings, {&greedy, &random});
+    };
+    auto const first = run();
+    auto const second = run();
+    Check(first.at("winner").get<int>() != 0 && first.at("replayVerified") == true &&
+        first.at("commandRejections") == 0 && first.at("commandLog") == second.at("commandLog") &&
+        first.at("finalStateHash") == second.at("finalStateHash"),
+        "Greedy must preserve authority, deterministic command order and replay");
 }
 
 void MainAndCombat(YakouPrototype const& proto, Decks const& decks)
@@ -638,6 +762,9 @@ int main()
         auto const decks01 = ShuffledDecks(alpha01, {"YakouAlphaGrave", "YakouAlphaGuard"}, 19);
         auto const decks02 = ShuffledDecks(alpha02, {"Alpha02Onmyoryo", "Alpha02BloodOni"}, 21);
         ObservationPrivacy(alpha01, decks01);
+        UtilityRules(alpha01, decks01);
+        GreedyReplay(alpha01, decks01);
+        GreedyReplay(alpha02, decks02);
         MainAndCombat(alpha01, decks01);
         PrivateChoiceAndProbe(alpha02, decks02);
         OptionalNecromancy(alpha01, decks01);

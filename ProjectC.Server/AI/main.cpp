@@ -1,5 +1,6 @@
 #include "CardCatalog.hpp"
 #include "YakouHeadless.hpp"
+#include "YakouUtility.hpp"
 #include "YakouPrototype.hpp"
 
 #include <algorithm>
@@ -28,6 +29,8 @@ struct Options
     std::filesystem::path Output;
     std::filesystem::path Replay;
     MatchSettings Match;
+    std::array<std::string, 2> Agents{"random", "random"};
+    std::size_t Explain = 0;
     std::size_t Games = 1;
 };
 
@@ -61,6 +64,23 @@ Options Parse(int argc, char* argv[])
         else if (flag == "--deck1" || flag == "--deck2")
         {
             options.DeckIds[flag == "--deck1" ? 0 : 1] = value;
+        }
+        else if (flag == "--agent1" || flag == "--agent2")
+        {
+            if (value != "random" && value != "greedy")
+            {
+                throw std::invalid_argument("Agent must be random or greedy");
+            }
+            options.Agents[flag == "--agent1" ? 0 : 1] = value;
+        }
+        else if (flag == "--explain")
+        {
+            constexpr std::size_t MaxDiagnosticDecisions = 32;
+            options.Explain = Number<std::size_t>(value);
+            if (options.Explain > MaxDiagnosticDecisions)
+            {
+                throw std::invalid_argument("At most 32 decisions can be explained per seat and match");
+            }
         }
         else if (flag == "--game-seed")
         {
@@ -120,6 +140,7 @@ Options Parse(int argc, char* argv[])
             deck = options.Profile == "alpha02" ? "Alpha02Onmyoryo" : "YakouAlphaGrave";
         }
     }
+    options.Match.DiagnosticDecisions = options.Explain;
     return options;
 }
 
@@ -158,6 +179,7 @@ bool Run(Options const& options)
 {
     auto const catalog = LoadProfile(options.Data, options.Profile);
     auto decks = ShuffledDecks(catalog, options.DeckIds, options.Match.GameSeed);
+    UtilityEvaluator const evaluator(catalog.Cards.at("Cards"));
     // A new directory prevents accidental overwrite of a previous reproduction.
     if (!std::filesystem::create_directory(options.Output))
     {
@@ -191,7 +213,16 @@ bool Run(Options const& options)
         std::mt19937_64 seeds(settings.AgentSeed);
         RandomAgent first(seeds());
         RandomAgent second(seeds());
-        auto result = RunMatch(catalog, decks, settings, {&first, &second});
+        GreedyAgent firstGreedy(evaluator, options.Explain);
+        GreedyAgent secondGreedy(evaluator, options.Explain);
+        Agent* const firstAgent = options.Agents[0] == "greedy" ? static_cast<Agent*>(&firstGreedy) : &first;
+        Agent* const secondAgent = options.Agents[1] == "greedy" ? static_cast<Agent*>(&secondGreedy) : &second;
+        auto result = RunMatch(catalog, decks, settings, {firstAgent, secondAgent});
+        result["agents"] = options.Agents;
+        if (options.Explain > 0)
+        {
+            result["greedyRankDiagnostics"] = {firstGreedy.Diagnostics(), secondGreedy.Diagnostics()};
+        }
         result["profile"] = options.Profile;
         result["deckIds"] = options.DeckIds;
         auto const reason = result.at("reason").get<std::string>();
@@ -235,7 +266,7 @@ bool Run(Options const& options)
     auto const decisions = TimingSummary(decisionTimes);
     constexpr double MicrosecondsPerSecond = 1'000'000.;
     double const seconds = time / MicrosecondsPerSecond;
-    Json const summary = {{"profile", options.Profile}, {"deckIds", options.DeckIds},
+    Json const summary = {{"profile", options.Profile}, {"deckIds", options.DeckIds}, {"agents", options.Agents},
         {"gameSeed", options.Match.GameSeed}, {"agentSeed", options.Match.AgentSeed},
         {"firstPlayer", options.Match.FirstPlayer}, {"maxTurns", options.Match.MaxTurns},
         {"maxCommands", options.Match.MaxCommands}, {"games", options.Games}, {"finished", finished},
@@ -258,6 +289,7 @@ int main(int argc, char* argv[])
         if (argc == 2 && std::string_view(argv[1]) == "--help")
         {
             std::cout << "ProjectCYakouHeadless --profile alpha01|alpha02 --deck1 ID --deck2 ID\n"
+                "  --agent1 random|greedy --agent2 random|greedy --explain N\n"
                 "  --game-seed N --agent-seed N --first-player 1|2 --games N\n"
                 "  --max-turns N --max-commands N --data DIRECTORY --output NEW_DIRECTORY\n"
                 "  --replay MATCH_JSON [--data DIRECTORY]\n";

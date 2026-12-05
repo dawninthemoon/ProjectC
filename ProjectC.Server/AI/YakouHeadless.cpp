@@ -102,6 +102,17 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
     {
         result["timingUs"][stage] = Json::array();
     }
+    result["seatDecisionUs"] = Json::array();
+    for (int seat : {1, 2})
+    {
+        result["seatDecisionUs"].push_back({{"seat", seat}, {"rank", Json::array()},
+            {"probe", Json::array()}, {"full", Json::array()}});
+    }
+    std::array<std::size_t, 2> diagnostics{};
+    if (settings.DiagnosticDecisions > 0)
+    {
+        result["rankedDispatches"] = Json::array();
+    }
     auto sample = [&](char const* stage, Clock::duration duration)
     {
         result["timingUs"][stage].push_back(Microseconds(duration));
@@ -166,6 +177,8 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
                     auto const order = agents[index]->Rank(observation, proposals);
                     auto const ranked = Clock::now();
                     sample("agentRank", ranked - rankStart);
+                    auto& seatSamples = result["seatDecisionUs"][index];
+                    seatSamples["rank"].push_back(Microseconds(ranked - rankStart));
                     result["decisionUs"].push_back(Microseconds((generated - begin) + (ranked - rankStart)));
                     if (!ValidOrder(order, proposals.size()))
                     {
@@ -175,6 +188,8 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
                     // Never return probe outcomes or authoritative hashes to the
                     // agent. The first approved entry in a uniform permutation
                     // is uniform over the approved subset.
+                    auto const probeStart = Clock::now();
+                    std::size_t approvedRank = 0;
                     for (auto selected : order)
                     {
                         std::string rejection;
@@ -187,9 +202,21 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
                             command = proposals[selected];
                             break;
                         }
+                        ++approvedRank;
                         result["probeRejections"] = result.at("probeRejections").get<int>() + 1;
                         result["lastRejectedProbe"] = {{"seat", actor}, {"command", proposals[selected]},
                             {"reason", rejection}};
+                    }
+                    auto const probeEnd = Clock::now();
+                    sample("probeDecision", probeEnd - probeStart);
+                    sample("fullDecision", probeEnd - begin);
+                    seatSamples["probe"].push_back(Microseconds(probeEnd - probeStart));
+                    seatSamples["full"].push_back(Microseconds(probeEnd - begin));
+                    if (diagnostics[index] < settings.DiagnosticDecisions)
+                    {
+                        result["rankedDispatches"].push_back({{"seat", actor}, {"decision", diagnostics[index]++},
+                            {"auditIndex", session.Audit().size()}, {"approvedRank", command.is_null()
+                                ? Json(nullptr) : Json(approvedRank)}, {"proposal", command}});
                     }
                     if (command.is_null())
                     {
@@ -230,6 +257,21 @@ Json RunMatch(Network::YakouPrototype const& catalog, Decks const& decks, MatchS
         }
         result["winner"] = match.WinnerPlayer();
         result["turn"] = match.TurnNumber();
+        result["finalBoard"] = Json::array();
+        for (int seat : {1, 2})
+        {
+            auto const& player = match.Player(seat);
+            Json field = Json::array();
+            for (auto const& unit : player.Field)
+            {
+                if (unit)
+                {
+                    field.push_back({{"definitionId", unit->DefinitionId}, {"attack", unit->Attack()},
+                                     {"hp", unit->Hp()}, {"countdown", unit->Countdown}});
+                }
+            }
+            result["finalBoard"].push_back({{"life", player.Life}, {"field", std::move(field)}});
+        }
         result["commands"] = session.Sequence();
         result["finalStateHash"] = match.ServerStateHash();
         for (auto const& attempt : session.Audit())
