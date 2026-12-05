@@ -1,5 +1,6 @@
 #include "CardCatalog.hpp"
 #include "YakouAi.hpp"
+#include "YakouBeam.hpp"
 #include "YakouCommandGateway.hpp"
 #include "YakouHeadless.hpp"
 #include "YakouUtility.hpp"
@@ -218,6 +219,250 @@ void UtilityRules(YakouPrototype const& catalog, Decks const& decks)
         {"TargetId", 100}, {"Costs", {own["Hand"][4].at("Id")}}};
     Check(greedy.Rank(observed, std::array{useless, pass}).front() == 1,
           "Pass should outrank a paid response with no estimated benefit");
+}
+
+void BeamCombo(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto const opening = WithOpening({2001, 2005, 2002, 2007, 2008, 2003, 2004}, decks[0]);
+    auto prepare = [&]
+    {
+        YakouSession session(catalog, 1, {opening, decks[1]}, 41);
+        session.Bind(1, "one");
+        session.Bind(2, "two");
+        Apply(session, 1, {{"Type", "StartTurn"}});
+        Apply(session, 1, {{"Type", "Summon"}, {"CardId", 1}, {"Method", "Normal"}, {"Materials", Json::array()}, {"Slot", 0}});
+        Apply(session, 1, {{"Type", "Summon"}, {"CardId", 2}, {"Method", "Discard"}, {"Materials", {5}}, {"Slot", 1}});
+        Apply(session, 1, {{"Type", "Summon"}, {"CardId", 3}, {"Method", "Necromancy"}, {"Materials", {6}}, {"Slot", 2}});
+        return session;
+    };
+    auto actual = prepare();
+    auto comparison = prepare();
+    auto const publicView = actual.Snapshot("one");
+    auto const view = PlayerObservation{1, actual.Snapshot("one", false, true)};
+    auto const& owner = view.State.at("Players")[0];
+    Check(owner.at("Graveyard").size() == 2 && owner.at("HandCount") == 1 &&
+          view.State.at("PendingSelection").at("Candidates").size() == 2, "Combo needs two eligible materials and one optional choice");
+    Check(!publicView.at("Players")[0].contains("PlanningEffectUses") &&
+          !view.State.at("Players")[1].contains("PlanningEffectUses") &&
+          !view.State.at("Players")[1].at("FieldSlots")[0].is_object(),
+          "Planning supplement must be opt-in and seat scoped");
+
+    UtilityEvaluator const evaluator(catalog.Cards.at("Cards"));
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    LegalActionProvider const provider(catalog);
+    GreedyAgent greedy(evaluator);
+    BeamSettings settings{8, 3, 24, 80};
+    BeamSearchAgent beam(model, evaluator, settings, 1);
+    BeamSearchAgent shallow(model, evaluator, {8, 1, 24, 80});
+    BeamSearchAgent limited(model, evaluator, {8, 3, 0, 0});
+    BeamSearchAgent budget(model, evaluator, {2, 3, 1, 1});
+    auto const proposals = provider.Propose(view);
+    auto const greedyOrder = greedy.Rank(view, proposals);
+    auto const beamOrder = beam.Rank(view, proposals);
+    Check(shallow.Rank(view, proposals) == greedyOrder && limited.Rank(view, proposals) == greedyOrder,
+          "Depth one and disabled expansion must rank exactly like Greedy");
+    Check(budget.Rank(view, proposals) == greedyOrder && budget.LastDecision().ExhaustedBudget &&
+          budget.LastDecision().Evaluated == 1 && budget.LastDecision().Expanded == 0,
+          "Node and evaluation budgets must preserve the fallback order");
+    Check(beamOrder.front() != greedyOrder.front() &&
+          proposals[beamOrder.front()].at("TargetIds").empty() &&
+          !proposals[greedyOrder.front()].at("TargetIds").empty(),
+          "Beam must preserve both grave materials by declining the attractive salvage");
+    Check(beam.Rank(view, proposals) == beamOrder && beam.LastDecision().ReachedDepth >= 2 &&
+          beam.LastDecision().Evaluated <= settings.MaxEvaluations && beam.LastDecision().Expanded <= settings.MaxExpanded,
+          "Beam order and node counts must be deterministic and bounded");
+
+    auto const root = model.Root(view);
+    auto const step = model.Apply(root, proposals[beamOrder.front()]);
+    auto const followups = model.Candidates(step, 20);
+    Check(followups.size() == 1 && followups.front().at("CardId") == 4 &&
+          followups.front().at("Method") == "Necromancy", "Decline must unlock the two-material summon");
+    auto const falseStart = model.Apply(root, followups.front());
+    Check(falseStart.Boundary == SearchBoundary::Invalid, "Pending effect must block main-phase actions");
+    auto const after = model.Apply(step, followups.front());
+    auto const simulatedOwner = after.View.State.at("Players")[0];
+    Check(after.Boundary == SearchBoundary::Open && simulatedOwner.at("Hand").empty() &&
+          simulatedOwner.at("Graveyard").empty() && model.Candidates(after, 20).empty() &&
+          model.Apply(after, followups.front()).Boundary == SearchBoundary::Invalid,
+          "Projected summon must consume the card, slot and both grave materials exactly once");
+    Check(root.View.State.at("PendingSelection") == view.State.at("PendingSelection") && owner.at("Graveyard").size() == 2,
+          "Model application must not mutate the original observation");
+
+    Apply(actual, 1, proposals[beamOrder.front()]);
+    Apply(actual, 1, followups.front());
+    Apply(comparison, 1, proposals[greedyOrder.front()]);
+    auto const observed = PlayerObservation{1, actual.Snapshot("one", false, true)};
+    auto const finalOwner = observed.State.at("Players")[0];
+    for (auto const* key : {"HandCount", "Ki", "NormalSummonsUsed", "ManifestationsUsed"})
+    {
+        Check(finalOwner.at(key) == simulatedOwner.at(key), "Projected scalar differs from gateway outcome");
+    }
+    for (auto const* key : {"Hand", "Graveyard", "Exile", "FieldSlots"})
+    {
+        auto const& real = finalOwner.at(key);
+        auto const& predicted = simulatedOwner.at(key);
+        Check(real.size() == predicted.size(), "Projected zone size differs from gateway outcome");
+        for (std::size_t i = 0; i < real.size(); ++i)
+        {
+            Check(real[i].is_null() == predicted[i].is_null() &&
+                  (real[i].is_null() || real[i].at("Id") == predicted[i].at("Id")),
+                  "Projected zone identity differs from gateway outcome");
+        }
+    }
+    auto const greedyView = Observe(comparison, 1);
+    auto const available = provider.Propose(greedyView);
+    Check(std::none_of(available.begin(), available.end(), [](Json const& action)
+          { return action.at("Type") == "Summon" && action.at("CardId") == 4; }) &&
+          evaluator.Evaluate(observed).Total() > evaluator.Evaluate(greedyView).Total() &&
+          actual.VerifyReplay() && comparison.VerifyReplay(), "Gateway and replay must confirm the planned strategic tradeoff");
+
+    auto const raid = model.Apply(after, {{"Type", "BeginRaid"}});
+    Check(raid.Boundary == SearchBoundary::OtherDecision && model.Candidates(raid, 20).empty(),
+          "Starting the raid must hand control to the opponent without assuming an answer");
+}
+
+void ForwardTransitions(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto const opening = WithOpening({2001, 2003, 2005, 2008, 2002, 2004, 2006}, decks[0]);
+    YakouSession session(catalog, 1, {opening, decks[1]}, 53);
+    session.Bind(1, "one");
+    session.Bind(2, "two");
+    Apply(session, 1, {{"Type", "StartTurn"}});
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    auto root = [&] { return model.Root({1, session.Snapshot("one", false, true)}); };
+    auto const openingState = root();
+    Json const quietNormal = {{"Type", "Summon"}, {"CardId", 5}, {"Method", "Normal"},
+        {"Materials", Json::array()}, {"Slot", 0}};
+    auto const afterNormal = model.Apply(openingState, quietNormal);
+    Check(afterNormal.Boundary == SearchBoundary::Open &&
+          afterNormal.View.State.at("Players")[0].at("NormalSummonsUsed") == 1,
+          "A costless normal summon must update the turn allowance");
+    auto const followups = model.Candidates(afterNormal, 64);
+    Check(std::none_of(followups.begin(), followups.end(), [](Json const& action)
+          { return action.at("Type") == "Summon" && action.at("Method") == "Normal"; }),
+          "Regenerated candidates must not spend the normal-summon allowance twice");
+    auto duplicate = quietNormal;
+    duplicate["CardId"] = 1;
+    duplicate["Slot"] = 1;
+    Check(model.Apply(afterNormal, duplicate).Boundary == SearchBoundary::Invalid,
+          "A repeated normal summon must be rejected by the forward model");
+    auto const recoveredDevour = std::find_if(followups.begin(), followups.end(), [](Json const& action)
+        { return action.at("Type") == "Summon" && action.at("Method") == "Devour" && action.at("Materials") == Json::array({5}); });
+    Check(recoveredDevour != followups.end() &&
+          model.Apply(afterNormal, *recoveredDevour).Boundary == SearchBoundary::HiddenInformation,
+          "A new Devour material should be generated, then the hidden mill should end the path");
+
+    Json const mill = {{"Type", "Summon"}, {"CardId", 1}, {"Method", "Normal"}, {"Materials", Json::array()}, {"Slot", 0}};
+    Check(model.Apply(openingState, mill).Boundary == SearchBoundary::HiddenInformation,
+          "Forward model must not invent the milled deck identities");
+    Apply(session, 1, mill);
+    Apply(session, 1, {{"Type", "Summon"}, {"CardId", 3}, {"Method", "Discard"}, {"Materials", {4}}, {"Slot", 1}});
+    Json const necromancy = {{"Type", "Summon"}, {"CardId", 2}, {"Method", "Necromancy"},
+        {"Materials", {6, 7}}, {"Slot", 2}};
+    auto const beforeSummon = root();
+    auto wrongSlot = necromancy;
+    wrongSlot["Slot"] = 0;
+    Check(model.Apply(beforeSummon, wrongSlot).Boundary == SearchBoundary::Invalid,
+          "A non-Devour summon cannot reuse an occupied slot");
+    auto const summoned = model.Apply(beforeSummon, necromancy);
+    Apply(session, 1, necromancy);
+    auto const withEffect = model.Candidates(summoned, 20);
+    Check(withEffect.size() >= 2 && withEffect.front().at("Type") == "ChooseEffect",
+          "A summon-created optional effect must preempt further main actions");
+    auto const resolved = model.Apply(summoned, withEffect.front());
+    Apply(session, 1, withEffect.front());
+    auto const actions = model.Candidates(resolved, 20);
+    auto const manifest = std::find_if(actions.begin(), actions.end(), [](Json const& command)
+        { return command.at("Type") == "Manifest" && command.at("CardId") == 2 && command.at("DefinitionId") == 2101; });
+    Check(manifest != actions.end(), "A newly summoned 2003 must expose its eligible manifestation");
+    auto const manifested = model.Apply(resolved, *manifest);
+    Apply(session, 1, *manifest);
+    auto const forecast = manifested.View.State.at("Players")[0];
+    auto const actual = session.Snapshot("one", false, true).at("Players")[0];
+    Check(forecast.at("Ki") == actual.at("Ki") &&
+          forecast.at("ManifestationsUsed") == actual.at("ManifestationsUsed") &&
+          forecast.at("FieldSlots")[2].at("DefinitionId") == actual.at("FieldSlots")[2].at("DefinitionId") &&
+          forecast.at("FieldSlots")[2].at("AttackCounter") == actual.at("FieldSlots")[2].at("AttackCounter") &&
+          session.VerifyReplay(), "Manifest resources, field and countdown must match the authority");
+}
+
+void EmptyOptionalBoundary(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto const opening = WithOpening({4010}, decks[0]);
+    YakouSession session(catalog, 1, {opening, decks[1]}, 73);
+    session.Bind(1, "one");
+    session.Bind(2, "two");
+    Apply(session, 1, {{"Type", "StartTurn"}});
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    auto const root = model.Root({1, session.Snapshot("one", false, true)});
+    Json const summon = {{"Type", "Summon"}, {"CardId", 1}, {"Method", "Normal"}, {"Materials", Json::array()}, {"Slot", 0}};
+    auto const projected = model.Apply(root, summon);
+    Apply(session, 1, summon);
+    auto const choice = session.Snapshot("one").at("PendingSelection");
+    Check(projected.Boundary == SearchBoundary::Unsupported && model.Candidates(projected, 20).empty() &&
+          choice.at("Candidates").empty() && choice.at("MinCount") == 0 && choice.at("MaxCount") == 1,
+          "An empty optional choice may still require acknowledgement, so end the projected path");
+}
+
+void ForwardTriggerAllowance(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto const opening = WithOpening({2001, 2002, 2002, 2009, 2008, 2005, 2005}, decks[0]);
+    YakouSession session(catalog, 1, {opening, decks[1]}, 61);
+    session.Bind(1, "one");
+    session.Bind(2, "two");
+    Apply(session, 1, {{"Type", "StartTurn"}});
+    Apply(session, 1, {{"Type", "Summon"}, {"CardId", 1}, {"Method", "Normal"}, {"Materials", Json::array()}, {"Slot", 0}});
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    auto const root = model.Root({1, session.Snapshot("one", false, true)});
+    Json const first = {{"Type", "Summon"}, {"CardId", 2}, {"Method", "Necromancy"}, {"Materials", {6}}, {"Slot", 1}};
+    Json const use = {{"Type", "ChooseEffect"}, {"TargetId", 1}};
+    Json const decline = {{"Type", "ChooseEffect"}, {"TargetIds", Json::array()}};
+    Json const second = {{"Type", "Summon"}, {"CardId", 3}, {"Method", "Necromancy"}, {"Materials", {7}}, {"Slot", 2}};
+    auto const summoned = model.Apply(root, first);
+    auto const reduced = model.Apply(summoned, use);
+    auto const declined = model.Apply(reduced, decline);
+    auto const final = model.Apply(declined, second);
+    Check(final.Boundary == SearchBoundary::Open &&
+          final.View.State.at("PendingEffectCount") == 0,
+          "An already spent trigger must not recur when another copy is paid");
+    for (auto const* command : {&first, &use, &decline, &second})
+    {
+        Apply(session, 1, *command);
+    }
+    auto const expected = final.View.State.at("Players")[0].at("FieldSlots")[0].at("AttackCounter");
+    auto const actual = session.Snapshot("one", false, true);
+    Check(actual.at("Players")[0].at("FieldSlots")[0].at("AttackCounter") == expected &&
+          actual.at("PendingEffectCount") == 0 && session.VerifyReplay(),
+          "Suppressed trigger and retained summon must match the real server");
+}
+
+void BeamInformationBoundary(YakouPrototype const& catalog, Decks const& decks)
+{
+    auto other = decks;
+    std::swap(other[0][5], other[0][6]);
+    std::swap(other[1][0], other[1][9]);
+    YakouCommandGateway a(catalog, 1, decks, 31);
+    YakouCommandGateway b(catalog, 1, other, 77);
+    Json const start = {{"Type", "StartTurn"}};
+    Check(a.Execute(1, start).at("Accepted") == true && b.Execute(1, start).at("Accepted") == true,
+          "Planning isolation fixture must start");
+    PlayerObservation const one{1, a.Snapshot(1, true)}, two{1, b.Snapshot(1, true)};
+    Check(one.State == two.State && a.Match().ServerStateHash() != b.Match().ServerStateHash(),
+          "Different hidden states must yield the same planning observation");
+    ForwardModel const model(catalog.Cards.at("Cards"));
+    UtilityEvaluator const evaluator(catalog.Cards.at("Cards"));
+    LegalActionProvider const provider(catalog);
+    BeamSearchAgent left(model, evaluator), right(model, evaluator);
+    auto const proposals = provider.Propose(one);
+    Check(left.Rank(one, proposals) == right.Rank(two, provider.Propose(two)) &&
+          left.Statistics() == right.Statistics(), "Hidden game differences must not affect beam order or expansion");
+    auto const root = model.Root(one);
+    Check(model.Apply(root, {{"Type", "Redraw"}, {"Cards", Json::array()}}).Boundary == SearchBoundary::HiddenInformation,
+          "Unknown redraw must be a boundary");
+    auto response = one;
+    response.State["Phase"] = "SpellResponse";
+    response.State["PriorityPlayerId"] = 2;
+    Check(model.Root(response).Boundary == SearchBoundary::OtherDecision, "Opponent priority cannot be searched");
 }
 
 void GreedyReplay(YakouPrototype const& catalog, Decks const& decks)
@@ -763,6 +1008,14 @@ int main()
         auto const decks02 = ShuffledDecks(alpha02, {"Alpha02Onmyoryo", "Alpha02BloodOni"}, 21);
         ObservationPrivacy(alpha01, decks01);
         UtilityRules(alpha01, decks01);
+        BeamCombo(alpha01, decks01);
+        BeamCombo(alpha02, decks02);
+        BeamInformationBoundary(alpha01, decks01);
+        ForwardTransitions(alpha01, decks01);
+        ForwardTransitions(alpha02, decks02);
+        ForwardTriggerAllowance(alpha01, decks01);
+        ForwardTriggerAllowance(alpha02, decks02);
+        EmptyOptionalBoundary(alpha01, decks01);
         GreedyReplay(alpha01, decks01);
         GreedyReplay(alpha02, decks02);
         MainAndCombat(alpha01, decks01);

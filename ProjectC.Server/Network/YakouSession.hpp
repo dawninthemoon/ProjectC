@@ -24,7 +24,8 @@ public:
     [[nodiscard]] Json Dispatch(std::string const& connectionKey,
                                 std::string const& requestId, Json const& command,
                                 YakouCommandTiming* timing = nullptr);
-    [[nodiscard]] Json Snapshot(std::string const& connectionKey, bool includeBattleEvents = false) const;
+    [[nodiscard]] Json Snapshot(std::string const& connectionKey, bool includeBattleEvents = false,
+                                bool includePlanning = false) const;
 
     [[nodiscard]] YakouMatch const& Match() const { return gateway_.Match(); }
     [[nodiscard]] std::uint64_t Sequence() const { return sequence_; }

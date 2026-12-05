@@ -232,11 +232,11 @@ YakouCommandGateway::YakouCommandGateway(
 {
 }
 
-Json YakouCommandGateway::Snapshot(int authenticatedPlayer) const
+Json YakouCommandGateway::Snapshot(int authenticatedPlayer, bool includePlanning) const
 {
     if (authenticatedPlayer != 1 && authenticatedPlayer != 2)
         throw std::invalid_argument("Invalid authenticated seat");
-    return match_.ViewerSnapshot(authenticatedPlayer);
+    return match_.ViewerSnapshot(authenticatedPlayer, includePlanning);
 }
 
 Json YakouCommandGateway::Execute(int authenticatedPlayer, Json const& command, YakouCommandTiming* timing)
