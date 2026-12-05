@@ -118,3 +118,58 @@ Each of the 15 formerly stalled seeds also ran individually before the sweep. Al
 | Alpha 02 | Guard vs Onmyoryo | 20900–20999 | 100 |
 
 Each row uses starter 1 for the first 50 games and starter 2 for the next 50. Agent seed equals game seed plus 30,000. Individual records include the original bench timing fields and remain private because they contain deck order, unrevealed cards and command histories. These runs sample the RandomAgent's bounded candidate policy and the listed deck pairs.
+
+## Phase 2 held-out comparison
+
+Evaluator implementation `6766af0`. Development used seeds 31000–31114 for 40 mixed games. Greedy won 37/40 both before and after the reviewed estimator corrections. The review corrected Devour HP projection, already paid material in salvage estimates, paired public damage, and all-assigned-blocker shields. It also bypassed scoring when only one candidate exists and diagnostics are off. The primary weights stayed fixed. Four additional Greedy mirrors at seed 31900 finished and verified in the final development run.
+
+The held-out run used Apple M4, 16 GB, macOS 15.8.1, CMake Release and four workers. For each matrix row, run 21 consecutive seeds from the listed seed and then 21 from seed + 30 with the other starter. Each seed and starter uses the same deck ordering and agent seeds across Greedy/Random, Random/Greedy and Random/Random. Agent seed equals game seed + 20,000, with a 100-turn and 1,000-command limit. This gives 336 matched seed/starter/deck groups, 672 mixed matches and 336 Random control matches. No held-out seeds were used to tune the evaluator.
+
+| Profile | Seat 1 vs seat 2 | Starter-1 seed | Greedy wins in 84 mixed games |
+| --- | --- | ---: | ---: |
+| Alpha 01 | Grave vs Grave | 70000 | 83 |
+| Alpha 01 | Grave vs Raid | 70100 | 84 |
+| Alpha 01 | Raid vs Guard | 70200 | 84 |
+| Alpha 01 | Guard vs Guard | 70300 | 84 |
+| Alpha 02 | Onmyoryo vs Onmyoryo | 70400 | 78 |
+| Alpha 02 | BloodOni vs BloodOni | 70500 | 69 |
+| Alpha 02 | Onmyoryo vs BloodOni | 70600 | 63 |
+| Alpha 02 | BloodOni vs Grave | 70700 | 72 |
+
+Greedy won **617/672 (91.82%)**, with 335/336 in Alpha 01 and 282/336 in Alpha 02. It won 308/336 as starter and 309/336 going second. By seat it won 300/336 on seat 1 and 317/336 on seat 2. A 10,000-resample percentile bootstrap (seed 7427) resampled each pair of policy assignments together within each deck/profile/starter stratum, giving a 95% interval of **90.03–93.60%** for this matrix.
+
+| Profile | Deck of substituted seat | Random control wins | Greedy wins | Games per policy |
+| --- | --- | ---: | ---: | ---: |
+| Alpha 01 | Grave | 58 | 125 | 126 |
+| Alpha 01 | Guard | 63 | 126 | 126 |
+| Alpha 01 | Raid | 47 | 84 | 84 |
+| Alpha 02 | BloodOni | 112 | 146 | 168 |
+| Alpha 02 | Onmyoryo | 48 | 100 | 126 |
+| Alpha 02 | Grave | 8 | 36 | 42 |
+
+The two seats of each Random control contribute separately to the table so each substituted deck/seat is compared against its matched control. In the Alpha 02 Onmyoryo vs BloodOni cross match, Greedy Onmyoryo won 22/42, versus the matched Random Onmyoryo's 6/42. Greedy BloodOni won 41/42 compared with its Random counterpart's 36/42. The weaker Onmyoryo direction leaves room for better damage/response timing in this matchup.
+
+| Run | Normal finishes | Deck exhaustion | Other winner | Average ending turn | Probe rejects | Dispatch rejects | Verified replays |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Mixed | 672/672 | 451 | 221 | 25.36 | 3,397 | 0 | 672/672 |
+| Random control | 336/336 | 246 | 90 | 25.05 | 2,482 | 0 | 336/336 |
+
+In mixed games the average ending life and living field count were **17.50 and 3.52** for Greedy and **9.25 and 2.75** for Random. The Random controls averaged **12.08 and 3.38** over both seats. Deck exhaustion decided most mixed games, so the win rate combines resource/clock management and combat outcomes.
+
+| Mixed-game decision stage | Greedy mean / P95 µs | Random mean / P95 µs |
+| --- | ---: | ---: |
+| Rank all candidates for the decision | 14.669 / 61.750 | 0.092 / 0.292 |
+| Probe until an action is approved | 22.682 / 72.916 | 26.299 / 78.458 |
+| Candidate generation + rank + probes | 42.092 / 131.416 | 30.769 / 87.292 |
+
+Samples cover 55,205 Greedy and 59,862 Random ranked decisions in mixed games. Forced automatic queue steps are excluded. Full decision excludes snapshot projection and actual dispatch. The mixed seats visit different positions, so this is observed policy cost rather than a same-proposal microbenchmark. Probes include all attempts for a decision, including rejections. Candidate ranking was slower for Greedy, while the measured probe stage was shorter.
+
+Example reproduction for the first policy assignment of the first stratum:
+
+```sh
+ProjectCYakouHeadless --profile alpha01 --deck1 YakouAlphaGrave --deck2 YakouAlphaGrave \
+  --agent1 greedy --agent2 random --first-player 1 --game-seed 70000 --agent-seed 90000 \
+  --games 21 --max-turns 100 --max-commands 1000 --output fresh-local-result-dir
+```
+
+Chronological Random command logs and final hashes were also checked directly against the Phase 1 output for seeds 100 (Alpha 01) and 200 (Alpha 02). Raw per-match records stay private.

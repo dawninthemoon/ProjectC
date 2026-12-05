@@ -15,11 +15,12 @@ struct MatchSettings
     int FirstPlayer = 1;
     int MaxTurns = 100;
     std::size_t MaxCommands = 1000;
+    std::size_t DiagnosticDecisions = 0;
 };
 
 inline constexpr std::array TimingStages{
     "candidateGeneration", "agentRank", "probeCopy", "probeApply",
-    "commandCopy", "commandApply", "sessionDispatch",
+    "commandCopy", "commandApply", "sessionDispatch", "probeDecision", "fullDecision",
 };
 
 using Decks = std::array<std::vector<int>, 2>;
