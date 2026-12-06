@@ -1,0 +1,1 @@
+{"name":"ProjectC.Client.EditModeTests","references":["ProjectC.Client.Runtime","Unity.ugui","Unity.TextMeshPro"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"],"autoReferenced":false,"overrideReferences":true,"precompiledReferences":["nunit.framework.dll","Newtonsoft.Json.dll"]}

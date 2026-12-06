@@ -9,7 +9,10 @@ namespace ProjectC.Client
     {
         [SerializeField] private BattleFontPalette _palette;
         [SerializeField] private BattleFontRole _role = BattleFontRole.Hud;
+        [SerializeField] private bool _keepAuthoredRole;
         [SerializeField] private bool _useAuthoredColor;
+        [SerializeField, Range(0, .35f)] private float _faceDilation;
+        [SerializeField] private float _authoredMaxSize;
         [SerializeField] private bool _useAuthoredWeight;
         [SerializeField] private Color _authoredColor = Color.white;
         [SerializeField] private bool _useKoreanGlyphFallback;
@@ -33,7 +36,7 @@ namespace ProjectC.Client
                 return;
             }
             var view = label.GetComponent<LocalizedBattleFont>() ?? label.gameObject.AddComponent<LocalizedBattleFont>();
-            view.Configure(role, view._palette != null ? view._palette : DefaultPalette());
+            view.Configure(view._keepAuthoredRole ? view._role : role, view._palette != null ? view._palette : DefaultPalette());
         }
 
         public void Configure(BattleFontRole role, BattleFontPalette palette)
@@ -100,13 +103,20 @@ namespace ProjectC.Client
             {
                 _label.fontStyle &= ~FontStyles.Bold;
             }
+            if (_authoredMaxSize > 0 && _label.enableAutoSizing)
+            {
+                float ratio = _role == BattleFontRole.Heading
+                    ? effectiveLanguage == "japanese" ? .94f : effectiveLanguage == "english" ? .86f : 1.06f
+                    : 1;
+                _label.fontSizeMax = _authoredMaxSize * ratio;
+            }
             _label.UpdateMeshPadding();
             _language = effectiveLanguage;
         }
 
         private Material ResolveMaterial(Material source)
         {
-            if (_outlineWidth <= 0)
+            if (_outlineWidth <= 0 && _faceDilation <= 0)
             {
                 return source;
             }
@@ -118,8 +128,10 @@ namespace ProjectC.Client
                 }
                 _outlineSource = source;
                 _outlineMaterial = new Material(source);
-                _outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color(.15f, .09f, .07f));
+                _outlineMaterial.SetColor(ShaderUtilities.ID_OutlineColor, new Color32(17, 16, 25, 255));
                 _outlineMaterial.SetFloat(ShaderUtilities.ID_OutlineWidth, _outlineWidth);
+                _outlineMaterial.SetFloat(ShaderUtilities.ID_FaceDilate, _faceDilation);
+                _outlineMaterial.SetFloat(ShaderUtilities.ID_OutlineSoftness, 0);
                 _outlineMaterial.EnableKeyword(ShaderUtilities.Keyword_Outline);
             }
             return _outlineMaterial;

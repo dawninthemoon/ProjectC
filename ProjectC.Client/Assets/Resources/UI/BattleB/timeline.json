@@ -1,0 +1,181 @@
+{
+  "schema": "projectc.ink-summon.v1",
+  "durationMs": 650,
+  "travelMs": 200,
+  "effectMs": 450,
+  "frameStartsMs": [
+    0,
+    17,
+    34,
+    58,
+    82,
+    106,
+    130,
+    154,
+    178,
+    204,
+    230,
+    256,
+    290,
+    325,
+    360,
+    405
+  ],
+  "frameEndMs": 450,
+  "atlasGrid": [
+    4,
+    4
+  ],
+  "frameSize": [
+    384,
+    384
+  ],
+  "coverSize": [
+    192,
+    224
+  ],
+  "pivot": [
+    0.5,
+    0.5
+  ],
+  "effectSizeCardHeight": 1.96,
+  "composite": "straight alpha; no bloom/additive",
+  "layers": [
+    "back",
+    "liveCard",
+    "cover",
+    "front",
+    "HUD"
+  ],
+  "source": "AI-generated original 16 frame art; no external VFX assets",
+  "frames": [
+    {
+      "index": 0,
+      "startMs": 0,
+      "endMs": 17,
+      "back": "vfx/back/00.png",
+      "front": "vfx/front/00.png",
+      "cover": "vfx/cover/00.png"
+    },
+    {
+      "index": 1,
+      "startMs": 17,
+      "endMs": 34,
+      "back": "vfx/back/01.png",
+      "front": "vfx/front/01.png",
+      "cover": "vfx/cover/01.png"
+    },
+    {
+      "index": 2,
+      "startMs": 34,
+      "endMs": 58,
+      "back": "vfx/back/02.png",
+      "front": "vfx/front/02.png",
+      "cover": "vfx/cover/02.png"
+    },
+    {
+      "index": 3,
+      "startMs": 58,
+      "endMs": 82,
+      "back": "vfx/back/03.png",
+      "front": "vfx/front/03.png",
+      "cover": "vfx/cover/03.png"
+    },
+    {
+      "index": 4,
+      "startMs": 82,
+      "endMs": 106,
+      "back": "vfx/back/04.png",
+      "front": "vfx/front/04.png",
+      "cover": "vfx/cover/04.png"
+    },
+    {
+      "index": 5,
+      "startMs": 106,
+      "endMs": 130,
+      "back": "vfx/back/05.png",
+      "front": "vfx/front/05.png",
+      "cover": "vfx/cover/05.png"
+    },
+    {
+      "index": 6,
+      "startMs": 130,
+      "endMs": 154,
+      "back": "vfx/back/06.png",
+      "front": "vfx/front/06.png",
+      "cover": "vfx/cover/06.png"
+    },
+    {
+      "index": 7,
+      "startMs": 154,
+      "endMs": 178,
+      "back": "vfx/back/07.png",
+      "front": "vfx/front/07.png",
+      "cover": "vfx/cover/07.png"
+    },
+    {
+      "index": 8,
+      "startMs": 178,
+      "endMs": 204,
+      "back": "vfx/back/08.png",
+      "front": "vfx/front/08.png",
+      "cover": "vfx/cover/08.png"
+    },
+    {
+      "index": 9,
+      "startMs": 204,
+      "endMs": 230,
+      "back": "vfx/back/09.png",
+      "front": "vfx/front/09.png",
+      "cover": "vfx/cover/09.png"
+    },
+    {
+      "index": 10,
+      "startMs": 230,
+      "endMs": 256,
+      "back": "vfx/back/10.png",
+      "front": "vfx/front/10.png",
+      "cover": "vfx/cover/10.png"
+    },
+    {
+      "index": 11,
+      "startMs": 256,
+      "endMs": 290,
+      "back": "vfx/back/11.png",
+      "front": "vfx/front/11.png",
+      "cover": "vfx/cover/11.png"
+    },
+    {
+      "index": 12,
+      "startMs": 290,
+      "endMs": 325,
+      "back": "vfx/back/12.png",
+      "front": "vfx/front/12.png",
+      "cover": "vfx/cover/12.png"
+    },
+    {
+      "index": 13,
+      "startMs": 325,
+      "endMs": 360,
+      "back": "vfx/back/13.png",
+      "front": "vfx/front/13.png",
+      "cover": "vfx/cover/13.png"
+    },
+    {
+      "index": 14,
+      "startMs": 360,
+      "endMs": 405,
+      "back": "vfx/back/14.png",
+      "front": "vfx/front/14.png",
+      "cover": "vfx/cover/14.png"
+    },
+    {
+      "index": 15,
+      "startMs": 405,
+      "endMs": 450,
+      "back": "vfx/back/15.png",
+      "front": "vfx/front/15.png",
+      "cover": "vfx/cover/15.png"
+    }
+  ]
+}

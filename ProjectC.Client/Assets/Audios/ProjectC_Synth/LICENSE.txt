@@ -10,3 +10,12 @@ No attribution is required. No external recordings, samples, paid services or AP
 were used. The Python generator is included for reproducibility.
 
 These are synthesized fantasy cues, not recordings of traditional instruments.
+
+The original stereo themes BattleTheme, LobbyTheme, DeckTheme, VictoryTheme
+and DefeatTheme were composed and synthesized for ProjectC by
+Tools/GenerateBattleMusic.py. They use the same CC0 1.0 dedication.
+The generator uses FFmpeg to encode the original synthesis to Vorbis.
+No theme samples another recording or uses ACE-Step output.
+
+MillTick.wav is the synthesized cue supplied with ProjectC_Chain_Polish_Resources.zip
+(audio/mill_tick.wav). Its source is the project handoff package.

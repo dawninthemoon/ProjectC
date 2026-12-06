@@ -89,11 +89,9 @@ namespace ProjectC.Client
             Destroy(popup, NumberLifetime);
         }
 
-        int turnGeneration;
         private Coroutine _popupRoutine;
         CanvasGroup dim;
         private RectTransform _flightRoot;
-        private Coroutine _turnRoutine;
         private readonly HashSet<CardZoneView> _flightZones = new HashSet<CardZoneView>();
         public int ActiveDraws { get; private set; }
         public int ActiveSummons { get; private set; }
@@ -145,13 +143,11 @@ namespace ProjectC.Client
         public void ResetFeedback()
         {
             BindReferences();
-            ++turnGeneration;
             ++_feedbackGeneration;
             StopMotion();
             StopAllCoroutines();
             _vfx?.ResetEffects();
             _popupRoutine = null;
-            _turnRoutine = null;
             foreach (var zone in _flightZones)
             {
                 if (zone != null)
@@ -166,11 +162,7 @@ namespace ProjectC.Client
 
         public void Turn(bool own, int number)
         {
-            if (_turnRoutine != null)
-            {
-                StopCoroutine(_turnRoutine);
-            }
-            _turnRoutine = StartCoroutine(TurnAnimation(own, number, ++turnGeneration));
+            StartBanner(own ? "your_turn" : "enemy_turn", own);
         }
 
         public void Phase(string name)
@@ -271,24 +263,6 @@ namespace ProjectC.Client
             }
         }
 
-        IEnumerator TurnAnimation(bool own, int number, int generation)
-        {
-            if (generation != turnGeneration)
-            {
-                yield break;
-            }
-            TurnTitle.text = BattleText.Get(own ? "ui.turn.own" : "ui.turn.opponent");
-            TurnSubtitle.text = BattleText.Get("ui.turn.number", number);
-            yield return Flash(
-                TurnGroup,
-                (Settings?.TurnFadeIn ?? .2f)
-                    + (Settings?.TurnHold ?? .7f)
-                    + (Settings?.TurnFadeOut ?? .3f),
-                dim,
-                generation
-            );
-        }
-
         IEnumerator PopupAnimation(string title, string body)
         {
             PopupTitle.text = title;
@@ -375,35 +349,18 @@ namespace ProjectC.Client
             }
         }
 
-        IEnumerator Flash(
-            CanvasGroup group,
-            float duration,
-            CanvasGroup shade = null,
-            int generation = -1
-        )
+        IEnumerator Flash(CanvasGroup group, float duration)
         {
             for (float t = 0; t < duration; t += Time.unscaledDeltaTime)
             {
-                if (generation >= 0 && generation != turnGeneration)
-                {
-                    break;
-                }
                 group.alpha = Mathf.Min(
                     t / (Settings?.TurnFadeIn ?? .2f),
                     1,
                     (duration - t) / (Settings?.TurnFadeOut ?? .3f)
                 );
-                if (shade != null)
-                {
-                    shade.alpha = group.alpha;
-                }
                 yield return null;
             }
             group.alpha = 0;
-            if (shade != null)
-            {
-                shade.alpha = 0;
-            }
         }
     }
 }

@@ -60,7 +60,8 @@ namespace ProjectC.Client
         }
 
         public void Render(int turn, int activePlayer, bool running, double remaining,
-            int ownPlayer = 0, bool started = true, bool finished = false, bool choosing = false)
+            int ownPlayer = 0, bool started = true, bool finished = false, bool choosing = false,
+            double duration = 0)
         {
             Initialize();
             remaining = Math.Max(0, remaining);
@@ -73,9 +74,10 @@ namespace ProjectC.Client
             // The protocol supplies a deadline, not a configured duration. Start from the first observed
             // remaining time after a turn change/reconnect and accept later server clock corrections.
             _observedDuration = Math.Max(_observedDuration, remaining);
-            _ring.fillAmount = running && _observedDuration > 0 ? (float)(remaining / _observedDuration) : 0;
-            // Timer art already contains the intended red ticks; only their exposure changes.
-            _ring.color = Color.white;
+            double full = duration > 0 ? duration : _observedDuration;
+            _ring.fillAmount = running && full > 0 ? Mathf.Clamp01((float)(remaining / full)) : 0;
+            _ring.color = duration <= 0 ? Color.white : activePlayer == ownPlayer
+                ? new Color32(255, 224, 0, 255) : new Color32(237, 0, 152, 255);
             if (_turnCaption != null)
             {
                 _turnCaption.text = "TURN";

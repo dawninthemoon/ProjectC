@@ -97,5 +97,104 @@
     "channels": 1,
     "peak": 0.55,
     "seed": 1710
+  },
+  {
+    "cue": "Move",
+    "file": "Move.wav",
+    "duration": 0.12,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1711
+  },
+  {
+    "cue": "SpecialSummon",
+    "file": "SpecialSummon.wav",
+    "duration": 0.48,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1712
+  },
+  {
+    "cue": "Response",
+    "file": "Response.wav",
+    "duration": 0.31,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1713
+  },
+  {
+    "cue": "ChainStart",
+    "file": "ChainStart.wav",
+    "duration": 0.52,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1714
+  },
+  {
+    "cue": "Negate",
+    "file": "Negate.wav",
+    "duration": 0.34,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1715
+  },
+  {
+    "cue": "Damage",
+    "file": "Damage.wav",
+    "duration": 0.22,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1716
+  },
+  {
+    "cue": "Heal",
+    "file": "Heal.wav",
+    "duration": 0.42,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1717
+  },
+  {
+    "cue": "Resource",
+    "file": "Resource.wav",
+    "duration": 0.24,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1718
+  },
+  {
+    "cue": "StatUp",
+    "file": "StatUp.wav",
+    "duration": 0.22,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1719
+  },
+  {
+    "cue": "StatDown",
+    "file": "StatDown.wav",
+    "duration": 0.22,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1720
+  },
+  {
+    "cue": "Ward",
+    "file": "Ward.wav",
+    "duration": 0.39,
+    "rate": 44100,
+    "channels": 1,
+    "peak": 0.55,
+    "seed": 1721
   }
 ]

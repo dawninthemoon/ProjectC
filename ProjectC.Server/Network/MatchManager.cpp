@@ -57,7 +57,8 @@ MatchManager::MatchManager(ServerConfig config) : config(std::move(config))
             throw std::runtime_error("Yakou prototype must never run with website/ranked mode");
         yakou = std::make_unique<YakouTransportHub>(this->config.DataDirectory,
                                                      this->config.MaxMatches,
-                                                     this->config.EnableAlpha02);
+                                                     this->config.EnableAlpha02,
+                                                     this->config.TurnDurationSeconds);
     }
     if (this->config.TurnDurationSeconds < MinimumPositiveTimeoutSeconds ||
         this->config.MulliganTimeoutSeconds < MinimumPositiveTimeoutSeconds ||

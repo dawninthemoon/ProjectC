@@ -12,6 +12,10 @@ namespace ProjectC.Client
         private const string LibraryPath = "Audio/ClientSoundLibrary";
         private const string UiVolumeKey = "ProjectC.Audio.UiSfxVolume";
         private const string BattleVolumeKey = "ProjectC.Audio.BattleSfxVolume";
+        private const string MusicVolumeKey = "ProjectC.Audio.MusicVolume";
+        private const float MusicHeadroom = .44f;
+        private const float MusicFadeSeconds = .48f;
+        private const float DefaultMusicVolume = .55f;
         private const float DefaultUiVolume = .65f;
         private const float DefaultBattleVolume = .8f;
         private const int UiVoiceCount = 3;
@@ -31,6 +35,15 @@ namespace ProjectC.Client
         private AudioListener _fallbackListener;
         private float _uiVolume;
         private float _battleVolume;
+        private float _musicVolume;
+        private SoundLibrary _library;
+        private AudioSource[] _music;
+        private int _musicSlot;
+        private float _musicBlend = 1;
+        private float _duck = 1;
+        private float _duckUntil;
+        private MusicCue _musicCue;
+        private readonly System.Random _variation = new System.Random();
         private string _turnMatch;
         private int _turnGame, _turnNumber;
         private string _resultMatch;
@@ -57,6 +70,23 @@ namespace ProjectC.Client
             get => _battleVolume;
             set => SetVolume(value, false);
         }
+
+        public float MusicVolume
+        {
+            get => _musicVolume;
+            set
+            {
+                if (float.IsNaN(value) || float.IsInfinity(value))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(value), "Music volume must be finite.");
+                }
+                _musicVolume = Mathf.Clamp01(value);
+                PlayerPrefs.SetFloat(MusicVolumeKey, _musicVolume);
+                MixMusic();
+            }
+        }
+
+        internal MusicCue CurrentMusic => _musicCue;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic()
@@ -93,19 +123,20 @@ namespace ProjectC.Client
             _instance = this;
             DontDestroyOnLoad(gameObject);
             _uiVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(UiVolumeKey, DefaultUiVolume));
+            _musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, DefaultMusicVolume));
             _battleVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(BattleVolumeKey, DefaultBattleVolume));
             for (int i = 0; i < CueCount; ++i)
             {
                 _lastPlayed[i] = double.NegativeInfinity;
             }
-            var library = Resources.Load<SoundLibrary>(LibraryPath);
-            if (library == null)
+            _library = Resources.Load<SoundLibrary>(LibraryPath);
+            if (_library == null)
             {
                 Debug.LogWarning("Sound library is missing; sound effects will be skipped.", this);
             }
             else
             {
-                foreach (var sound in library.Sounds ?? Array.Empty<SoundDefinition>())
+                foreach (var sound in _library.Sounds ?? Array.Empty<SoundDefinition>())
                 {
                     if (sound != null && (uint)sound.Cue < CueCount)
                     {
@@ -123,6 +154,13 @@ namespace ProjectC.Client
                 source.dopplerLevel = 0;
                 _voices[i] = new Voice { Source = source, Ui = i < UiVoiceCount };
             }
+            _music = new[] { gameObject.AddComponent<AudioSource>(), gameObject.AddComponent<AudioSource>() };
+            foreach (var channel in _music)
+            {
+                channel.playOnAwake = false;
+                channel.spatialBlend = 0;
+                channel.priority = 64;
+            }
             // Lobby and deck editor already have listeners. The fallback is enabled only
             // in scenes without one, including standalone BattleScene and prefab previews.
             _fallbackListener = gameObject.AddComponent<AudioListener>();
@@ -134,6 +172,64 @@ namespace ProjectC.Client
         private void Loaded(Scene scene, LoadSceneMode mode)
         {
             RefreshListener();
+            if (mode != LoadSceneMode.Single)
+            {
+                return;
+            }
+            SetMusic(scene.name switch
+            {
+                "LobbyScene" or "ConnectionScene" => MusicCue.Lobby,
+                "DeckEditorScene" => MusicCue.Deck,
+                "BattleScene" => MusicCue.Battle,
+                _ => MusicCue.None,
+            });
+        }
+
+        internal void SetMusic(MusicCue cue)
+        {
+            if (_musicCue == cue)
+            {
+                return;
+            }
+            _musicCue = cue;
+            _musicSlot = 1 - _musicSlot;
+            _musicBlend = 0;
+            var channel = _music[_musicSlot];
+            channel.Stop();
+            channel.clip = _library?.Music(cue);
+            channel.loop = cue == MusicCue.Lobby || cue == MusicCue.Deck || cue == MusicCue.Battle;
+            channel.volume = 0;
+            if (channel.clip != null)
+            {
+                channel.Play();
+            }
+        }
+
+        private void Update()
+        {
+            if (_music == null)
+            {
+                return;
+            }
+            _musicBlend = Mathf.MoveTowards(_musicBlend, 1, Time.unscaledDeltaTime / MusicFadeSeconds);
+            _duck = Mathf.MoveTowards(_duck, Time.unscaledTime < _duckUntil ? .55f : 1,
+                Time.unscaledDeltaTime * (Time.unscaledTime < _duckUntil ? 11 : 1.8f));
+            MixMusic();
+            if (_musicBlend >= 1 && _music[1 - _musicSlot].isPlaying)
+            {
+                _music[1 - _musicSlot].Stop();
+            }
+        }
+
+        private void MixMusic()
+        {
+            if (_music == null)
+            {
+                return;
+            }
+            float gain = _musicVolume * _musicVolume * MusicHeadroom * _duck;
+            _music[_musicSlot].volume = Mathf.Sin(_musicBlend * Mathf.PI * .5f) * gain;
+            _music[1 - _musicSlot].volume = Mathf.Cos(_musicBlend * Mathf.PI * .5f) * gain;
         }
 
         private void Unloaded(Scene scene)
@@ -160,7 +256,12 @@ namespace ProjectC.Client
             return Shared.PlayCue(cue);
         }
 
-        private bool PlayCue(SoundCue cue)
+        internal static bool PlaySynchronized(SoundCue cue)
+        {
+            return Shared.PlayCue(cue, synchronized: true);
+        }
+
+        private bool PlayCue(SoundCue cue, bool synchronized = false)
         {
             int index = (int)cue;
             if ((uint)index >= CueCount)
@@ -210,11 +311,16 @@ namespace ProjectC.Client
                     }
                 }
             }
-            float delay = cue == SoundCue.Hit ? HitDelay : result ? ResultDelay : 0;
+            if (cue == SoundCue.Negate || cue == SoundCue.Hit || cue == SoundCue.Destroy || result)
+            {
+                _duckUntil = Time.unscaledTime + (result ? .45f : .19f);
+            }
+            float delay = synchronized ? 0 : cue == SoundCue.Hit ? HitDelay : result ? ResultDelay : 0;
             voice.Source.Stop();
             voice.Source.clip = sound.Clip;
-            voice.Source.pitch = Mathf.Clamp(sound.Pitch, MinimumPitch, MaximumPitch);
-            voice.Gain = Mathf.Clamp01(sound.Gain);
+            float variation = result || cue == SoundCue.TurnStart ? 0 : (float)_variation.NextDouble() - .5f;
+            voice.Source.pitch = Mathf.Clamp(sound.Pitch * (1 + variation * .08f), MinimumPitch, MaximumPitch);
+            voice.Gain = Mathf.Clamp01(sound.Gain * (1 - Mathf.Abs(variation) * .14f));
             voice.Source.volume = voice.Gain * (ui ? _uiVolume : _battleVolume) * OutputHeadroom;
             voice.Until = now + delay + sound.Clip.length / voice.Source.pitch;
             if (delay > 0)
@@ -256,7 +362,9 @@ namespace ProjectC.Client
             _resultGame = game;
             if (winner > 0 && viewer > 0)
             {
-                PlayCue(winner == viewer ? SoundCue.Victory : SoundCue.Defeat);
+                bool victory = winner == viewer;
+                SetMusic(victory ? MusicCue.Victory : MusicCue.Defeat);
+                PlayCue(victory ? SoundCue.Victory : SoundCue.Defeat);
             }
         }
 

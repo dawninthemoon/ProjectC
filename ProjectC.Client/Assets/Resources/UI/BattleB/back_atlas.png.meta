@@ -1,0 +1,2613 @@
+fileFormatVersion: 2
+guid: 2af385bc4f63849c7af18c1b18981a98
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -5158491216616348281
+    second: back_atlas_0
+  - first:
+      213: 5226963441557966443
+    second: back_atlas_1
+  - first:
+      213: 2152627032696682537
+    second: back_atlas_2
+  - first:
+      213: -3112810543018181735
+    second: back_atlas_3
+  - first:
+      213: -5955127347732124129
+    second: back_atlas_4
+  - first:
+      213: -7768877444750223423
+    second: back_atlas_5
+  - first:
+      213: 5649236841520393722
+    second: back_atlas_6
+  - first:
+      213: -515083930895173067
+    second: back_atlas_7
+  - first:
+      213: -4991023567505721545
+    second: back_atlas_8
+  - first:
+      213: -8493093990827504307
+    second: back_atlas_9
+  - first:
+      213: 6708281345215299376
+    second: back_atlas_10
+  - first:
+      213: 3886905398141401202
+    second: back_atlas_11
+  - first:
+      213: -2774697451136785731
+    second: back_atlas_12
+  - first:
+      213: -1013791934487679436
+    second: back_atlas_13
+  - first:
+      213: 8347788991201212400
+    second: back_atlas_14
+  - first:
+      213: -9163536484751595757
+    second: back_atlas_15
+  - first:
+      213: 5150395360809933410
+    second: back_atlas_16
+  - first:
+      213: 8380583964962074768
+    second: back_atlas_17
+  - first:
+      213: 7513329814627515287
+    second: back_atlas_18
+  - first:
+      213: -1773385990963249131
+    second: back_atlas_19
+  - first:
+      213: 4335117173463363499
+    second: back_atlas_20
+  - first:
+      213: -318322606496523024
+    second: back_atlas_21
+  - first:
+      213: 2737813373828481908
+    second: back_atlas_22
+  - first:
+      213: 8972414319634820680
+    second: back_atlas_23
+  - first:
+      213: -5633203095449725735
+    second: back_atlas_24
+  - first:
+      213: 5478914495831412361
+    second: back_atlas_25
+  - first:
+      213: -4524205559990276455
+    second: back_atlas_26
+  - first:
+      213: -359197319911048749
+    second: back_atlas_27
+  - first:
+      213: -2690528623028252231
+    second: back_atlas_28
+  - first:
+      213: -1483180181825019749
+    second: back_atlas_29
+  - first:
+      213: 1267975045346914479
+    second: back_atlas_30
+  - first:
+      213: 1054569961323766397
+    second: back_atlas_31
+  - first:
+      213: -8863384977163147901
+    second: back_atlas_32
+  - first:
+      213: 5160945170774392077
+    second: back_atlas_33
+  - first:
+      213: 5793288471214828695
+    second: back_atlas_34
+  - first:
+      213: -2965786218227055457
+    second: back_atlas_35
+  - first:
+      213: 994362417663229519
+    second: back_atlas_36
+  - first:
+      213: -8489109395690462514
+    second: back_atlas_37
+  - first:
+      213: 556551553656707390
+    second: back_atlas_38
+  - first:
+      213: -7437405805119172397
+    second: back_atlas_39
+  - first:
+      213: 4804796145821774656
+    second: back_atlas_40
+  - first:
+      213: 2134788423643036539
+    second: back_atlas_41
+  - first:
+      213: -612661400964203812
+    second: back_atlas_42
+  - first:
+      213: -93227060273064638
+    second: back_atlas_43
+  - first:
+      213: -8073047295497869783
+    second: back_atlas_44
+  - first:
+      213: -8804322978202102447
+    second: back_atlas_45
+  - first:
+      213: -6252289325624710919
+    second: back_atlas_46
+  - first:
+      213: -2394189602631846163
+    second: back_atlas_47
+  - first:
+      213: 5757021885092367927
+    second: back_atlas_48
+  - first:
+      213: 926297993965413026
+    second: back_atlas_49
+  - first:
+      213: 7449434476138310909
+    second: back_atlas_50
+  - first:
+      213: -5651084707346486783
+    second: back_atlas_51
+  - first:
+      213: 9038690623827731436
+    second: back_atlas_52
+  - first:
+      213: 8738750505135348953
+    second: back_atlas_53
+  - first:
+      213: 389273365951224677
+    second: back_atlas_54
+  - first:
+      213: -5979773636081727206
+    second: back_atlas_55
+  - first:
+      213: -4528850717854458347
+    second: back_atlas_56
+  - first:
+      213: 727025825093852358
+    second: back_atlas_57
+  - first:
+      213: 6788638597175444919
+    second: back_atlas_58
+  - first:
+      213: -6392381187657459366
+    second: back_atlas_59
+  - first:
+      213: 7382868883455106666
+    second: back_atlas_60
+  - first:
+      213: -1360334287509613496
+    second: back_atlas_61
+  - first:
+      213: 3933815203031522691
+    second: back_atlas_62
+  - first:
+      213: 5580066875759758670
+    second: back_atlas_63
+  - first:
+      213: 7414856263215525680
+    second: back_atlas_64
+  - first:
+      213: -6632544077252378495
+    second: back_atlas_65
+  - first:
+      213: 4084224483706506766
+    second: back_atlas_66
+  - first:
+      213: 3162630863151101714
+    second: back_atlas_67
+  - first:
+      213: 8516536368315287523
+    second: back_atlas_68
+  - first:
+      213: 4998629086962783952
+    second: back_atlas_69
+  - first:
+      213: -6742398078442691865
+    second: back_atlas_70
+  - first:
+      213: -6580182508830464592
+    second: back_atlas_71
+  - first:
+      213: -4875136672308169204
+    second: back_atlas_72
+  - first:
+      213: 5235719256054148619
+    second: back_atlas_73
+  - first:
+      213: -8324130875516697948
+    second: back_atlas_74
+  - first:
+      213: 6061026844602698417
+    second: back_atlas_75
+  - first:
+      213: -3285136639564072533
+    second: back_atlas_76
+  - first:
+      213: 5622566562573813892
+    second: back_atlas_77
+  - first:
+      213: -712813070037361287
+    second: back_atlas_78
+  - first:
+      213: 3207464809534840733
+    second: back_atlas_79
+  - first:
+      213: -5205224766129159796
+    second: back_atlas_80
+  - first:
+      213: 8583249333634895476
+    second: back_atlas_81
+  - first:
+      213: -6678237390692474329
+    second: back_atlas_82
+  - first:
+      213: 1626215499501342449
+    second: back_atlas_83
+  - first:
+      213: -6964916848931563457
+    second: back_atlas_84
+  - first:
+      213: 6546951998927984729
+    second: back_atlas_85
+  - first:
+      213: 2626386042550850357
+    second: back_atlas_86
+  - first:
+      213: -8044180208161877967
+    second: back_atlas_87
+  - first:
+      213: -156994350736955223
+    second: back_atlas_88
+  - first:
+      213: -4265532510429002271
+    second: back_atlas_89
+  - first:
+      213: -6587131036550769323
+    second: back_atlas_90
+  - first:
+      213: -7446482955080367681
+    second: back_atlas_91
+  - first:
+      213: 1441127093695316029
+    second: back_atlas_92
+  - first:
+      213: -4000967481698891731
+    second: back_atlas_93
+  - first:
+      213: -3461933382546303307
+    second: back_atlas_94
+  - first:
+      213: -890599773552852638
+    second: back_atlas_95
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: back_atlas_0
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 1246
+        width: 216
+        height: 152
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7852c90c19b5968b0800000000000000
+      internalID: -5158491216616348281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_1
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 1246
+        width: 290
+        height: 202
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6e04047e87e98840800000000000000
+      internalID: 5226963441557966443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_2
+      rect:
+        serializedVersion: 2
+        x: 805
+        y: 1246
+        width: 296
+        height: 201
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 928f9c191eaafdd10800000000000000
+      internalID: 2152627032696682537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_3
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 1246
+        width: 209
+        height: 247
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99b7f42bd431dc4d0800000000000000
+      internalID: -3112810543018181735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_4
+      rect:
+        serializedVersion: 2
+        x: 1384
+        y: 1337
+        width: 31
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1e66369a332b5da0800000000000000
+      internalID: -5955127347732124129
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_5
+      rect:
+        serializedVersion: 2
+        x: 1385
+        y: 1246
+        width: 115
+        height: 131
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c75e1210276f2490800000000000000
+      internalID: -7768877444750223423
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_6
+      rect:
+        serializedVersion: 2
+        x: 1442
+        y: 1363
+        width: 21
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: afd6fd6f9fe166e40800000000000000
+      internalID: 5649236841520393722
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_7
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 1278
+        width: 27
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a3b75d4ed0ad8f0800000000000000
+      internalID: -515083930895173067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_8
+      rect:
+        serializedVersion: 2
+        x: 53
+        y: 927
+        width: 113
+        height: 182
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 737f73942825cbab0800000000000000
+      internalID: -4991023567505721545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_9
+      rect:
+        serializedVersion: 2
+        x: 450
+        y: 993
+        width: 111
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4dc8b08308722a80800000000000000
+      internalID: -8493093990827504307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_10
+      rect:
+        serializedVersion: 2
+        x: 599
+        y: 1004
+        width: 104
+        height: 107
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03fffea675a981d50800000000000000
+      internalID: 6708281345215299376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_11
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 1061
+        width: 53
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27834cbaddf01f530800000000000000
+      internalID: 3886905398141401202
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_12
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 1107
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db26fc18e5b4e79d0800000000000000
+      internalID: -2774697451136785731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_13
+      rect:
+        serializedVersion: 2
+        x: 1182
+        y: 929
+        width: 328
+        height: 178
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 43ea4bc5b994ee1f0800000000000000
+      internalID: -1013791934487679436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_14
+      rect:
+        serializedVersion: 2
+        x: 1195
+        y: 1090
+        width: 35
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f7f678ebdd49d370800000000000000
+      internalID: 8347788991201212400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_15
+      rect:
+        serializedVersion: 2
+        x: 1278
+        y: 1086
+        width: 41
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 317ac0c1e1494d080800000000000000
+      internalID: -9163536484751595757
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_16
+      rect:
+        serializedVersion: 2
+        x: 188
+        y: 985
+        width: 22
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26a55edea41e97740800000000000000
+      internalID: 5150395360809933410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_17
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 1052
+        width: 11
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09036e1c6b0dd4470800000000000000
+      internalID: 8380583964962074768
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_18
+      rect:
+        serializedVersion: 2
+        x: 560
+        y: 996
+        width: 44
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79b7939b8a5b44860800000000000000
+      internalID: 7513329814627515287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_19
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 982
+        width: 94
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5104bf646daa367e0800000000000000
+      internalID: -1773385990963249131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_20
+      rect:
+        serializedVersion: 2
+        x: 794
+        y: 934
+        width: 314
+        height: 159
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bafaaffc91e692c30800000000000000
+      internalID: 4335117173463363499
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_21
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 1048
+        width: 59
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fc5cc3a647159bf0800000000000000
+      internalID: -318322606496523024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_22
+      rect:
+        serializedVersion: 2
+        x: 226
+        y: 972
+        width: 46
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4734c5802caaef520800000000000000
+      internalID: 2737813373828481908
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_23
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 932
+        width: 87
+        height: 106
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84e267b294b648c70800000000000000
+      internalID: 8972414319634820680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_24
+      rect:
+        serializedVersion: 2
+        x: 289
+        y: 1030
+        width: 12
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d4961471a7d2d1b0800000000000000
+      internalID: -5633203095449725735
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_25
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 1011
+        width: 13
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98e05c694b3090c40800000000000000
+      internalID: 5478914495831412361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_26
+      rect:
+        serializedVersion: 2
+        x: 430
+        y: 1004
+        width: 22
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 99eaee1730bc631c0800000000000000
+      internalID: -4524205559990276455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_27
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 1003
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d9fd6ec0ffd30bf0800000000000000
+      internalID: -359197319911048749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_28
+      rect:
+        serializedVersion: 2
+        x: 1005
+        y: 933
+        width: 121
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b1516ee87259aad0800000000000000
+      internalID: -2690528623028252231
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_29
+      rect:
+        serializedVersion: 2
+        x: 49
+        y: 982
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90ab6c9b7faa6be0800000000000000
+      internalID: -1483180181825019749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_30
+      rect:
+        serializedVersion: 2
+        x: 323
+        y: 936
+        width: 30
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa076f1f590c89110800000000000000
+      internalID: 1267975045346914479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_31
+      rect:
+        serializedVersion: 2
+        x: 414
+        y: 932
+        width: 153
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d72208fdac592ae00800000000000000
+      internalID: 1054569961323766397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_32
+      rect:
+        serializedVersion: 2
+        x: 580
+        y: 972
+        width: 42
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38528a0d25eeef480800000000000000
+      internalID: -8863384977163147901
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_33
+      rect:
+        serializedVersion: 2
+        x: 647
+        y: 933
+        width: 92
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0d7649f94c5f9740800000000000000
+      internalID: 5160945170774392077
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_34
+      rect:
+        serializedVersion: 2
+        x: 29
+        y: 939
+        width: 12
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 79c2020ab25e56050800000000000000
+      internalID: 5793288471214828695
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_35
+      rect:
+        serializedVersion: 2
+        x: 1036
+        y: 929
+        width: 28
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f94c3ded52967d6d0800000000000000
+      internalID: -2965786218227055457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_36
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 543
+        width: 330
+        height: 188
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4eb0dab95faccd00800000000000000
+      internalID: 994362417663229519
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_37
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 691
+        width: 42
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ec2607a5bff903a80800000000000000
+      internalID: -8489109395690462514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_38
+      rect:
+        serializedVersion: 2
+        x: 135
+        y: 709
+        width: 44
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3956e670b449b700800000000000000
+      internalID: 556551553656707390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_39
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 550
+        width: 333
+        height: 190
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d0917743d609c890800000000000000
+      internalID: -7437405805119172397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_40
+      rect:
+        serializedVersion: 2
+        x: 795
+        y: 674
+        width: 69
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0437fd143a01ea240800000000000000
+      internalID: 4804796145821774656
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_41
+      rect:
+        serializedVersion: 2
+        x: 799
+        y: 551
+        width: 182
+        height: 185
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7bfbddb2ca40ad10800000000000000
+      internalID: 2134788423643036539
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_42
+      rect:
+        serializedVersion: 2
+        x: 953
+        y: 590
+        width: 172
+        height: 144
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cda7feba3b36f77f0800000000000000
+      internalID: -612661400964203812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_43
+      rect:
+        serializedVersion: 2
+        x: 1180
+        y: 592
+        width: 133
+        height: 142
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24558fc8b7ac4bef0800000000000000
+      internalID: -93227060273064638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_44
+      rect:
+        serializedVersion: 2
+        x: 1251
+        y: 637
+        width: 87
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 926ebe0f146c6ff80800000000000000
+      internalID: -8073047295497869783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_45
+      rect:
+        serializedVersion: 2
+        x: 1346
+        y: 681
+        width: 67
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 155547c06e2c0d580800000000000000
+      internalID: -8804322978202102447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_46
+      rect:
+        serializedVersion: 2
+        x: 1377
+        y: 592
+        width: 132
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f82c210cf76b39a0800000000000000
+      internalID: -6252289325624710919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_47
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 551
+        width: 168
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de6f13acd3126ced0800000000000000
+      internalID: -2394189602631846163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_48
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 662
+        width: 29
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73e841907ec05ef40800000000000000
+      internalID: 5757021885092367927
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_49
+      rect:
+        serializedVersion: 2
+        x: 614
+        y: 543
+        width: 126
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a227762e1fdadc00800000000000000
+      internalID: 926297993965413026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_50
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 546
+        width: 53
+        height: 45
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfca5cfef25b16760800000000000000
+      internalID: 7449434476138310909
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_51
+      rect:
+        serializedVersion: 2
+        x: 1050
+        y: 563
+        width: 29
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10a68fe36605391b0800000000000000
+      internalID: -5651084707346486783
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_52
+      rect:
+        serializedVersion: 2
+        x: 1105
+        y: 587
+        width: 10
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce3e7ebbb31ef6d70800000000000000
+      internalID: 9038690623827731436
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_53
+      rect:
+        serializedVersion: 2
+        x: 1356
+        y: 579
+        width: 29
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dc9b57d847464970800000000000000
+      internalID: 8738750505135348953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_54
+      rect:
+        serializedVersion: 2
+        x: 1419
+        y: 573
+        width: 52
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 56b1b0a501af66500800000000000000
+      internalID: 389273365951224677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_55
+      rect:
+        serializedVersion: 2
+        x: 1440
+        y: 547
+        width: 37
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a194a186f83930da0800000000000000
+      internalID: -5979773636081727206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_56
+      rect:
+        serializedVersion: 2
+        x: 1484
+        y: 559
+        width: 21
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51e1389544a4621c0800000000000000
+      internalID: -4528850717854458347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_57
+      rect:
+        serializedVersion: 2
+        x: 1084
+        y: 551
+        width: 36
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cc114fc22ae61a00800000000000000
+      internalID: 727025825093852358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_58
+      rect:
+        serializedVersion: 2
+        x: 1232
+        y: 548
+        width: 25
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b5062d16d6163e50800000000000000
+      internalID: 6788638597175444919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_59
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 542
+        width: 22
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a5999c89d23b947a0800000000000000
+      internalID: -6392381187657459366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_60
+      rect:
+        serializedVersion: 2
+        x: 44
+        y: 227
+        width: 132
+        height: 114
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6e50a52228357660800000000000000
+      internalID: 7382868883455106666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_61
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 295
+        width: 67
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 84494314c2f1f1de0800000000000000
+      internalID: -1360334287509613496
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_62
+      rect:
+        serializedVersion: 2
+        x: 236
+        y: 284
+        width: 27
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38d99bcb518b79630800000000000000
+      internalID: 3933815203031522691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_63
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 236
+        width: 130
+        height: 100
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4d85905241607d40800000000000000
+      internalID: 5580066875759758670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_64
+      rect:
+        serializedVersion: 2
+        x: 631
+        y: 309
+        width: 45
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 03faa8d5c7cd6e660800000000000000
+      internalID: 7414856263215525680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_65
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 270
+        width: 88
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 180404e6d4874f3a0800000000000000
+      internalID: -6632544077252378495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_66
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 294
+        width: 47
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e0e874e57841ea830800000000000000
+      internalID: 4084224483706506766
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_67
+      rect:
+        serializedVersion: 2
+        x: 1030
+        y: 299
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 217fec1830ce3eb20800000000000000
+      internalID: 3162630863151101714
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_68
+      rect:
+        serializedVersion: 2
+        x: 219
+        y: 211
+        width: 134
+        height: 93
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3e7c02654b0d03670800000000000000
+      internalID: 8516536368315287523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_69
+      rect:
+        serializedVersion: 2
+        x: 1271
+        y: 298
+        width: 13
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d61a54bba2be5540800000000000000
+      internalID: 4998629086962783952
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_70
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 264
+        width: 11
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e2a520aba03e62a0800000000000000
+      internalID: -6742398078442691865
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_71
+      rect:
+        serializedVersion: 2
+        x: 112
+        y: 219
+        width: 106
+        height: 63
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b5ebeb1fde7ea4a0800000000000000
+      internalID: -6580182508830464592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_72
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 265
+        width: 18
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c06779fa609085cb0800000000000000
+      internalID: -4875136672308169204
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_73
+      rect:
+        serializedVersion: 2
+        x: 621
+        y: 231
+        width: 85
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0ea7c06ce209a840800000000000000
+      internalID: 5235719256054148619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_74
+      rect:
+        serializedVersion: 2
+        x: 1227
+        y: 278
+        width: 26
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a247f4621fba7c80800000000000000
+      internalID: -8324130875516697948
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_75
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 267
+        width: 15
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ba86ae6dc71d1450800000000000000
+      internalID: 6061026844602698417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_76
+      rect:
+        serializedVersion: 2
+        x: 480
+        y: 235
+        width: 23
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba9b928b1a9d862d0800000000000000
+      internalID: -3285136639564072533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_77
+      rect:
+        serializedVersion: 2
+        x: 499
+        y: 216
+        width: 81
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4888330cf7e570e40800000000000000
+      internalID: 5622566562573813892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_78
+      rect:
+        serializedVersion: 2
+        x: 701
+        y: 243
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97dda291a449b16f0800000000000000
+      internalID: -712813070037361287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_79
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 243
+        width: 13
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d9fd3e91044338c20800000000000000
+      internalID: 3207464809534840733
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_80
+      rect:
+        serializedVersion: 2
+        x: 1013
+        y: 231
+        width: 48
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c814ec657a353c7b0800000000000000
+      internalID: -5205224766129159796
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_81
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 249
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47e8aedfac3dd1770800000000000000
+      internalID: 8583249333634895476
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_82
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 219
+        width: 52
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7222b0ad9722253a0800000000000000
+      internalID: -6678237390692474329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_83
+      rect:
+        serializedVersion: 2
+        x: 1274
+        y: 225
+        width: 18
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fe0308716a719610800000000000000
+      internalID: 1626215499501342449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_84
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 167
+        width: 73
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f381d411705a75f90800000000000000
+      internalID: -6964916848931563457
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_85
+      rect:
+        serializedVersion: 2
+        x: 280
+        y: 202
+        width: 29
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 958d2a1e7227bda50800000000000000
+      internalID: 6546951998927984729
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_86
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 205
+        width: 15
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5339945c03cc27420800000000000000
+      internalID: 2626386042550850357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_87
+      rect:
+        serializedVersion: 2
+        x: 831
+        y: 211
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 130984778b45d5090800000000000000
+      internalID: -8044180208161877967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_88
+      rect:
+        serializedVersion: 2
+        x: 1075
+        y: 207
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a8a494487e32ddf0800000000000000
+      internalID: -156994350736955223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_89
+      rect:
+        serializedVersion: 2
+        x: 1458
+        y: 211
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e5cff118c8cdc4c0800000000000000
+      internalID: -4265532510429002271
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_90
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 169
+        width: 24
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 555d07de83fc594a0800000000000000
+      internalID: -6587131036550769323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_91
+      rect:
+        serializedVersion: 2
+        x: 334
+        y: 186
+        width: 15
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb10f6c9437c8a890800000000000000
+      internalID: -7446482955080367681
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_92
+      rect:
+        serializedVersion: 2
+        x: 429
+        y: 168
+        width: 34
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d3086efc479eff310800000000000000
+      internalID: 1441127093695316029
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_93
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 159
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d28c27ff545b978c0800000000000000
+      internalID: -4000967481698891731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_94
+      rect:
+        serializedVersion: 2
+        x: 618
+        y: 164
+        width: 16
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b6d2414eedb4ffc0800000000000000
+      internalID: -3461933382546303307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: back_atlas_95
+      rect:
+        serializedVersion: 2
+        x: 1460
+        y: 167
+        width: 10
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 261c65c7934f3a3f0800000000000000
+      internalID: -890599773552852638
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      back_atlas_0: -5158491216616348281
+      back_atlas_1: 5226963441557966443
+      back_atlas_10: 6708281345215299376
+      back_atlas_11: 3886905398141401202
+      back_atlas_12: -2774697451136785731
+      back_atlas_13: -1013791934487679436
+      back_atlas_14: 8347788991201212400
+      back_atlas_15: -9163536484751595757
+      back_atlas_16: 5150395360809933410
+      back_atlas_17: 8380583964962074768
+      back_atlas_18: 7513329814627515287
+      back_atlas_19: -1773385990963249131
+      back_atlas_2: 2152627032696682537
+      back_atlas_20: 4335117173463363499
+      back_atlas_21: -318322606496523024
+      back_atlas_22: 2737813373828481908
+      back_atlas_23: 8972414319634820680
+      back_atlas_24: -5633203095449725735
+      back_atlas_25: 5478914495831412361
+      back_atlas_26: -4524205559990276455
+      back_atlas_27: -359197319911048749
+      back_atlas_28: -2690528623028252231
+      back_atlas_29: -1483180181825019749
+      back_atlas_3: -3112810543018181735
+      back_atlas_30: 1267975045346914479
+      back_atlas_31: 1054569961323766397
+      back_atlas_32: -8863384977163147901
+      back_atlas_33: 5160945170774392077
+      back_atlas_34: 5793288471214828695
+      back_atlas_35: -2965786218227055457
+      back_atlas_36: 994362417663229519
+      back_atlas_37: -8489109395690462514
+      back_atlas_38: 556551553656707390
+      back_atlas_39: -7437405805119172397
+      back_atlas_4: -5955127347732124129
+      back_atlas_40: 4804796145821774656
+      back_atlas_41: 2134788423643036539
+      back_atlas_42: -612661400964203812
+      back_atlas_43: -93227060273064638
+      back_atlas_44: -8073047295497869783
+      back_atlas_45: -8804322978202102447
+      back_atlas_46: -6252289325624710919
+      back_atlas_47: -2394189602631846163
+      back_atlas_48: 5757021885092367927
+      back_atlas_49: 926297993965413026
+      back_atlas_5: -7768877444750223423
+      back_atlas_50: 7449434476138310909
+      back_atlas_51: -5651084707346486783
+      back_atlas_52: 9038690623827731436
+      back_atlas_53: 8738750505135348953
+      back_atlas_54: 389273365951224677
+      back_atlas_55: -5979773636081727206
+      back_atlas_56: -4528850717854458347
+      back_atlas_57: 727025825093852358
+      back_atlas_58: 6788638597175444919
+      back_atlas_59: -6392381187657459366
+      back_atlas_6: 5649236841520393722
+      back_atlas_60: 7382868883455106666
+      back_atlas_61: -1360334287509613496
+      back_atlas_62: 3933815203031522691
+      back_atlas_63: 5580066875759758670
+      back_atlas_64: 7414856263215525680
+      back_atlas_65: -6632544077252378495
+      back_atlas_66: 4084224483706506766
+      back_atlas_67: 3162630863151101714
+      back_atlas_68: 8516536368315287523
+      back_atlas_69: 4998629086962783952
+      back_atlas_7: -515083930895173067
+      back_atlas_70: -6742398078442691865
+      back_atlas_71: -6580182508830464592
+      back_atlas_72: -4875136672308169204
+      back_atlas_73: 5235719256054148619
+      back_atlas_74: -8324130875516697948
+      back_atlas_75: 6061026844602698417
+      back_atlas_76: -3285136639564072533
+      back_atlas_77: 5622566562573813892
+      back_atlas_78: -712813070037361287
+      back_atlas_79: 3207464809534840733
+      back_atlas_8: -4991023567505721545
+      back_atlas_80: -5205224766129159796
+      back_atlas_81: 8583249333634895476
+      back_atlas_82: -6678237390692474329
+      back_atlas_83: 1626215499501342449
+      back_atlas_84: -6964916848931563457
+      back_atlas_85: 6546951998927984729
+      back_atlas_86: 2626386042550850357
+      back_atlas_87: -8044180208161877967
+      back_atlas_88: -156994350736955223
+      back_atlas_89: -4265532510429002271
+      back_atlas_9: -8493093990827504307
+      back_atlas_90: -6587131036550769323
+      back_atlas_91: -7446482955080367681
+      back_atlas_92: 1441127093695316029
+      back_atlas_93: -4000967481698891731
+      back_atlas_94: -3461933382546303307
+      back_atlas_95: -890599773552852638
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

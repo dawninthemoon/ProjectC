@@ -34,6 +34,9 @@ namespace ProjectC.Client
         private TurnFrameGlow _turnFrame;
         private TMP_Text _feedback;
         private TMP_Text _turnNumberBadge;
+        private JObject _sampledClockState;
+        private double _clockReceivedAt;
+
         private string _feedbackMessage;
         private int _hoveredInspection;
         private bool _transientInspection;
@@ -73,6 +76,7 @@ namespace ProjectC.Client
         {
             _screen = GetComponent<BattlePresenter>();
             _session = ClientApp.Instance.Network.Yakou;
+            ClientAudio.Shared.SetMusic(MusicCue.Battle);
             _turnHud = GetComponentInChildren<BattleTurnHudView>(true);
             _referenceHud = GetComponent<BattleReferenceHud>();
             _referenceHud?.BindActions(BeginRaidFromHud, ManifestFromHud);
@@ -105,6 +109,7 @@ namespace ProjectC.Client
                 throw new InvalidOperationException("Yakou battle requires the existing battle card, player and action views.");
             }
             _actions.gameObject.SetActive(false);
+            _chainResolution.UseDetail(_detail);
             _gallery.InitializeYakou(_hand.CardPrefab, _detail, InspectGalleryCard,
                 RestoreResponseSelection, ResponseVisibilityChanged);
             _responseBar = _gallery.SelectionBar;
@@ -202,8 +207,21 @@ namespace ProjectC.Client
             }
         }
 
+        private string _phaseLanguage;
+
+        private void LocalizePhase(string phase)
+        {
+            _phaseLanguage = CardPresentation.Library.Localization.Language;
+            _screen.PhaseLabel.text = YakouUiText.Phase(phase);
+        }
+
         private void LateUpdate()
         {
+            if (_state != null && _phaseLanguage != CardPresentation.Library.Localization.Language)
+            {
+                LocalizePhase((string)_state["Phase"]);
+            }
+            RenderTurnClock();
             RenderPrimaryAvailability();
             foreach (var line in _defenseLines.Values)
             {
@@ -238,7 +256,7 @@ namespace ProjectC.Client
             }
         }
 
-        private static CardView Card(JToken item)
+        internal static CardView Card(JToken item)
         {
             if (item == null || item.Type == JTokenType.Null)
             {
@@ -262,6 +280,42 @@ namespace ProjectC.Client
             return (value as JArray ?? new JArray()).Select(Card).Where(card => card != null).ToArray();
         }
 
+        private void RenderTurnClock()
+        {
+            if (_state == null)
+            {
+                return;
+            }
+            if (!ReferenceEquals(_sampledClockState, _state))
+            {
+                _sampledClockState = _state;
+                _clockReceivedAt = Time.realtimeSinceStartupAsDouble;
+            }
+            var clock = _state["TurnClock"];
+            int active = (int)_state["ActivePlayerId"];
+            bool running = (bool?)clock?["Running"] == true && (int?)clock?["Owner"] == active;
+            double remaining = running ? Math.Max(0, (double)clock["RemainingMs"] / 1000 -
+                (Time.realtimeSinceStartupAsDouble - _clockReceivedAt)) : 0;
+            _turnNumberBadge.text = running ? BattleTurnHudView.FormatTimer((int)Math.Ceiling(remaining)) : "--:--";
+            _turnHud?.Render((int)_state["TurnNumber"], active, running, remaining, _session.Seat, true,
+                (string)_state["Phase"] == "Finished", _state["PendingSelection"] != null,
+                (double?)clock?["DurationMs"] / 1000 ?? 0);
+        }
+
+        private void RenderZoneCounts(JObject snapshot)
+        {
+            if (snapshot?["Players"] is not JArray players)
+            {
+                return;
+            }
+            foreach (var player in players)
+            {
+                bool own = (int)player["PlayerId"] == _session.Seat;
+                (own ? _ownDeckCount : _enemyDeckCount).text = (string)player["DeckCount"];
+                (own ? _ownGraveCount : _enemyGraveCount).text = ((JArray)player["Graveyard"]).Count.ToString();
+            }
+        }
+
         private void Refresh()
         {
             if (string.IsNullOrEmpty(_session.MatchId))
@@ -271,14 +325,21 @@ namespace ProjectC.Client
                 return;
             }
             bool newSnapshot = _session.Sequence != _sequence;
-            if (newSnapshot || !_session.Bound)
+            var before = _state;
+            // Only broadcasts for accepted commands carry BattleEvents, including an empty array.
+            var events = _session.State?["BattleEvents"] as JArray;
+            bool continuous = newSnapshot && _session.Bound && before != null && events != null &&
+                _session.Sequence == _sequence + 1 && isActiveAndEnabled;
+            if (!_session.Bound || (newSnapshot && !continuous))
             {
                 StopBattleMotion();
             }
-            var motion = newSnapshot && _session.Bound && _state != null &&
-                _session.Sequence == _sequence + 1 && isActiveAndEnabled
-                    ? _session.State?["BattleEvents"] as JArray : null;
+            var motion = continuous ? events : null;
             var origins = motion != null ? CaptureMotionOrigins() : null;
+            if (motion != null)
+            {
+                QueueFieldChanges(motion);
+            }
             if (newSnapshot)
             {
                 var next = _session.State;
@@ -377,45 +438,49 @@ namespace ProjectC.Client
             _hand.Render(Cards(own["Hand"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
             _ownField.Render(Cards(own["FieldSlots"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
             _enemyField.Render(Cards(enemy["FieldSlots"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
-            ArrangeField(_ownField, (JArray)own["FieldSlots"]);
-            ArrangeField(_enemyField, (JArray)enemy["FieldSlots"]);
+            ArrangeField(_ownField, (JArray)own["FieldSlots"], "own");
+            ArrangeField(_enemyField, (JArray)enemy["FieldSlots"], "enemy");
             _enemyHand.Render(null, (int)enemy["HandCount"], true, 0, false, null, null, null);
+            _screen.Effects.BindMotionCards(FindMotionCard);
             _ownGrave.Render(Cards(own["Graveyard"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
             _enemyGrave.Render(Cards(enemy["Graveyard"]), 0, false, _selected, false, ClickCard, Hover, Unhover);
             _ownPlayer.Render(new PlayerView { Life = (int)own["Life"] }, true, false);
             _enemyPlayer.Render(new PlayerView { Life = (int)enemy["Life"] }, false, false);
-            if (!_screen.Effects.MotionPlaying)
+            RenderFieldChanges();
+            _ownPlayer.RenderResources(own["Resources"] as JObject,
+                own["Resources"] is JObject ? null : (int?)own["Ki"]);
+            _enemyPlayer.RenderResources(enemy["Resources"] as JObject,
+                enemy["Resources"] is JObject ? null : (int?)enemy["Ki"]);
+            if (motion == null && !_screen.Effects.MotionPlaying)
             {
-                _ownPlayer.RenderResources(own["Resources"] as JObject,
-                    own["Resources"] is JObject ? null : (int?)own["Ki"]);
-                _enemyPlayer.RenderResources(enemy["Resources"] as JObject,
-                    enemy["Resources"] is JObject ? null : (int?)enemy["Ki"]);
+                RenderZoneCounts(_state);
             }
-            _ownDeckCount.text = (string)own["DeckCount"];
-            _enemyDeckCount.text = (string)enemy["DeckCount"];
-            _ownGraveCount.text = ((JArray)own["Graveyard"]).Count.ToString();
-            _enemyGraveCount.text = ((JArray)enemy["Graveyard"]).Count.ToString();
             _ownExileCount.text = ((JArray)own["Exile"]).Count.ToString();
             _enemyExileCount.text = ((JArray)enemy["Exile"]).Count.ToString();
             _screen.TurnLabel.text = ((int)_state["TurnNumber"]).ToString();
-            _turnNumberBadge.text = "--:--";
+            RenderTurnClock();
             string phase = (string)_state["Phase"];
-            _screen.PhaseLabel.text = YakouUiText.Phase(phase);
+            LocalizePhase(phase);
             var stack = _state["ResponseStack"] as JArray;
             _screen.EndTurn.interactable = _session.Bound && !_session.Busy;
             _screen.EndTurn.GetComponentInChildren<TMP_Text>().text = YakouUiText.Get("ui.yakou.action.menu");
-            bool finished = (string)_state["Phase"] == "Finished";
-            _turnHud?.Render((int)_state["TurnNumber"], (int)_state["ActivePlayerId"], false, 0,
-                _session.Seat, true, finished, _state["PendingSelection"] != null);
+            bool finished = phase == "Finished";
+            if (finished)
+            {
+                ClientAudio.Shared.PlayResult(_session.MatchId, 1, (int)_state["WinnerPlayerId"], _session.Seat);
+            }
             int activeSeat = (int)_state["ActivePlayerId"];
             int prioritySeat = phase == "SpellResponse" || phase == "RaidResponse"
                 ? (int)_state["PriorityPlayerId"] : phase == "Finished" ? 0 : activeSeat;
+            bool waitingForDefenseOrResponse = phase == "AssignBlockers" ||
+                ((phase == "SpellResponse" || phase == "RaidResponse") && prioritySeat != 0);
+            _chainResolution.SetInputWindow(waitingForDefenseOrResponse);
             _referenceHud?.Render(_session.Seat, activeSeat, prioritySeat,
                 ((JArray)own["Hand"]).Count, (int)enemy["HandCount"]);
             _turnFrame?.SetOpponentTurn((int)_state["ActivePlayerId"] != _session.Seat);
             if (_screen.ResultPanel != null)
             {
-                _screen.ResultPanel.SetActive(finished && (motion == null || motion.Count == 0) && !_screen.Effects.MotionPlaying);
+                _screen.ResultPanel.SetActive(finished);
                 if (finished && _screen.ResultLabel != null)
                 {
                     _screen.ResultLabel.text = YakouUiText.Get((int)_state["WinnerPlayerId"] == _session.Seat
@@ -447,16 +512,9 @@ namespace ProjectC.Client
             RenderHandVisibility();
             RenderPrimaryAvailability();
             RenderFeedback();
-            _screen.Effects.RestoreMotionCover();
-            if (motion != null && motion.Count > 0)
+            if (motion != null)
             {
-                PresentBattleMotion(motion, origins, () =>
-                {
-                    if (finished && _screen.ResultPanel != null)
-                    {
-                        _screen.ResultPanel.SetActive(true);
-                    }
-                });
+                PresentBattleMotion(motion, origins, before);
             }
         }
 
@@ -838,10 +896,7 @@ namespace ProjectC.Client
             {
                 _log.Add(YakouUiText.Get("ui.yakou.log.phase", YakouUiText.Phase((string)after["Phase"]),
                     YakouUiText.Player((int)after["ActivePlayerId"], _session.Seat)));
-                if (isActiveAndEnabled && (int)before["ActivePlayerId"] != (int)after["ActivePlayerId"])
-                {
-                    _screen.Effects?.Turn((int)after["ActivePlayerId"] == _session.Seat, (int)after["TurnNumber"]);
-                }
+
             }
             var oldPlayers = (JArray)before["Players"];
             foreach (var player in (JArray)after["Players"])
@@ -911,11 +966,15 @@ namespace ProjectC.Client
             _actions.ShowChoices(position, options);
         }
 
-        private static void ArrangeField(CardZoneView view, JArray slots)
+        private void ArrangeField(CardZoneView view, JArray slots, string side)
         {
             var positions = new List<int>();
             for (int index = 0; index < slots.Count; ++index)
             {
+                if (this.Bind(side + "ReferenceSlot" + (index + 1), out RectTransform placeholder))
+                {
+                    placeholder.gameObject.SetActive(slots[index].Type == JTokenType.Null);
+                }
                 if (slots[index].Type != JTokenType.Null)
                 {
                     positions.Add(index);
@@ -2051,6 +2110,7 @@ namespace ProjectC.Client
         {
             if (_session.Bound)
             {
+                StopBattleMotion();
                 _session.RequestSnapshot();
             }
         }

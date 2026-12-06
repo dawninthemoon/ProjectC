@@ -19,6 +19,28 @@ namespace ProjectC.Client
         ButtonClick,
         Victory,
         Defeat,
+        Move,
+        SpecialSummon,
+        Response,
+        ChainStart,
+        Negate,
+        Damage,
+        Heal,
+        Resource,
+        StatUp,
+        StatDown,
+        Ward,
+        MillTick,
+    }
+
+    public enum MusicCue
+    {
+        None,
+        Lobby,
+        Deck,
+        Battle,
+        Victory,
+        Defeat,
     }
 
     [Serializable]
@@ -34,6 +56,21 @@ namespace ProjectC.Client
     [CreateAssetMenu(menuName = "Project C/Sound library")]
     public sealed class SoundLibrary : ScriptableObject
     {
+        public AudioClip LobbyTheme, DeckTheme, BattleTheme, VictoryTheme, DefeatTheme;
+
+        public AudioClip Music(MusicCue cue)
+        {
+            return cue switch
+            {
+                MusicCue.Lobby => LobbyTheme,
+                MusicCue.Deck => DeckTheme,
+                MusicCue.Battle => BattleTheme,
+                MusicCue.Victory => VictoryTheme,
+                MusicCue.Defeat => DefeatTheme,
+                _ => null,
+            };
+        }
+
         public SoundDefinition[] Sounds = Array.Empty<SoundDefinition>();
     }
 }

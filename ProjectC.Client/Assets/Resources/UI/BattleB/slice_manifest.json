@@ -1,0 +1,143 @@
+{
+  "panel_dark": {
+    "size_px": [
+      96,
+      96
+    ],
+    "slice_border_px": [
+      40,
+      40,
+      40,
+      40
+    ],
+    "pixels_per_unit": 2
+  },
+  "panel_white": {
+    "size_px": [
+      104,
+      104
+    ],
+    "slice_border_px": [
+      44,
+      44,
+      44,
+      44
+    ],
+    "pixels_per_unit": 2
+  },
+  "button_white": {
+    "size_px": [
+      100,
+      100
+    ],
+    "slice_border_px": [
+      42,
+      42,
+      42,
+      42
+    ],
+    "pixels_per_unit": 2
+  },
+  "button_yellow": {
+    "size_px": [
+      100,
+      100
+    ],
+    "slice_border_px": [
+      42,
+      42,
+      42,
+      42
+    ],
+    "pixels_per_unit": 2
+  },
+  "chain_white": {
+    "size_px": [
+      88,
+      88
+    ],
+    "slice_border_px": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "pixels_per_unit": 2
+  },
+  "chain_current": {
+    "size_px": [
+      88,
+      88
+    ],
+    "slice_border_px": [
+      36,
+      36,
+      36,
+      36
+    ],
+    "pixels_per_unit": 2
+  },
+  "counter": {
+    "size_px": [
+      108,
+      108
+    ],
+    "slice_border_px": null,
+    "pixels_per_unit": 2
+  },
+  "stat_atk": {
+    "size_px": [
+      128,
+      84
+    ],
+    "slice_border_px": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "pixels_per_unit": 2
+  },
+  "stat_hp": {
+    "size_px": [
+      128,
+      84
+    ],
+    "slice_border_px": [
+      20,
+      20,
+      20,
+      20
+    ],
+    "pixels_per_unit": 2
+  },
+  "card_frame": {
+    "size_px": [
+      336,
+      396
+    ],
+    "slice_border_px": [
+      24,
+      24,
+      24,
+      24
+    ],
+    "pixels_per_unit": 2
+  },
+  "art_mask": {
+    "size_px": [
+      336,
+      396
+    ],
+    "slice_border_px": null,
+    "pixels_per_unit": 2
+  },
+  "dots_tile": {
+    "size_px": [
+      24,
+      24
+    ],
+    "slice_border_px": null,
+    "pixels_per_unit": 2
+  }
+}

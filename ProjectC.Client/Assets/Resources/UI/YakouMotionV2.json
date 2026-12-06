@@ -1,0 +1,380 @@
+{
+  "turn": {
+    "durationMs": 720,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 720,
+    "stateCommitMs": 720
+  },
+  "draw": {
+    "durationMs": 650,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 115,
+      "rotationDeg": 22,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 650
+  },
+  "summon": {
+    "durationMs": 340,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 68,
+      "rotationDeg": -10,
+      "scale": 1.06
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 340
+  },
+  "special": {
+    "durationMs": 460,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 90,
+      "rotationDeg": 0,
+      "scale": 1.05
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 460
+  },
+  "discard": {
+    "durationMs": 355,
+    "easing": "inOutCubic",
+    "transform": {
+      "x": 0,
+      "y": 70,
+      "rotationDeg": 24,
+      "scale": 0.27
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 355
+  },
+  "necromancy": {
+    "durationMs": 330,
+    "easing": "inOutCubic",
+    "transform": {
+      "x": 0,
+      "y": 80,
+      "rotationDeg": -28,
+      "scale": 0.35
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 330
+  },
+  "devour": {
+    "durationMs": 395,
+    "easing": "inCubic",
+    "transform": {
+      "x": 0,
+      "y": 38,
+      "rotationDeg": 16,
+      "scale": 0.15
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 395
+  },
+  "manifest": {
+    "durationMs": 820,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1.12
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 710,
+    "stateCommitMs": 760
+  },
+  "effect": {
+    "durationMs": 560,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 252
+  },
+  "mill": {
+    "durationMs": 620,
+    "easing": "inOutCubic",
+    "transform": {
+      "x": 0,
+      "y": 72,
+      "rotationDeg": 15,
+      "scale": 0.29
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 484
+  },
+  "salvage": {
+    "durationMs": 440,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 80,
+      "rotationDeg": -13,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 440
+  },
+  "spell": {
+    "durationMs": 520,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 55,
+      "rotationDeg": -12,
+      "scale": 0.95
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 470,
+    "stateCommitMs": 520
+  },
+  "priority": {
+    "durationMs": 550,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 550,
+    "stateCommitMs": 550
+  },
+  "response": {
+    "durationMs": 860,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 800,
+    "stateCommitMs": 760
+  },
+  "pass": {
+    "durationMs": 240,
+    "easing": "linear",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 240
+  },
+  "chainIntro": {
+    "durationMs": 800,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 800,
+    "stateCommitMs": 720
+  },
+  "chainLink": {
+    "durationMs": 1080,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 735
+  },
+  "raidIntro": {
+    "durationMs": 540,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 540,
+    "stateCommitMs": 540
+  },
+  "defense": {
+    "durationMs": 500,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 430,
+    "stateCommitMs": 500
+  },
+  "impact": {
+    "durationMs": 680,
+    "easing": "inOutCubic",
+    "transform": {
+      "x": 0,
+      "y": 30,
+      "rotationDeg": 0,
+      "scale": 1.06
+    },
+    "localShakePx": 7,
+    "hitStopMs": 46,
+    "cutInMs": 0,
+    "stateCommitMs": 354
+  },
+  "direct": {
+    "durationMs": 690,
+    "easing": "inOutCubic",
+    "transform": {
+      "x": 0,
+      "y": 32,
+      "rotationDeg": 0,
+      "scale": 1.05
+    },
+    "localShakePx": 7,
+    "hitStopMs": 38,
+    "cutInMs": 0,
+    "stateCommitMs": 352
+  },
+  "damage": {
+    "durationMs": 535,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 65,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 4,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 207
+  },
+  "heal": {
+    "durationMs": 650,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 62,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 280
+  },
+  "destroy": {
+    "durationMs": 570,
+    "easing": "inCubic",
+    "transform": {
+      "x": 0,
+      "y": 50,
+      "rotationDeg": 16,
+      "scale": 0.21
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 439
+  },
+  "resource": {
+    "durationMs": 400,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1.12
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 100
+  },
+  "gallery": {
+    "durationMs": 220,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 260,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 220
+  },
+  "fieldNegation": {
+    "durationMs": 1230,
+    "easing": "outCubic",
+    "transform": {
+      "x": 0,
+      "y": 0,
+      "rotationDeg": 0,
+      "scale": 1
+    },
+    "localShakePx": 0,
+    "hitStopMs": 0,
+    "cutInMs": 0,
+    "stateCommitMs": 652
+  }
+}

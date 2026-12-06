@@ -51,7 +51,7 @@ namespace ProjectC.Client
             Life.text = player.Life.ToString();
             if (_seatLabel != null)
             {
-                _seatLabel.text = BattleText.Get(own ? "ui.battle.reference.player" : "ui.battle.reference.enemy");
+                _seatLabel.text = own ? "PLAYER" : "ENEMY";
             }
         }
 
@@ -143,6 +143,15 @@ namespace ProjectC.Client
                     slot.Amount.text = amount;
                 }
                 slot.Root.SetActive(true);
+                if (slot.Amount.GetComponent<LocalizedBattleFont>() is { Role: BattleFontRole.Number })
+                {
+                    slot.Amount.color = resourceId switch
+                    {
+                        "Ki" => new Color32(255, 226, 41, 255),
+                        "Spirit" => new Color32(193, 138, 255, 255),
+                        _ => new Color32(248, 245, 255, 255),
+                    };
+                }
                 _resourceAmounts[resourceId] = slot.Amount;
             }
         }

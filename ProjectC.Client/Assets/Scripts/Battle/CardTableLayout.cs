@@ -160,9 +160,14 @@ namespace ProjectC.Client
         {
             if (item.TryGetComponent(out BattleFieldSurface surface))
             {
-                surface.SetQuad(HasFieldProjection && count <= _fieldSlots.Length && index >= 0 && index < count
-                    ? _fieldSlots[FieldIndex(index, count)].Corners : null);
+                surface.SetQuad(FieldProjection(index, count));
             }
+        }
+
+        internal Vector2[] FieldProjection(int index, int count)
+        {
+            return HasFieldProjection && count <= _fieldSlots.Length && index >= 0 && index < count
+                ? _fieldSlots[FieldIndex(index, count)].Corners : null;
         }
 
         private float FocusPositionX(float x)

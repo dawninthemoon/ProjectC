@@ -12,6 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a4159c2db06942aba4b41efd1c36c5b, type: 3}
   m_Name: ClientSoundLibrary
   m_EditorClassIdentifier: 
+  LobbyTheme: {fileID: 8300000, guid: ba96972e99355a67ba32461e436256fe, type: 3}
+  DeckTheme: {fileID: 8300000, guid: 0d468b8d1caa5b758c8a154e44a393a8, type: 3}
+  BattleTheme: {fileID: 8300000, guid: e0d4fdff50215e898ab2e498e8283890, type: 3}
+  VictoryTheme: {fileID: 8300000, guid: 7f3292b1d03b51a3af7889fc5c3df619, type: 3}
+  DefeatTheme: {fileID: 8300000, guid: a4095625e9a558da8d104ccbaef92a73, type: 3}
   Sounds:
   - Cue: 0
     Clip: {fileID: 8300000, guid: de04edde2821f4056990e212ae190652, type: 3}
@@ -83,3 +88,63 @@ MonoBehaviour:
     Gain: 0.65
     Pitch: 1
     Cooldown: 0.12
+  - Cue: 14
+    Clip: {fileID: 8300000, guid: e9deb0729a2c5ab3afc44009079b75a7, type: 3}
+    Gain: 0.44
+    Pitch: 1
+    Cooldown: 0.045
+  - Cue: 15
+    Clip: {fileID: 8300000, guid: f388c0984cfb5d7b82ae5f99008294a2, type: 3}
+    Gain: 0.69
+    Pitch: 1
+    Cooldown: 0.09
+  - Cue: 16
+    Clip: {fileID: 8300000, guid: fc054b4cd492578cabd3311df6c3ef9c, type: 3}
+    Gain: 0.62
+    Pitch: 1
+    Cooldown: 0.095
+  - Cue: 17
+    Clip: {fileID: 8300000, guid: f45631da444157218b468bd36a58cd0e, type: 3}
+    Gain: 0.64
+    Pitch: 1
+    Cooldown: 0.1
+  - Cue: 18
+    Clip: {fileID: 8300000, guid: 742cd6f3dfdc55f79ca8e5961023357c, type: 3}
+    Gain: 0.86
+    Pitch: 1
+    Cooldown: 0.06
+  - Cue: 19
+    Clip: {fileID: 8300000, guid: 3a944d923a5055db92d527b69c44a121, type: 3}
+    Gain: 0.68
+    Pitch: 1
+    Cooldown: 0.05
+  - Cue: 20
+    Clip: {fileID: 8300000, guid: a73298e1a8bf5df3833fdab64553f238, type: 3}
+    Gain: 0.53
+    Pitch: 1
+    Cooldown: 0.08
+  - Cue: 21
+    Clip: {fileID: 8300000, guid: 49ddf66ca145572490457d755e9a46f7, type: 3}
+    Gain: 0.39
+    Pitch: 1
+    Cooldown: 0.08
+  - Cue: 22
+    Clip: {fileID: 8300000, guid: 11f1bce79eed5958aa6ed9fa0b2980be, type: 3}
+    Gain: 0.5
+    Pitch: 1
+    Cooldown: 0.062
+  - Cue: 23
+    Clip: {fileID: 8300000, guid: f71cb18bfe1e5269a497a11eff1d52b8, type: 3}
+    Gain: 0.5
+    Pitch: 1
+    Cooldown: 0.062
+  - Cue: 24
+    Clip: {fileID: 8300000, guid: 5498a8cad5245243aa59fb149d8893a2, type: 3}
+    Gain: 0.55
+    Pitch: 1
+    Cooldown: 0.067
+  - Cue: 25
+    Clip: {fileID: 8300000, guid: 79c5827afebf748eb8b194afe566f099, type: 3}
+    Gain: 0.75
+    Pitch: 1
+    Cooldown: 0
