@@ -1,6 +1,7 @@
 #include "CardCatalog.hpp"
 #include "YakouHeadless.hpp"
 #include "YakouUtility.hpp"
+#include "YakouBeam.hpp"
 #include "YakouPrototype.hpp"
 
 #include <algorithm>
@@ -29,6 +30,7 @@ struct Options
     std::filesystem::path Output;
     std::filesystem::path Replay;
     MatchSettings Match;
+    BeamSettings Beam;
     std::array<std::string, 2> Agents{"random", "random"};
     std::size_t Explain = 0;
     std::size_t Games = 1;
@@ -67,11 +69,27 @@ Options Parse(int argc, char* argv[])
         }
         else if (flag == "--agent1" || flag == "--agent2")
         {
-            if (value != "random" && value != "greedy")
+            if (value != "random" && value != "greedy" && value != "beam")
             {
-                throw std::invalid_argument("Agent must be random or greedy");
+                throw std::invalid_argument("Agent must be random, greedy or beam");
             }
             options.Agents[flag == "--agent1" ? 0 : 1] = value;
+        }
+        else if (flag == "--beam-width")
+        {
+            options.Beam.Width = Number<std::size_t>(value);
+        }
+        else if (flag == "--beam-depth")
+        {
+            options.Beam.Depth = Number<std::size_t>(value);
+        }
+        else if (flag == "--beam-nodes")
+        {
+            options.Beam.MaxExpanded = Number<std::size_t>(value);
+        }
+        else if (flag == "--beam-evaluations")
+        {
+            options.Beam.MaxEvaluations = Number<std::size_t>(value);
         }
         else if (flag == "--explain")
         {
@@ -180,6 +198,7 @@ bool Run(Options const& options)
     auto const catalog = LoadProfile(options.Data, options.Profile);
     auto decks = ShuffledDecks(catalog, options.DeckIds, options.Match.GameSeed);
     UtilityEvaluator const evaluator(catalog.Cards.at("Cards"));
+    ForwardModel const model(catalog.Cards.at("Cards"));
     // A new directory prevents accidental overwrite of a previous reproduction.
     if (!std::filesystem::create_directory(options.Output))
     {
@@ -215,13 +234,34 @@ bool Run(Options const& options)
         RandomAgent second(seeds());
         GreedyAgent firstGreedy(evaluator, options.Explain);
         GreedyAgent secondGreedy(evaluator, options.Explain);
-        Agent* const firstAgent = options.Agents[0] == "greedy" ? static_cast<Agent*>(&firstGreedy) : &first;
-        Agent* const secondAgent = options.Agents[1] == "greedy" ? static_cast<Agent*>(&secondGreedy) : &second;
-        auto result = RunMatch(catalog, decks, settings, {firstAgent, secondAgent});
+        BeamSearchAgent firstBeam(model, evaluator, options.Beam, options.Explain);
+        BeamSearchAgent secondBeam(model, evaluator, options.Beam, options.Explain);
+        auto select = [](std::string const& name, RandomAgent& random, GreedyAgent& greedy, BeamSearchAgent& beam) -> Agent*
+        {
+            if (name == "beam")
+            {
+                return &beam;
+            }
+            if (name == "greedy")
+            {
+                return &greedy;
+            }
+            return &random;
+        };
+        auto result = RunMatch(catalog, decks, settings,
+            {select(options.Agents[0], first, firstGreedy, firstBeam),
+             select(options.Agents[1], second, secondGreedy, secondBeam)});
         result["agents"] = options.Agents;
+        if (std::ranges::find(options.Agents, "beam") != options.Agents.end())
+        {
+            result["beamStatistics"] = {firstBeam.Statistics(), secondBeam.Statistics()};
+            result["beamSettings"] = {{"width", options.Beam.Width}, {"depth", options.Beam.Depth},
+                {"maxExpanded", options.Beam.MaxExpanded}, {"maxEvaluations", options.Beam.MaxEvaluations}};
+        }
         if (options.Explain > 0)
         {
             result["greedyRankDiagnostics"] = {firstGreedy.Diagnostics(), secondGreedy.Diagnostics()};
+            result["beamRankDiagnostics"] = {firstBeam.Diagnostics(), secondBeam.Diagnostics()};
         }
         result["profile"] = options.Profile;
         result["deckIds"] = options.DeckIds;
@@ -289,7 +329,8 @@ int main(int argc, char* argv[])
         if (argc == 2 && std::string_view(argv[1]) == "--help")
         {
             std::cout << "ProjectCYakouHeadless --profile alpha01|alpha02 --deck1 ID --deck2 ID\n"
-                "  --agent1 random|greedy --agent2 random|greedy --explain N\n"
+                "  --agent1 random|greedy|beam --agent2 random|greedy|beam --explain N\n"
+                "  --beam-width N --beam-depth N --beam-nodes N --beam-evaluations N\n"
                 "  --game-seed N --agent-seed N --first-player 1|2 --games N\n"
                 "  --max-turns N --max-commands N --data DIRECTORY --output NEW_DIRECTORY\n"
                 "  --replay MATCH_JSON [--data DIRECTORY]\n";

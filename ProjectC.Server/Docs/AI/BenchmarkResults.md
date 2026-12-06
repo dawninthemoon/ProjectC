@@ -173,3 +173,57 @@ ProjectCYakouHeadless --profile alpha01 --deck1 YakouAlphaGrave --deck2 YakouAlp
 ```
 
 Chronological Random command logs and final hashes were also checked directly against the Phase 1 output for seeds 100 (Alpha 01) and 200 (Alpha 02). Raw per-match records stay private.
+
+## Phase 3 observation beam comparison
+
+Weights remained at the Phase 2 defaults. Development used seeds starting at 81000, 81010, 81100 and 81110, four seeds each with both policy assignments. Each configuration had 32 Beam vs Greedy games. The initial (4,2), (8,3) and (16,4) width/depth runs won 14, 16 and 14 games respectively. The implementation review fixed zero-material summons, placement deduplication and inactive-resource gains. Development reruns won 14, 15 and 14 respectively. Candidate evaluations/expanded nodes were 8,062/1,443, 11,796/2,884 and 15,185/4,533. Depth 4 was reached on 16 of 1,465 nontrivial decisions. We kept width 8 and depth 3 to test deeper supported chains with intermediate cost. Limits are 24 expanded nodes and 80 projection attempts.
+
+Two earlier held-out runs are preserved. The first prototype run at seeds starting 120000 produced 131/288 Beam wins against Greedy and 264/288 against Random. The reviewed model at seeds starting 121000 produced 129/288 and 260/288. A paired replay audit of the reviewed model identified one pending-count difference in 326 fully projected edges. An isolated 4010 requires acknowledgement even when its target list is empty. The model now stops at an empty optional choice unless the authored path has a known automatic drain. The policy, weights and search configuration stayed fixed for the final independent seed set.
+
+### Final holdout
+
+Apple M4, 16 GB, macOS Release and four workers. For each row, run 12 consecutive seeds from the listed seed for starter 1 and 12 from seed + 30 for starter 2. Agent seed equals game seed + 20,000. Each identical seed/starter/deck specification runs Beam/Greedy and Greedy/Beam, Beam/Random and Random/Beam, and Greedy/Greedy. The caps are 100 turns and 1,000 commands per match.
+
+| Profile | Seat 1 vs seat 2 | Starter 1 seed | Beam vs Greedy wins | Beam vs Random wins |
+| --- | --- | ---: | ---: | ---: |
+| Alpha 01 | Grave vs Grave | 122000 | 22/48 | 47/48 |
+| Alpha 01 | Grave vs Raid | 122100 | 19/48 | 48/48 |
+| Alpha 01 | Raid vs Guard | 122200 | 23/48 | 47/48 |
+| Alpha 02 | BloodOni vs BloodOni | 122300 | 26/48 | 37/48 |
+| Alpha 02 | Onmyoryo vs BloodOni | 122400 | 25/48 | 38/48 |
+| Alpha 02 | Onmyoryo vs Onmyoryo | 122500 | 24/48 | 44/48 |
+
+Beam won **139/288 (48.26%) against Greedy**, 64/144 in Alpha 01 and 75/144 in Alpha 02. It won 74/144 when starting and 65/144 going second. Beam won **261/288 (90.63%) against Random**. The 95% confidence intervals from a 10,000-resample paired bootstrap are 44.44–52.08% versus Greedy and 87.50–93.40% versus Random. Resampling uses a fixed seed (7427) and keeps both policy assignments together within each profile, ordered deck pair and starter stratum. The 144 Greedy mirrors control for seat/deck differences. No strength increase over Greedy was established.
+
+| Comparison | Deck exhaustion | Other winner | Avg. ending turn | Probe rejections | Authoritative rejections | Normal finishes / replays |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Beam vs Greedy | 180 | 108 | 31.59 | 822 | 0 | 288/288 |
+| Beam vs Random | 174 | 114 | 25.23 | 1,140 | 0 | 288/288 |
+| Greedy vs Greedy | 86 | 58 | 31.97 | 378 | 0 | 144/144 |
+
+In Beam/Greedy, the ending life and field-count means were 14.09/2.60 for Beam and 13.73/2.46 for Greedy. In Beam/Random they were 17.25/3.43 and 7.79/2.63. Greedy controls averaged 13.71/2.59 across both seats. The high share of deck exhaustion limits what the win count alone says about combat.
+
+### Search and model costs
+
+| Beam vs Greedy timing | Beam mean / P95 in µs | Greedy mean / P95 in µs |
+| --- | ---: | ---: |
+| Ranked policy stage | 99.367 / 468.125 | 12.857 / 57.083 |
+| Probe until approval | 23.399 / 73.583 | 23.585 / 75.458 |
+| Candidate generation through probes | 127.002 / 539.792 | 40.922 / 130.625 |
+| Same-input main rankings, diagnostics disabled | 435.497 / 2379.880 | 28.808 / 92.208 |
+
+The paired same-input microbenchmark rebuilt 12 Greedy-mirror records and alternated evaluation order on each of 811 multi-candidate main decisions. It excludes proposals, snapshots and probes and samples only main decisions, where the search can run. The mixed table includes the regular policy's broader distribution of forced, response and main decisions.
+
+Beam evaluated 90,266 projected transitions and expanded 30,190 nodes in the 13,518 Beam/Greedy decisions with multiple candidates. Observed maximum depth was 0/1/2/3 for 8,498/3,103/1,282/635 decisions. Limits were reached in 291/13,518 (2.15%). In 11,663 decisions (86.28%) no root score was promoted. The first ranked action differed from Greedy in 815 decisions. The projected transition outcomes were 64,260 open, 13,690 hidden, 9,829 unsupported and 2,487 invalid. Invalid projections include legal-action proposals with an occupied slot that does not match the selected material. Such projections do not replace gateway validation.
+
+The audit on the same 12 Greedy mirrors compared 496 accepted main summon, manifestation and selection commands. Of those, 373 fully projected commands matched the actual checked zone identities, field stats, countdown, Ki, allowance and pending count. Thirty stopped at hidden information and 93 at an unsupported boundary. This is a sampled check of visible single transitions. It does not establish how the opponent will answer or that a promising continuation remains best after observing the real result.
+
+The supported combo improved a verified local outcome, but a small subset of the games' decisions had depth three. Stopping at response, hidden and unsupported branches means the model compares an optimistic own-only continuation with one-action estimates for other roots. Both the coverage gap and timing wall are more plausible limits than brute-force width alone. No hidden outcome was sampled and no evaluation parameter was adjusted on the holdouts.
+
+Example command from the final holdout:
+
+```sh
+ProjectCYakouHeadless --profile alpha01 --deck1 YakouAlphaGrave --deck2 YakouAlphaGrave \
+  --agent1 beam --agent2 greedy --beam-width 8 --beam-depth 3 --beam-nodes 24 --beam-evaluations 80 \
+  --first-player 1 --game-seed 122000 --agent-seed 142000 --games 12 --output fresh-local-result-dir
+```
