@@ -19,7 +19,7 @@ namespace ProjectC.Client
         private Action _yakouBrowseClosed;
         private RectTransform _content;
         private RectTransform _slotTemplate;
-        private TMP_Text _title;
+        private TMP_Text _title, _publicCount;
         private CardSelectionBar _selectionBar;
         [SerializeField] private bool _showFieldMirrors = true;
         private Outline _graveOutline;
@@ -31,8 +31,11 @@ namespace ProjectC.Client
         private Vector2 _browseAnchorMin, _browseAnchorMax, _browsePivot, _browsePosition, _browseSize;
         private bool _compactChoice;
         private bool _detailWasVisible;
+        private Coroutine _yakouGalleryAnimation;
+        private Vector2 _yakouGalleryPosition;
         public CardSelectionBar SelectionBar => _selectionBar;
         private Button _close;
+        private ScrollRect _browseScroll;
         private readonly List<CardWidget> _cards = new List<CardWidget>();
         public bool Choosing { get; private set; }
         private IDisposable _browseScope;
@@ -56,6 +59,8 @@ namespace ProjectC.Client
                 throw new InvalidOperationException("CardGallery requires the shared CardSelectionBar prefab.");
             }
             _selectionBar.VisibilityChanged += HideChoiceDetails;
+            this.Bind("GalleryCardCount", out _publicCount);
+            _browseScroll = GetComponent<ScrollRect>();
             _close.onClick.AddListener(Close);
             presenter.Client.OwnDeckContentsReceived += ShowRemainingDeck;
             presenter.Client.OwnDeckReadFailed += DeckReadFailed;
@@ -80,6 +85,8 @@ namespace ProjectC.Client
             {
                 throw new InvalidOperationException("Yakou gallery requires its authored controls.");
             }
+            this.Bind("GalleryCardCount", out _publicCount);
+            _browseScroll = GetComponent<ScrollRect>();
             _close.onClick.AddListener(Close);
             _selectionBar.VisibilityChanged += visibilityChanged;
         }
@@ -94,13 +101,43 @@ namespace ProjectC.Client
 
         public void ShowYakouPublicZones(string title, IEnumerable<CardView> cards)
         {
+            bool opening = !gameObject.activeSelf || Choosing;
             Begin(title, false);
+            if (opening)
+            {
+                var rect = (RectTransform)transform;
+                _yakouGalleryPosition = rect.anchoredPosition;
+                _yakouGalleryAnimation = StartCoroutine(SlideYakouGallery(rect));
+            }
             transform.SetAsLastSibling();
             int index = 0;
             foreach (var card in cards)
             {
                 var widget = Add(card, index++);
                 widget.Clicked = selected => _yakouInspect?.Invoke(selected.Card);
+            }
+        }
+
+        private System.Collections.IEnumerator SlideYakouGallery(RectTransform rect)
+        {
+            var clip = YakouMotionProfile.Get("gallery");
+            for (float elapsed = 0; elapsed < clip.Duration; elapsed += Time.unscaledDeltaTime)
+            {
+                float progress = clip.Ease(elapsed / clip.Duration);
+                rect.anchoredPosition = _yakouGalleryPosition + Vector2.down * (clip.Arc * (1 - progress));
+                yield return null;
+            }
+            rect.anchoredPosition = _yakouGalleryPosition;
+            _yakouGalleryAnimation = null;
+        }
+
+        private void ResetGalleryAnimation()
+        {
+            if (_yakouGalleryAnimation != null)
+            {
+                StopCoroutine(_yakouGalleryAnimation);
+                _yakouGalleryAnimation = null;
+                ((RectTransform)transform).anchoredPosition = _yakouGalleryPosition;
             }
         }
 
@@ -123,6 +160,7 @@ namespace ProjectC.Client
             ReleaseBrowse();
             if (choosing)
             {
+                ResetGalleryAnimation();
                 UseChoiceLayout();
             }
             else
@@ -131,6 +169,11 @@ namespace ProjectC.Client
             }
             Choosing = choosing;
             _title.text = title;
+            if (_publicCount != null)
+            {
+                _publicCount.text = "0";
+                _publicCount.gameObject.SetActive(!choosing);
+            }
             _title.gameObject.SetActive(!choosing);
             _close.gameObject.SetActive(!choosing);
             foreach (var card in _cards)
@@ -154,6 +197,10 @@ namespace ProjectC.Client
                 _cards.Add(card);
             }
             var widget = _cards[index];
+            if (_publicCount != null)
+            {
+                _publicCount.text = (index + 1).ToString();
+            }
             widget.gameObject.SetActive(true);
             widget.transform.parent.gameObject.SetActive(true);
             widget.Bind(value, false, false, false, false);
@@ -169,9 +216,9 @@ namespace ProjectC.Client
                 }
             };
             widget.HoverLeft = null;
-            widget.DragStarted = null;
-            widget.DragMoved = null;
-            widget.DragEnded = null;
+            widget.DragStarted = _browseScroll != null ? (card, pointer) => _browseScroll.OnBeginDrag(pointer) : null;
+            widget.DragMoved = _browseScroll != null ? (card, pointer) => _browseScroll.OnDrag(pointer) : null;
+            widget.DragEnded = _browseScroll != null ? (card, pointer) => _browseScroll.OnEndDrag(pointer) : null;
             return widget;
         }
 
@@ -493,7 +540,7 @@ namespace ProjectC.Client
             }
             if (_graveOutline != null)
             {
-                _graveOutline.effectColor = focused ? new Color(1, .65f, .2f, .9f) : _graveOutlineColor;
+                _graveOutline.effectColor = focused ? new Color32(255, 234, 24, 230) : _graveOutlineColor;
                 _graveOutline.effectDistance = focused ? new Vector2(3, -3) : _graveOutlineDistance;
                 _graveOutline.enabled = focused || _graveOutlineEnabled;
                 if (_graveLabel != null)
@@ -509,6 +556,7 @@ namespace ProjectC.Client
 
         private void OnDisable()
         {
+            ResetGalleryAnimation();
             ReleaseBrowse();
             SetGraveyardFocus(false);
         }

@@ -234,7 +234,8 @@ namespace ProjectC.Client
                 if (_counters.TryGetValue(id, out var counter))
                 {
                     int value = _request.AttackCounters[id];
-                    counter.color = value <= 1 ? new Color(1, .42f, .28f) : new Color(1, .95f, .8f);
+                    counter.color = _yakou ? new Color32(17, 16, 25, 255)
+                        : value <= 1 ? new Color(1, .42f, .28f) : new Color(1, .95f, .8f);
                     var group = counter.GetComponent<CanvasGroup>();
                     if (group == null && !_yakou)
                     {

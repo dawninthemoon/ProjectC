@@ -279,9 +279,13 @@ private:
     [[nodiscard]] Json PresentationCard(int instance, YakouUnit const* unit = nullptr) const;
     void RecordCardMove(char const* kind, int player, int instance, int slot = -1,
                         YakouUnit const* unit = nullptr, int destinationSlot = -1);
-    void RecordEffect(char const* kind, int player, int source, std::vector<int> const& targets);
+    Json PublicFieldTargets(std::vector<int> const& targets) const;
+    void RecordChainStep(int player, int source, std::vector<int> const& targets, int negatedTarget = 0);
+    void RecordEffect(char const* kind, int player, int source, std::vector<int> const& targets,
+                      std::string const& trigger = {});
     void RecordResponseActivation();
-    void RecordPendingChainPresentation(YakouPendingEffect const& queued);
+    void RecordPendingChainPresentation(YakouPendingEffect const& queued, std::vector<int> const& targets);
+    void RecordStatDelta(int player, int instance, int slot, char const* stat, int delta);
     void RecordDelta(int player, int instance, int delta, int slot = -1);
     void ChangeResource(YakouPlayer& player, std::string const& resource, int delta);
     void PayResources(YakouPlayer& player, YakouResourceAmounts const& costs);

@@ -150,14 +150,34 @@ void Reply(std::shared_ptr<ClientSession> const& client,
 }
 
 YakouTransportHub::YakouTransportHub(std::string const& dataDirectory,
-                                     std::size_t maxRooms, bool alpha02)
+                                     std::size_t maxRooms, bool alpha02,
+                                     int turnDurationSeconds)
     : catalog_(alpha02
         ? YakouPrototype::LoadAuthoringSnapshot(std::filesystem::path(dataDirectory) /
                                                 "Alpha02" / "AuthoringSnapshot.json",true)
         : YakouPrototype::Load(std::filesystem::path(dataDirectory) / "YakouPrototype")),
-      maxRooms_(maxRooms)
+      maxRooms_(maxRooms), turnDuration_(turnDurationSeconds)
 {
     (void)Decks(catalog_, {DefaultYakouDeckId, DefaultYakouDeckId});
+}
+
+Json YakouTransportHub::Snapshot(Room const& room, std::string const& connectionKey,
+                                   bool includeBattleEvents) const
+{
+    auto snapshot = room.Session->Snapshot(connectionKey, includeBattleEvents);
+    auto const phase = room.Session->Match().Phase();
+    bool const active = room.Joined && phase != YakouPhase::TurnStart && phase != YakouPhase::Finished &&
+                        room.TurnClockStarted != Clock::time_point{};
+    auto const duration = std::chrono::duration_cast<std::chrono::milliseconds>(turnDuration_);
+    auto const remaining = !active ? duration : std::clamp(
+        std::chrono::duration_cast<std::chrono::milliseconds>(
+            room.TurnClockStarted + turnDuration_ - Clock::now()),
+        std::chrono::milliseconds::zero(), duration);
+    // The display clock lives in the transport. Wall time never enters deterministic rules or replays.
+    snapshot["TurnClock"] = {{"Owner", room.Session->Match().ActivePlayer()},
+                             {"DurationMs", duration.count()}, {"RemainingMs", remaining.count()},
+                             {"Running", active}};
+    return snapshot;
 }
 
 void YakouTransportHub::SnapshotBoth(std::string const& id, Room const& room,
@@ -170,7 +190,7 @@ void YakouTransportHub::SnapshotBoth(std::string const& id, Room const& room,
             Reply(client, "YakouSnapshot", requestId, id,
                   {{"Seat", seat}, {"DeckId", room.DeckIds[seat - 1]},
                    {"Sequence", room.Session->Sequence()},
-                   {"State", room.Session->Snapshot(client->YakouConnectionKey, includeBattleEvents)}});
+                   {"State", Snapshot(room, client->YakouConnectionKey, includeBattleEvents)}});
     }
 }
 
@@ -432,11 +452,12 @@ void YakouTransportHub::Receive(std::shared_ptr<ClientSession> const& client,
     {
         Reply(client, "YakouSnapshot", requestId, id,
               {{"Sequence", room.Session->Sequence()},
-               {"State", room.Session->Snapshot(client->YakouConnectionKey)}});
+               {"State", Snapshot(room, client->YakouConnectionKey)}});
         return;
     }
     if (!room.Joined) { reject("WaitingForOpponent"); return; }
     auto const before = room.Session->Sequence();
+    auto const beforePhase = room.Session->Match().Phase();
     auto const result = room.Session->Dispatch(
         client->YakouConnectionKey, requestId, input.at("Command"));
     Reply(client, "YakouCommandResult", requestId, id,
@@ -444,6 +465,12 @@ void YakouTransportHub::Receive(std::shared_ptr<ClientSession> const& client,
            {"Sequence", result.at("Sequence")}});
     if (room.Session->Sequence() != before)
     {
+        auto const afterPhase = room.Session->Match().Phase();
+        if (beforePhase == YakouPhase::TurnStart && afterPhase != YakouPhase::TurnStart &&
+            afterPhase != YakouPhase::Finished)
+        {
+            room.TurnClockStarted = Clock::now();
+        }
         SnapshotBoth(id, room, "", true);
     }
 }

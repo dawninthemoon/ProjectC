@@ -50,6 +50,8 @@ namespace ProjectC.Client
         private bool _activationAllowed;
         private bool _playAllowed;
         private bool _hasActionPermissions;
+        private bool _dimmed;
+        private bool _motionOwnsVisual;
         private Vector2 _facePosition;
         private Vector3 _faceScale;
         public TMP_Text Title;
@@ -171,7 +173,7 @@ namespace ProjectC.Client
                 Title.text = hidden ? "" : CardPresentation.Name(card);
             }
             bool visible = card != null && !hidden;
-            bool hasStats = visible && card.CardType != 1 && !ReferenceHandLayout;
+            bool hasStats = visible && card.CardType != 1 && (!ReferenceHandLayout || card.Yakou);
             if (_cardFrame != null)
             {
                 bool spell = visible && card.CardType == 1;
@@ -193,7 +195,7 @@ namespace ProjectC.Client
             {
                 var costs = visible ? CardPresentation.LibraryFor(card).Find(card.DefinitionId)?.ActivationYokaiCosts : null;
                 bool catalogMatches = ClientApp.Instance == null || string.IsNullOrEmpty(ClientApp.Instance.Network.CatalogProblem);
-                bool showCountdown = visible && card.Yakou && !hand && card.YakouCountdown >= 0;
+                bool showCountdown = visible && card.Yakou && card.CardType != 1 && card.YakouCountdown >= 0;
                 bool showCost = visible && hand && !card.Yakou && catalogMatches && costs != null && costs.Length > 0;
                 _cost.gameObject.SetActive(showCost || showCountdown);
                 _cost.transform.parent.gameObject.SetActive(showCost || showCountdown);
@@ -223,10 +225,23 @@ namespace ProjectC.Client
             ArtworkImage.gameObject.SetActive(!hidden);
             if (Title != null)
             {
-                Title.gameObject.SetActive(!hidden && !ReferenceHandLayout
+                Title.gameObject.SetActive(!hidden && card?.Yakou != true && !ReferenceHandLayout
                     && (hand || card?.Yakou == true || _fieldCropProfile == null));
             }
             RenderStatus();
+        }
+
+        internal void SetDisplayedStats(int attack, int health, int countdown)
+        {
+            if (_attack != null && _attack.transform.parent.gameObject.activeSelf)
+            {
+                _attack.text = attack.ToString();
+                _health.text = health.ToString();
+            }
+            if (_cost != null && _cost.isActiveAndEnabled && countdown >= 0)
+            {
+                _cost.text = countdown.ToString();
+            }
         }
 
         public void SetActionPermissions(bool attackAllowed, bool activationAllowed, bool playAllowed = false)
@@ -262,9 +277,21 @@ namespace ProjectC.Client
 
         public void Dim(bool value)
         {
+            _dimmed = value;
+            UpdateVisibility();
+        }
+
+        internal void SetMotionVisualOwned(bool value)
+        {
+            _motionOwnsVisual = value;
+            UpdateVisibility();
+        }
+
+        private void UpdateVisibility()
+        {
             if (opacity != null)
             {
-                opacity.alpha = value ? .28f : 1f;
+                opacity.alpha = _motionOwnsVisual ? 0 : _dimmed ? .28f : 1f;
             }
         }
 

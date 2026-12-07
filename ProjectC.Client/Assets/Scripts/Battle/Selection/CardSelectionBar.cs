@@ -10,11 +10,10 @@ namespace ProjectC.Client
 {
     public sealed class CardSelectionBar : MonoBehaviour
     {
-        private const float CardWidth = 155;
-        private const float CardHeight = 215;
-        private const float CardPitch = 167;
-        private const float ScrollPadding = 12;
-        private const int EdgeFade = 26;
+        private const float CardWidth = 132;
+        private const float CardPitch = 134;
+        private const float ScrollPadding = 20;
+        private const int EdgeFade = 10;
         private RectTransform _content;
         private RectTransform _viewport;
         private RectMask2D _viewportMask;
@@ -274,10 +273,21 @@ namespace ProjectC.Client
                 ? BattleText.Get("ui.selection.count", _selectedCount, _request.MaxCount)
                 : BattleText.Get("ui.selection.range", _selectedCount, _request.MinCount, _request.MaxCount);
             _confirm.interactable = !_submitting && CanConfirm();
-            _confirm.GetComponent<SelectionFrameGraphic>().color = _confirm.interactable
-                ? new Color(.725f, .176f, .192f) : new Color(.329f, .322f, .325f);
-            _confirm.GetComponentInChildren<TMP_Text>().color = _confirm.interactable
-                ? new Color(1, 1, .97f) : new Color(.773f, .761f, .753f);
+            var confirmLabel = _confirm.GetComponentInChildren<TMP_Text>();
+            var legacyFrame = _confirm.GetComponent<SelectionFrameGraphic>();
+            if (_confirm.Bind("BattleBSkin", out Image confirmPlate))
+            {
+                legacyFrame.color = Color.clear;
+                confirmPlate.color = _confirm.interactable ? Color.white : new Color(.61f, .61f, .61f);
+                confirmLabel.color = new Color32(17, 16, 25, 255);
+            }
+            else
+            {
+                legacyFrame.color = _confirm.interactable
+                    ? new Color(.725f, .176f, .192f) : new Color(.329f, .322f, .325f);
+                confirmLabel.color = _confirm.interactable
+                    ? new Color(1, 1, .97f) : new Color(.773f, .761f, .753f);
+            }
             _cancel.interactable = !_submitting && _request.AllowCancel;
         }
 
@@ -307,7 +317,7 @@ namespace ProjectC.Client
                 RefreshSelection();
             }
             _eye.GetComponent<SelectionFrameGraphic>().EyeClosed = _hidden;
-            _eye.GetComponent<Graphic>().color = _hidden ? new Color(.7f, .32f, .25f) : new Color(.15f, .13f, .16f);
+            _eye.GetComponent<Graphic>().color = _hidden ? new Color32(120, 98, 14, 255) : new Color32(27, 25, 36, 255);
             VisibilityChanged?.Invoke(_hidden);
         }
     }

@@ -12,10 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b892fc8b7ef774eb4a67655088b4e71d, type: 3}
   m_Name: BattleFontPalette
   m_EditorClassIdentifier: 
-  _koreanHeading: {fileID: 11400000, guid: 827ecd7311c384834b568963345928fc, type: 2}
-  _japaneseHeading: {fileID: 11400000, guid: edc1dfb6d3daa48e28f0f60d2158e05c, type: 2}
-  _koreanBody: {fileID: 11400000, guid: 53976c2a8432f4d91b9c6a2bf0add6ff, type: 2}
-  _japaneseBody: {fileID: 11400000, guid: 3c4c0ef76556c4727b6c2a6d1d3447d0, type: 2}
-  _koreanHud: {fileID: 11400000, guid: ae68662cd831b434db33b6c150f48b28, type: 2}
-  _japaneseHud: {fileID: 11400000, guid: aa347a7044bea477ea25be3b0d4fb5c6, type: 2}
-  _numbers: {fileID: 11400000, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
+  _koreanHeading: {fileID: 11400000, guid: 146f717dbdcbe40679f2de66c5d1b208, type: 2}
+  _japaneseHeading: {fileID: 11400000, guid: e395957456f324c859c442fc18334fba, type: 2}
+  _koreanBody: {fileID: 11400000, guid: e1e1ab72c0e00484aa72c3e39ffd5c79, type: 2}
+  _japaneseBody: {fileID: 11400000, guid: a815716d1a06e4db0a0069e00e913155, type: 2}
+  _koreanHud: {fileID: 11400000, guid: e1e1ab72c0e00484aa72c3e39ffd5c79, type: 2}
+  _japaneseHud: {fileID: 11400000, guid: a815716d1a06e4db0a0069e00e913155, type: 2}
+  _numbers: {fileID: 11400000, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
+  _englishHeading: {fileID: 11400000, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
+  _koreanBold: {fileID: 11400000, guid: a1a2958bf18144c39aa2c5b82a478ad6, type: 2}
+  _japaneseBold: {fileID: 11400000, guid: a9b61d612a0914fdb93117907946b279, type: 2}

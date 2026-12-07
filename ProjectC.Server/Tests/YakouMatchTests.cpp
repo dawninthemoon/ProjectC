@@ -940,15 +940,49 @@ int main()
                       std::find(choices.begin(), choices.end(), grave[0]) == choices.end() &&
                       std::find(choices.begin(), choices.end(), grave[1]) == choices.end(),
                   "3013 must exclude already paid cost cards from salvage choices");
+            // Exercise a batch that also moves a previously milled card into a private zone.
+            auto combinedBatch = match;
+            (void)combinedBatch.ResolveSelectedEffectAndRunAutomaticTriggers(1, choices.front());
+            auto const publicBatch = combinedBatch.BattleEvents(2);
+            bool hadRedactedMill = false;
+            for (auto const& event : publicBatch)
+            {
+                if (event.at("Type") != "Mill")
+                {
+                    continue;
+                }
+                if (!event.contains("Card"))
+                {
+                    hadRedactedMill = true;
+                    continue;
+                }
+                auto const& publicGrave = combinedBatch.Player(1).Graveyard;
+                int const instance = event.at("Card").at("Id").get<int>();
+                Check(std::find(publicGrave.begin(), publicGrave.end(), instance) != publicGrave.end(),
+                      "Mill must not expose a card that left the public grave");
+            }
+            Check(hadRedactedMill, "Fixture must cover redaction after a mill arrival");
             auto const beforeBadTarget = match.ServerStateHash();
+            match.BeginPresentationBatch();
             Reject([&] { (void)match.ResolveSelectedEffectAndRunAutomaticTriggers(1, grave[0]); });
-            Check(match.ServerStateHash() == beforeBadTarget,
-                  "3013 cannot recover an exiled cost card");
+            Check(match.ServerStateHash() == beforeBadTarget && match.BattleEvents(1).empty(),
+                  "3013 cannot recover an exiled cost card or publish a rejected movement");
             int const selected = choices.front();
             (void)match.ResolveSelectedEffectAndRunAutomaticTriggers(1, selected);
             Check(std::find(match.Player(1).Hand.begin(), match.Player(1).Hand.end(), selected) !=
                       match.Player(1).Hand.end(),
                   "3013 must move the chosen eligible monster into hand");
+            auto const ownerEvents = match.BattleEvents(1);
+            auto const opponentEvents = match.BattleEvents(2);
+            auto const ownSalvage = std::find_if(ownerEvents.begin(), ownerEvents.end(),
+                [](Json const& event) { return event.at("Type") == "Salvage"; });
+            auto const otherSalvage = std::find_if(opponentEvents.begin(), opponentEvents.end(),
+                [](Json const& event) { return event.at("Type") == "Salvage"; });
+            Check(ownSalvage != ownerEvents.end() && otherSalvage != opponentEvents.end() &&
+                      ownSalvage->at("Card").at("Id") == selected &&
+                      *otherSalvage == Json{{"Type", "Salvage"}, {"Player", 1},
+                                            {"From", "Graveyard"}, {"To", "Hand"}},
+                  "Salvage must preserve movement order information without identifying the opponent's hand card");
             YakouReplayCommand start;
             start.Operation = YakouReplayOperation::StartTurn;
             start.Player = 1;
@@ -994,6 +1028,7 @@ int main()
                     2, card, "Normal", {}, 0); });
                 Check(match.ServerStateHash() == hashBefore,
                       "Opponent cannot summon the authored mill monster");
+                match.BeginPresentationBatch();
                 (void)match.SummonAndRunAutomaticTriggers(1, card, "Normal", {}, 0);
                 Check(match.Player(1).Field[0] &&
                           match.Player(1).Field[0]->InstanceId == card &&
@@ -1001,6 +1036,12 @@ int main()
                           match.Player(1).Graveyard.size() == 1 &&
                           match.ViewerSnapshot(2).at("Players")[0].at("Graveyard").size() == 1,
                       "Authored mill monster must move one own deck card into public graveyard");
+                auto const events = match.BattleEvents(1);
+                Check(events == match.BattleEvents(2) && events.front().at("Type") == "Summon" &&
+                          events.back().at("Type") == "Mill" &&
+                          events.back().at("From") == "Deck" && events.back().at("To") == "Graveyard" &&
+                          events.back().at("Card").at("Id") == match.Player(1).Graveyard.back(),
+                      "Mill animation must follow its summon and identify only the public graveyard arrival");
                 YakouReplayCommand start;
                 start.Operation = YakouReplayOperation::StartTurn;
                 start.Player = 1;
@@ -3563,7 +3604,15 @@ int main()
             Check(match.PriorityPlayer() == 2 &&
                       match.Phase() == YakouPhase::SpellResponse,
                   "One pass cannot resolve a counterspell chain");
+            match.BeginPresentationBatch();
             match.PassSpellResponse(2);
+            auto const events = match.BattleEvents(1);
+            Check(events == match.BattleEvents(2) && events.size() >= 4 &&
+                      events[0].at("Type") == "Chain" && events[1].at("Type") == "ChainStep" &&
+                      events[1].at("SourceInstance") == counter && events[1].at("NegatedTarget") == spell &&
+                      events[2].at("SourceInstance") == spell && !events[2].contains("NegatedTarget") &&
+                      events[3].at("Type") == "ChainEnd",
+                  "Presentation must name the actual counterspell and its target in LIFO order");
             Check(match.Phase() == YakouPhase::Main &&
                       match.PriorityPlayer() == 0 &&
                       match.Player(1).Deck.size() == deckSize &&

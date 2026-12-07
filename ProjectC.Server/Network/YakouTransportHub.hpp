@@ -15,7 +15,7 @@ class YakouTransportHub
 {
 public:
     explicit YakouTransportHub(std::string const& dataDirectory, std::size_t maxRooms,
-                               bool alpha02 = false);
+                               bool alpha02, int turnDurationSeconds);
     void Receive(std::shared_ptr<ClientSession> const& client, Json const& request,
                  std::string const& requestId, std::string const& type);
     void Disconnect(std::shared_ptr<ClientSession> const& client);
@@ -39,11 +39,15 @@ private:
         std::array<Clock::time_point, 2> ResumeRetryUntil;
         Clock::time_point LastActivity = Clock::now();
         bool Joined = false;
+        Clock::time_point TurnClockStarted{};
     };
     YakouPrototype catalog_;
     std::size_t maxRooms_;
+    std::chrono::seconds turnDuration_;
     std::map<std::string, Room> rooms_;
 
+    [[nodiscard]] Json Snapshot(Room const& room, std::string const& connectionKey,
+                                bool includeBattleEvents = false) const;
     void SnapshotBoth(std::string const& id, Room const& room,
                       std::string const& requestId = "", bool includeBattleEvents = false) const;
     void CloseRoom(std::string const& id, std::string const& reason);

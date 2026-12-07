@@ -158,10 +158,7 @@ namespace ProjectC.Tests
             _ui.SetHandExpanded(true);
             yield return new WaitForSecondsRealtime(.25f);
             Assert.AreEqual(3, _ui.Hand.Widgets.Count);
-            foreach (var handCard in _ui.Hand.Widgets)
-            {
-                Assert.That(Quaternion.Angle(handCard.transform.localRotation, Quaternion.identity), Is.LessThan(.1f));
-            }
+            AssertAuthoredHandRotation();
             QueueSummon(1);
             yield return Until(() => _ui.Effects.ActiveSummons == 1);
             QueueSummon(2);
@@ -177,9 +174,15 @@ namespace ProjectC.Tests
             AssertRestored(3, 9);
             _ui.SetHandExpanded(true);
             yield return new WaitForSecondsRealtime(.25f);
-            foreach (var card in _ui.Hand.Widgets)
+            AssertAuthoredHandRotation();
+        }
+
+        private void AssertAuthoredHandRotation()
+        {
+            for (int index = 0; index < _ui.Hand.Widgets.Count; ++index)
             {
-                Assert.That(Quaternion.Angle(card.transform.localRotation, Quaternion.identity), Is.LessThan(.1f));
+                _ui.Hand.Layout.GetSlot(index, _ui.Hand.Widgets.Count, out _, out var rotation);
+                Assert.That(Quaternion.Angle(_ui.Hand.Widgets[index].transform.localRotation, rotation), Is.LessThan(.1f));
             }
         }
 

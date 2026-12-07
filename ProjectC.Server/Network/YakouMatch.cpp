@@ -402,9 +402,17 @@ Json YakouMatch::BattleEvents(int viewer) const
     Json result = battleEvents_;
     for (auto& event : result)
     {
-        if (event.at("Type") == "Draw" && event.at("Player") != viewer)
+        if ((event.at("Type") == "Draw" || event.at("Type") == "Salvage") &&
+            event.at("Player") != viewer)
         {
-            // No instance ID, definition, deck index or future deck order leaves the owner.
+            // A movement into the hidden hand carries card identity only for its owner.
+            event.erase("Card");
+        }
+        if (event.at("Type") == "Mill" && event.contains("Card") &&
+            !Contains(Player(event.at("Player").get<int>()).Graveyard,
+                      event.at("Card").at("Id").get<int>()))
+        {
+            // A later operation may have moved this card to a private zone.
             event.erase("Card");
         }
     }
@@ -438,8 +446,7 @@ void YakouMatch::RecordCardMove(char const* kind, int player, int instance, int 
     RecordBattleEvent(std::move(event));
 }
 
-void YakouMatch::RecordEffect(char const* kind, int player, int source,
-                              std::vector<int> const& targets)
+Json YakouMatch::PublicFieldTargets(std::vector<int> const& targets) const
 {
     Json publicTargets = Json::array();
     for (int target : targets)
@@ -456,18 +463,51 @@ void YakouMatch::RecordEffect(char const* kind, int player, int source,
             }
         }
     }
-    auto const* unit = FindUnit(Player(player), source);
-    RecordBattleEvent({{"Type", kind}, {"Player", player},
-                       {"Card", PresentationCard(source, unit)}, {"Targets", std::move(publicTargets)}});
+    return publicTargets;
 }
 
-void YakouMatch::RecordPendingChainPresentation(YakouPendingEffect const& queued)
+void YakouMatch::RecordChainStep(int player, int source, std::vector<int> const& targets, int negatedTarget)
+{
+    Json event = {{"Type", "ChainStep"}, {"Player", player}, {"SourceInstance", source},
+                  {"Targets", PublicFieldTargets(targets)}};
+    int const slot = FindSlot(Player(player), source);
+    if (slot >= 0)
+    {
+        event["SourceSlot"] = slot;
+    }
+    if (negatedTarget != 0)
+    {
+        event["NegatedTarget"] = negatedTarget;
+    }
+    RecordBattleEvent(std::move(event));
+}
+
+void YakouMatch::RecordEffect(char const* kind, int player, int source,
+                              std::vector<int> const& targets, std::string const& trigger)
+{
+    auto const* unit = FindUnit(Player(player), source);
+    Json event = {{"Type", kind}, {"Player", player}, {"Card", PresentationCard(source, unit)},
+                  {"Targets", PublicFieldTargets(targets)}};
+    if (!trigger.empty())
+    {
+        event["Trigger"] = trigger;
+    }
+    if (unit)
+    {
+        event["SourceSlot"] = FindSlot(Player(player), source);
+    }
+    RecordBattleEvent(std::move(event));
+}
+
+void YakouMatch::RecordPendingChainPresentation(YakouPendingEffect const& queued,
+                                                 std::vector<int> const& targets)
 {
     if (queued.Trigger == "OnResolve" && !lastChainResolution_.empty() &&
         lastChainResolution_.back().at("SourceInstance") == queued.SourceCard &&
         lastChainResolution_.back().at("Result") == "PendingSelection")
     {
         RecordBattleEvent({{"Type", "Chain"}});
+        RecordChainStep(queued.Player, queued.SourceCard, targets);
     }
 }
 
@@ -477,6 +517,15 @@ void YakouMatch::RecordResponseActivation()
     auto const& link = chain.Stack.back();
     RecordEffect(link.Trigger == "OnRaid" ? "Effect" : "Spell", link.Controller,
                  link.SourceInstance, link.Targets);
+}
+
+void YakouMatch::RecordStatDelta(int player, int instance, int slot, char const* stat, int delta)
+{
+    if (delta != 0 && slot >= 0)
+    {
+        RecordBattleEvent({{"Type", "Stat"}, {"Player", player}, {"CardId", instance},
+                           {"Slot", slot}, {"Stat", stat}, {"Delta", delta}});
+    }
 }
 
 void YakouMatch::RecordDelta(int player, int instance, int delta, int slot)
@@ -1389,6 +1438,11 @@ void YakouMatch::ApplyEffectDamage(int targetPlayer, int instance, int amount)
     if (slot < 0) return; // A committed target that leaves the field is not retargeted.
     auto& unit = *owner.Field[slot];
     int actual = FilterEffectDamage(instance,amount);
+    if (actual == 0 && chainEffectDamagePrevention_.contains(instance))
+    {
+        RecordBattleEvent({{"Type", "Protect"}, {"Player", targetPlayer}, {"Slot", slot},
+                           {"CardId", instance}, {"Contact", true}});
+    }
     if (actual > 0)
     {
         if (auto it = nextDamageShields_.find(instance); it != nextDamageShields_.end())
@@ -1537,7 +1591,9 @@ void YakouMatch::ResolveExtendedEffect(YakouPendingEffect const& queued, Json co
             }
             auto const adjusted = static_cast<std::int64_t>(unit.Countdown) + action.at("Delta").get<int>();
             Check(adjusted <= std::numeric_limits<int>::max(),"Countdown overflow");
+            int const previous = unit.Countdown;
             unit.Countdown = static_cast<int>(std::max<std::int64_t>(0,adjusted));
+            RecordStatDelta(targetPlayer, target, slot, "AttackCounter", unit.Countdown - previous);
         }
         else if (op == "HealAccumulatedDamage")
         {
@@ -1708,6 +1764,13 @@ void YakouMatch::MillEffect(YakouPlayer& owner, int source, int requestedCount)
     auto const count = std::min(owner.Deck.size(), static_cast<std::size_t>(requestedCount));
     auto const end = owner.Deck.begin() + count;
     owner.Graveyard.insert(owner.Graveyard.end(), owner.Deck.begin(), end);
+    for (std::size_t index = 0; index < count; ++index)
+    {
+        RecordBattleEvent({{"Type", "Mill"}, {"Player", owner.Id}, {"From", "Deck"},
+                           {"To", "Graveyard"}, {"Card", PresentationCard(owner.Deck[index])},
+                           {"DeckCount", owner.Deck.size() - index - 1},
+                           {"GraveCount", owner.Graveyard.size() - count + index + 1}});
+    }
     owner.Deck.erase(owner.Deck.begin(), end);
     journal_.push_back("EffectMill:" + std::to_string(source) + ":" + std::to_string(count));
 }
@@ -1902,7 +1965,8 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
         Check(slot == -1, "Extended effect cannot choose slot");
         auto const choice = PendingEffectChoices(player); // validates ownership and use limit
         YakouMatch next = *this;
-        next.RecordPendingChainPresentation(queued);
+        next.RecordPendingChainPresentation(queued,
+            choice.Operation == "SearchDeck" ? std::vector<int>{} : selectedTargets);
         if (!(choice.MinCount == 0 && choice.MaxCount == 1 && selectedTargets.empty()))
         {
             // Search selectors are definition IDs. The search source is public,
@@ -1915,7 +1979,7 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
             if (queued.Trigger != "OnResolve" || !targets.empty())
             {
                 next.RecordEffect(queued.Trigger == "OnResolve" ? "EffectTarget" : "Effect",
-                                  player, queued.SourceCard, targets);
+                                  player, queued.SourceCard, targets, queued.Trigger);
             }
         }
         next.ResolveExtendedEffect(queued,*definition,selectedTargets);
@@ -1957,9 +2021,9 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
     // and queue, then commit only after all validation succeeds.
     YakouMatch next = *this;
     auto& owner = next.MutablePlayer(player);
-    next.RecordPendingChainPresentation(queued);
     bool declined = false;
     bool const privateTarget = operation == "LookAndChoose";
+    next.RecordPendingChainPresentation(queued, privateTarget ? std::vector<int>{} : selectedTargets);
     auto targets = privateTarget ? std::vector<int>{} : selectedTargets;
     auto const targetMode = action.value("Target", std::string());
     if (targetMode == "Self")
@@ -1975,7 +2039,7 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
         if (queued.Trigger != "OnResolve" || !targets.empty())
         {
             next.RecordEffect(queued.Trigger == "OnResolve" ? "EffectTarget" : "Effect",
-                              player, queued.SourceCard, targets);
+                              player, queued.SourceCard, targets, queued.Trigger);
         }
     }
     if (operation == "ModifyResource")
@@ -2063,6 +2127,9 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
             }
             Remove(owner.Graveyard, selectedTarget);
             owner.Hand.push_back(selectedTarget);
+            next.RecordBattleEvent({{"Type", "Salvage"}, {"Player", player},
+                                    {"From", "Graveyard"}, {"To", "Hand"},
+                                    {"Card", next.PresentationCard(selectedTarget)}});
             next.journal_.push_back("EffectSalvage:" + std::to_string(selectedTarget));
         }
     }
@@ -2110,7 +2177,9 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
                 auto& unit = *owner.Field[slot];
                 auto const adjusted = static_cast<std::int64_t>(unit.Countdown) + delta;
                 Check(adjusted <= std::numeric_limits<int>::max(), "Countdown overflow");
+                int const previous = unit.Countdown;
                 unit.Countdown = static_cast<int>(std::max<std::int64_t>(0, adjusted));
+                next.RecordStatDelta(player, target, slot, "AttackCounter", unit.Countdown - previous);
                 next.journal_.push_back("EffectCountdown:" + std::to_string(target) +
                                         ":" + std::to_string(delta));
             }
@@ -2173,7 +2242,9 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
             {
                 int const value = action.at("Value").get<int>();
                 Check(value >= 0, "Invalid countdown value");
+                int const previous = unit.Countdown;
                 unit.Countdown = value;
+                next.RecordStatDelta(player, target, slot, "AttackCounter", unit.Countdown - previous);
                 next.journal_.push_back("EffectSetCountdown:" + std::to_string(target) +
                                         ":" + std::to_string(value));
             }
@@ -2182,7 +2253,9 @@ void YakouMatch::ResolvePendingEffect(int player, std::vector<int> const& select
                 int const delta = action.at("Delta").get<int>();
                 auto const adjusted = static_cast<std::int64_t>(unit.Countdown) + delta;
                 Check(adjusted <= std::numeric_limits<int>::max(), "Countdown overflow");
+                int const previous = unit.Countdown;
                 unit.Countdown = static_cast<int>(std::max<std::int64_t>(0, adjusted));
+                next.RecordStatDelta(player, target, slot, "AttackCounter", unit.Countdown - previous);
                 next.journal_.push_back("EffectCountdown:" + std::to_string(target) +
                                         ":" + std::to_string(delta));
             }
@@ -2600,6 +2673,13 @@ void YakouMatch::PassSpellResponseImpl(int player)
     for (std::size_t index = 0; index < resolution.size(); ++index)
     {
         auto const& link = resolution[index];
+        int negatedTarget = 0;
+        if (index + 1 < resolution.size() && !negated &&
+            !(Alpha02() && OriginalId(link.SourceInstance) == 3017))
+        {
+            negatedTarget = resolution[index + 1].SourceInstance;
+        }
+        RecordChainStep(link.Controller, link.SourceInstance, link.Targets, negatedTarget);
         if (index + 1 < resolution.size())
         {
             Check(link.Trigger == "OnResolve" && link.EffectId > 0 &&
@@ -2616,6 +2696,9 @@ void YakouMatch::PassSpellResponseImpl(int player)
                           chainTargetedByEnemySpell_.contains(link.Targets[0]) &&
                           FindUnit(Player(link.Controller),link.Targets[0]),"Invalid chain protection target");
                     chainEffectDamagePrevention_.insert(link.Targets[0]);
+                    RecordBattleEvent({{"Type", "Protect"}, {"Player", link.Controller},
+                                       {"Slot", FindSlot(Player(link.Controller), link.Targets[0])},
+                                       {"CardId", link.Targets[0]}, {"Contact", false}});
                     successfulResponses.push_back(link.Controller);
                 }
                 // Protection does not negate the original spell.
@@ -2679,6 +2762,7 @@ void YakouMatch::PassSpellResponseImpl(int player)
                 {"Result", pendingEffects_.empty() ? "Resolved" : "PendingSelection"}});
         }
     }
+    RecordBattleEvent({{"Type", "ChainEnd"}, {"Player", player}});
     if (phase_ != YakouPhase::Finished)
     {
         phase_ = YakouPhase::Main;
@@ -3654,6 +3738,7 @@ void YakouMatch::PassRaidResponseImpl(int player)
         std::vector<int> successfulResponses;
         for (auto const& link : links)
         {
+            RecordChainStep(link.Controller, link.SourceInstance, link.Targets);
             lastChainResolution_.push_back({{"Controller", link.Controller},
                 {"SourceInstance", link.SourceInstance}, {"Result", "Resolved"}});
             int const definitionId = OriginalId(link.SourceInstance);
@@ -3712,6 +3797,9 @@ void YakouMatch::PassRaidResponseImpl(int player)
                           FindUnit(Player(link.Controller), link.Targets[0]) != nullptr,
                       "3017 protected target left the chain");
                 chainEffectDamagePrevention_.insert(link.Targets[0]);
+                RecordBattleEvent({{"Type", "Protect"}, {"Player", link.Controller},
+                                   {"Slot", FindSlot(Player(link.Controller), link.Targets[0])},
+                                   {"CardId", link.Targets[0]}, {"Contact", false}});
                 journal_.push_back("EffectDamagePreventionGranted:" +
                                    std::to_string(link.Targets[0]));
                 successfulResponses.push_back(link.Controller);
@@ -3807,6 +3895,10 @@ void YakouMatch::PassRaidResponseImpl(int player)
             }
             else Check(false, "Unsupported raid response card");
             successfulResponses.push_back(link.Controller);
+        }
+        if (!links.empty())
+        {
+            RecordBattleEvent({{"Type", "ChainEnd"}, {"Player", player}});
         }
         if (Alpha02())
             for (int controller : successfulResponses) NotifySpellResolved(controller,true);
@@ -4001,7 +4093,10 @@ void YakouMatch::ResolveRaidImpl(int defendingPlayer)
                 if (effectUses_[key] >= limit) continue;
                 ++effectUses_[key];
             }
+            int const previous = source.Countdown;
             source.Countdown = value;
+            RecordStatDelta(attacker.Id, source.InstanceId, FindSlot(attacker, source.InstanceId),
+                            "AttackCounter", source.Countdown - previous);
             journal_.push_back("CombatKillCountdown:" +
                                std::to_string(source.InstanceId) + ":" +
                                std::to_string(value));

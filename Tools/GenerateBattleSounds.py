@@ -66,6 +66,29 @@ def make(name, duration, seed):
             value += .13 * low * math.sin(math.pi * t / duration) ** 2
         elif name == 'Effect':
             value = .5 * bell(t, 622.25, .17) + .25 * bell(t - .04, 880, .16) + .15 * paper
+        elif name == 'Move':
+            value = .7 * paper + .15 * bell(t - .018, 510, .06)
+        elif name == 'SpecialSummon':
+            value = .52 * drum(t, 73) + .26 * bell(t, 220, .24) + .33 * bell(t - .09, 523, .20)
+        elif name == 'Response':
+            value = .32 * drum(t, 118) + .45 * bell(t, 740, .14) + .26 * bell(t - .064, 988, .15)
+        elif name == 'ChainStart':
+            value = .41 * drum(t, 68) + .33 * bell(t, 392, .24) + .34 * bell(t - .11, 587, .24)
+        elif name == 'Negate':
+            value = .82 * drum(t, 55) + .36 * high * math.exp(-t / .034) + .27 * bell(t, 251, .091)
+            value += .14 * bell(t - .022, 705, .063)
+        elif name == 'Damage':
+            value = .51 * drum(t, 114) + .43 * high * math.exp(-t / .018) + .13 * bell(t, 170, .065)
+        elif name == 'Heal':
+            value = sum(.30 * bell(t - delay, pitch, .18) for delay, pitch in
+                        [(0, 523.25), (.068, 659.25), (.13, 880)])
+        elif name == 'Resource':
+            value = .40 * bell(t, 988, .105) + .27 * bell(t - .037, 1480, .09)
+        elif name == 'StatUp' or name == 'StatDown':
+            pitches = (659, 880) if name == 'StatUp' else (523, 349)
+            value = .48 * bell(t, pitches[0], .09) + .31 * bell(t - .045, pitches[1], .10)
+        elif name == 'Ward':
+            value = .34 * drum(t, 170) + .34 * bell(t, 469, .21) + .25 * bell(t, 694, .17)
         elif name == 'TurnStart':
             value = .28 * drum(t, 110) + .48 * bell(t - .04, 587.33, .27) + .2 * bell(t - .08, 880, .24)
         elif name == 'Victory':
@@ -95,7 +118,10 @@ def main():
     manifest = []
     sounds = [('Draw', .22), ('CardUse', .28), ('Summon', .45), ('Attack', .22),
               ('Hit', .25), ('Destroy', .4), ('Transform', .65), ('Effect', .4),
-              ('TurnStart', .55), ('Victory', 1.0), ('Defeat', .9)]
+              ('TurnStart', .55), ('Victory', 1.0), ('Defeat', .9), ('Move', .12),
+              ('SpecialSummon', .48), ('Response', .31), ('ChainStart', .52), ('Negate', .34),
+              ('Damage', .22), ('Heal', .42), ('Resource', .24), ('StatUp', .22),
+              ('StatDown', .22), ('Ward', .39)]
     for index, (name, duration) in enumerate(sounds):
         samples = make(name, duration, 1700 + index)
         if sys.byteorder != 'little':

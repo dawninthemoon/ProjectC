@@ -99,15 +99,25 @@ def duel(port, first, second, reconnect=False):
             left, right = (item["State"]["BattleEvents"] for item in states)
             assert len(left) == len(right)
             for first, second in zip(left, right):
-                if first["Type"] == "Draw":
+                if first["Type"] in ("Draw", "Salvage"):
                     owner, enemy = (first, second) if first["Player"] == 1 else (second, first)
-                    assert "Card" in owner and set(enemy) == {"Type", "Player"}
+                    assert "Card" in owner
+                    assert enemy == {key: value for key, value in owner.items() if key != "Card"}
+                    if first["Type"] == "Salvage":
+                        assert first["From"] == "Graveyard" and first["To"] == "Hand"
                     assert owner["Card"]["Id"] in {
                         c["Id"] for c in states[owner["Player"] - 1]["State"]["Players"][owner["Player"] - 1]["Hand"]
                     }
-                    seen.add("PrivateDraw")
+                    if first["Type"] == "Draw":
+                        seen.add("PrivateDraw")
                 else:
                     assert first == second
+                    if first["Type"] == "Mill":
+                        assert first["From"] == "Deck" and first["To"] == "Graveyard"
+                        if "Card" in first:
+                            assert first["Card"]["Id"] in {
+                                card["Id"] for card in states[0]["State"]["Players"][first["Player"] - 1]["Graveyard"]
+                            }
 
             kinds = [event["Type"] for event in left]
             if payload["Type"] == "Summon":

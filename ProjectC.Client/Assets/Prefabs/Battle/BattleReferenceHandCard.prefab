@@ -32,10 +32,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1422158342286129958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 95, y: -117}
-  m_SizeDelta: {x: 190, y: 234}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 8, y: 8}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4373283502972557463
 CanvasRenderer:
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 25a4e3ac9fd0e4ff7804c1e0d5ee213a, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 061b7a463777d4a37bf4cacac2c0b372, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -74,7 +74,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 50
 --- !u!1 &446679526632519451
 GameObject:
   m_ObjectHideFlags: 0
@@ -111,10 +111,10 @@ RectTransform:
   - {fileID: 4228148719862386079}
   m_Father: {fileID: 1422158342286129958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 95, y: -117}
-  m_SizeDelta: {x: 190, y: 234}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9057632971482463152
 CanvasRenderer:
@@ -144,8 +144,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 0a807b5223aa04764ba4ea2582bdf943, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 8052e1ca3856f4193ab6bbb44387f4cc, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -153,7 +153,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 100
 --- !u!1 &682413166783642777
 GameObject:
   m_ObjectHideFlags: 0
@@ -188,10 +188,10 @@ RectTransform:
   - {fileID: 900000000000000011}
   m_Father: {fileID: 3206553244922135457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 154, y: -208.5}
-  m_SizeDelta: {x: 68, y: 47}
+  m_AnchorMin: {x: 0.599, y: 0.025}
+  m_AnchorMax: {x: 0.964, y: 0.23}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8195267999212658313
 CanvasRenderer:
@@ -236,8 +236,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e938b019741884346b23e266dc4d5ff5, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 0b027fccd11264df0bf254beb11c8429, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -245,7 +245,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 100
 --- !u!1 &900000000000000000
 GameObject:
   m_ObjectHideFlags: 0
@@ -280,10 +280,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 9178874169414626622}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 34, y: -23.5}
-  m_SizeDelta: {x: 56, y: 45}
+  m_AnchorMin: {x: 0.075, y: 0.07}
+  m_AnchorMax: {x: 0.925, y: 0.93}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &900000000000000002
 CanvasRenderer:
@@ -315,15 +315,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 3
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
-  m_sharedMaterial: {fileID: 5306961008622718483, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
+  m_sharedMaterial: {fileID: 5675449105384665295, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292802047
-  m_fontColor: {r: 0.07450981, g: 0.08627451, b: 0.11372549, a: 1}
+  m_fontColor: {r: 1, g: 0.99215686, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -340,15 +340,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 39
+  m_fontSize: 45
   m_fontSizeBase: 18
   m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15.6
-  m_fontSizeMax: 39
-  m_fontStyle: 3
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 8
+  m_fontSizeMax: 45
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -359,7 +359,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 1
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -399,11 +399,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _palette: {fileID: 11400000, guid: 0272330a02d9041e4b8a37616976b7a5, type: 2}
   _role: 3
+  _keepAuthoredRole: 1
   _useAuthoredColor: 1
+  _faceDilation: 0
+  _authoredMaxSize: 45
   _useAuthoredWeight: 1
-  _authoredColor: {r: 0.07450981, g: 0.08627451, b: 0.11372549, a: 1}
+  _authoredColor: {r: 1, g: 0.99215686, b: 0.972549, a: 1}
   _useKoreanGlyphFallback: 0
-  _outlineWidth: 0
+  _outlineWidth: 0.14
 --- !u!114 &7459966546318161298
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -416,6 +419,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe169dcd70024459585338fd76b8c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _inkSize: {x: 0, y: 0}
+  _leftAligned: 0
+  _fixedDigits: 1
 --- !u!1 &900000000000000010
 GameObject:
   m_ObjectHideFlags: 0
@@ -450,10 +456,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2528629713393446330}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 34, y: -23.5}
-  m_SizeDelta: {x: 56, y: 45}
+  m_AnchorMin: {x: 0.075, y: 0.07}
+  m_AnchorMax: {x: 0.925, y: 0.93}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &900000000000000012
 CanvasRenderer:
@@ -485,15 +491,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 5
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
-  m_sharedMaterial: {fileID: 5306961008622718483, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
+  m_sharedMaterial: {fileID: 5675449105384665295, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292802047
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 1, g: 0.99215686, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -510,15 +516,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 39
+  m_fontSize: 45
   m_fontSizeBase: 18
   m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 15.6
-  m_fontSizeMax: 39
-  m_fontStyle: 3
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 8
+  m_fontSizeMax: 45
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -529,7 +535,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 1
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -569,11 +575,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _palette: {fileID: 11400000, guid: 0272330a02d9041e4b8a37616976b7a5, type: 2}
   _role: 3
+  _keepAuthoredRole: 1
   _useAuthoredColor: 1
+  _faceDilation: 0
+  _authoredMaxSize: 45
   _useAuthoredWeight: 1
-  _authoredColor: {r: 1, g: 1, b: 1, a: 1}
+  _authoredColor: {r: 1, g: 0.99215686, b: 0.972549, a: 1}
   _useKoreanGlyphFallback: 0
-  _outlineWidth: 0
+  _outlineWidth: 0.14
 --- !u!114 &1388425894612787681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -586,6 +595,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe169dcd70024459585338fd76b8c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _inkSize: {x: 0, y: 0}
+  _leftAligned: 0
+  _fixedDigits: 1
 --- !u!1 &1933580737378277017
 GameObject:
   m_ObjectHideFlags: 0
@@ -620,10 +632,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4228148719862386079}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 31, y: -31}
-  m_SizeDelta: {x: 50, y: 52}
+  m_AnchorMin: {x: 0.12, y: 0.15}
+  m_AnchorMax: {x: 0.88, y: 0.85}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4139827924790299321
 CanvasRenderer:
@@ -655,15 +667,15 @@ MonoBehaviour:
       m_Calls: []
   m_text: 1
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
-  m_sharedMaterial: {fileID: 5306961008622718483, guid: a3e3b7cb2926d42828d8cabeadbd5504, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
+  m_sharedMaterial: {fileID: 5675449105384665295, guid: d7f97791dade34d45aa8b226164f412f, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
     rgba: 4292277759
-  m_fontColor: {r: 0.07450981, g: 0.08627451, b: 0.11372549, a: 1}
+  m_fontColor: {r: 0.06666667, g: 0.0627451, b: 0.09803922, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -680,15 +692,15 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 48
+  m_fontSize: 49
   m_fontSizeBase: 19
   m_fontWeight: 400
-  m_enableAutoSizing: 1
-  m_fontSizeMin: 19.2
-  m_fontSizeMax: 48
-  m_fontStyle: 3
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 8
+  m_fontSizeMax: 49
+  m_fontStyle: 0
   m_HorizontalAlignment: 2
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 4096
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -699,7 +711,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 1
+  m_overflowMode: 0
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -739,9 +751,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _palette: {fileID: 11400000, guid: 0272330a02d9041e4b8a37616976b7a5, type: 2}
   _role: 3
+  _keepAuthoredRole: 1
   _useAuthoredColor: 1
+  _faceDilation: 0
+  _authoredMaxSize: 49
   _useAuthoredWeight: 1
-  _authoredColor: {r: 0.07450981, g: 0.08627451, b: 0.11372549, a: 1}
+  _authoredColor: {r: 0.06666667, g: 0.0627451, b: 0.09803922, a: 1}
   _useKoreanGlyphFallback: 0
   _outlineWidth: 0
 --- !u!114 &4612540574751289164
@@ -756,6 +771,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe169dcd70024459585338fd76b8c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _inkSize: {x: 0, y: 0}
+  _leftAligned: 0
+  _fixedDigits: 1
 --- !u!1 &1959019217101849978
 GameObject:
   m_ObjectHideFlags: 0
@@ -789,10 +807,10 @@ RectTransform:
   - {fileID: 1886488550824541669}
   m_Father: {fileID: 3206553244922135457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 19, y: -15}
-  m_SizeDelta: {x: 62, y: 62}
+  m_AnchorMin: {x: 0.096, y: 0.915}
+  m_AnchorMax: {x: 0.096, y: 0.915}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 58.9, y: 58.9}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &976452113581503512
 CanvasRenderer:
@@ -822,16 +840,16 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: cbff65413b30c478c8f9c72c561dc38d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 9b575812a01be476985e69dc62d790f4, type: 3}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 100
 --- !u!1 &2084972966950595603
 GameObject:
   m_ObjectHideFlags: 0
@@ -866,10 +884,10 @@ RectTransform:
   - {fileID: 6731793944976087116}
   m_Father: {fileID: 1422158342286129958}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 95, y: -117}
-  m_SizeDelta: {x: 190, y: 234}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6595543499878644976
 CanvasRenderer:
@@ -899,7 +917,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4ec8a42b8b20c48f9b7760444407615b, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 061b7a463777d4a37bf4cacac2c0b372, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -908,7 +926,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 100
 --- !u!114 &6911826057129630364
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -956,10 +974,10 @@ RectTransform:
   - {fileID: 900000000000000001}
   m_Father: {fileID: 3206553244922135457}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 36, y: -208.5}
-  m_SizeDelta: {x: 68, y: 47}
+  m_AnchorMin: {x: 0.034, y: 0.025}
+  m_AnchorMax: {x: 0.39900002, y: 0.23}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7824372445864725976
 CanvasRenderer:
@@ -1004,8 +1022,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: c21c5068f1d544b659328dd187f4ef67, type: 3}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 096d9b4ef6bce42f7885c7f29b19cb47, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1013,7 +1031,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 100
 --- !u!1 &2633073540913743596
 GameObject:
   m_ObjectHideFlags: 0
@@ -1197,16 +1215,16 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 5346258051738732332}
   - {fileID: 8245659637802667285}
   - {fileID: 6740693789507839038}
   - {fileID: 3206553244922135457}
-  - {fileID: 5346258051738732332}
   m_Father: {fileID: 4750500475956125684}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 95, y: -117}
-  m_SizeDelta: {x: 190, y: 234}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &633024760000655006
 CanvasRenderer:
@@ -1236,8 +1254,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 21300000, guid: 8052e1ca3856f4193ab6bbb44387f4cc, type: 3}
+  m_Type: 1
   m_PreserveAspect: 0
   m_FillCenter: 1
   m_FillMethod: 4
@@ -1245,7 +1263,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 100
 --- !u!114 &6146184830544685034
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1333,12 +1351,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _referenceFieldFace: 0
-  _referenceOutline: {fileID: 21300000, guid: 25a4e3ac9fd0e4ff7804c1e0d5ee213a, type: 3}
+  _referenceOutline: {fileID: 21300000, guid: 061b7a463777d4a37bf4cacac2c0b372, type: 3}
   Face: {fileID: 1422158342286129958}
   FrameImage: {fileID: 2791500087024775920}
   ArtworkImage: {fileID: 2154583105930365091}
   _fieldCropProfile: {fileID: 0}
-  _spellFrame: {fileID: 21300000, guid: 0a807b5223aa04764ba4ea2582bdf943, type: 3}
+  _spellFrame: {fileID: 21300000, guid: 8052e1ca3856f4193ab6bbb44387f4cc, type: 3}
   Title: {fileID: 6692638514809181301}
 --- !u!225 &5280517110368791570
 CanvasGroup:
@@ -1371,7 +1389,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7632173924263353456
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1505,7 +1523,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _palette: {fileID: 11400000, guid: 0272330a02d9041e4b8a37616976b7a5, type: 2}
   _role: 0
+  _keepAuthoredRole: 0
   _useAuthoredColor: 1
+  _faceDilation: 0
+  _authoredMaxSize: 0
   _useAuthoredWeight: 1
   _authoredColor: {r: 1, g: 1, b: 1, a: 1}
   _useKoreanGlyphFallback: 0
@@ -1522,3 +1543,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe169dcd70024459585338fd76b8c0b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _inkSize: {x: 0, y: 0}
+  _leftAligned: 0
+  _fixedDigits: 0

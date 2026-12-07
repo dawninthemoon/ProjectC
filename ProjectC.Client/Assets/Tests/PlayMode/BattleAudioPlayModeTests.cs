@@ -149,6 +149,42 @@ namespace ProjectC.Tests
         }
 
         [UnityTest]
+        public IEnumerator MusicCrossfadesIndependentlyAndUsesMatchResultThemes()
+        {
+            const string key = "ProjectC.Audio.MusicVolume";
+            bool hadMusic = PlayerPrefs.HasKey(key);
+            float original = _audio.MusicVolume;
+            MusicCue originalCue = _audio.CurrentMusic;
+            var library = Resources.Load<SoundLibrary>("Audio/ClientSoundLibrary");
+            try
+            {
+                Assert.IsNotNull(library.DeckTheme);
+                _audio.MusicVolume = .7f;
+                _audio.SetMusic(MusicCue.Battle);
+                yield return new WaitForSecondsRealtime(.58f);
+                var channel = _audio.GetComponents<AudioSource>().Single(source => source.clip == library.BattleTheme);
+                Assert.IsTrue(channel.loop);
+                Assert.Greater(channel.volume, 0);
+                _audio.MusicVolume = 0;
+                Assert.AreEqual(0, channel.volume);
+                Assert.AreEqual(.7f, _audio.UiVolume);
+                Assert.AreEqual(.8f, _audio.BattleVolume);
+                _audio.PlayResult("music-match", 1, 1, 1);
+                Assert.AreEqual(MusicCue.Victory, _audio.CurrentMusic);
+                Assert.IsFalse(_audio.GetComponents<AudioSource>().Single(source => source.clip == library.VictoryTheme).loop);
+            }
+            finally
+            {
+                _audio.MusicVolume = original;
+                _audio.SetMusic(originalCue);
+                if (!hadMusic)
+                {
+                    PlayerPrefs.DeleteKey(key);
+                }
+            }
+        }
+
+        [UnityTest]
         public IEnumerator AcceptedEventMappingAndTurnResultDeduplication()
         {
             var before = new StateView { Players = new[] { new PlayerView { PlayerId = 1, Life = 18 } } };

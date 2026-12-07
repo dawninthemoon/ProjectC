@@ -1,0 +1,1547 @@
+fileFormatVersion: 2
+guid: 50253a829b48043a98c7df240f9a89c3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6764790433318620430
+    second: front_atlas_0
+  - first:
+      213: 6454611869313536055
+    second: front_atlas_1
+  - first:
+      213: 4325459447996239680
+    second: front_atlas_2
+  - first:
+      213: -4548229395758293871
+    second: front_atlas_3
+  - first:
+      213: 7204527357682177510
+    second: front_atlas_4
+  - first:
+      213: 327665355903415299
+    second: front_atlas_5
+  - first:
+      213: 3876135171023033307
+    second: front_atlas_6
+  - first:
+      213: 5155992989284798836
+    second: front_atlas_7
+  - first:
+      213: 3007087148416357553
+    second: front_atlas_8
+  - first:
+      213: 3350654971451475411
+    second: front_atlas_9
+  - first:
+      213: 4141563657873792741
+    second: front_atlas_10
+  - first:
+      213: -5614239197222520483
+    second: front_atlas_11
+  - first:
+      213: 752469258666047593
+    second: front_atlas_12
+  - first:
+      213: 8587569980706634620
+    second: front_atlas_13
+  - first:
+      213: -1169816358351765517
+    second: front_atlas_14
+  - first:
+      213: -2184033649749544569
+    second: front_atlas_15
+  - first:
+      213: -8427987315426189098
+    second: front_atlas_16
+  - first:
+      213: -6230694148682843760
+    second: front_atlas_17
+  - first:
+      213: -7814191958168107429
+    second: front_atlas_18
+  - first:
+      213: -8008016291551097579
+    second: front_atlas_19
+  - first:
+      213: -6921243058537121988
+    second: front_atlas_20
+  - first:
+      213: -548604778769121622
+    second: front_atlas_21
+  - first:
+      213: -4728197452888460067
+    second: front_atlas_22
+  - first:
+      213: 391218239737397943
+    second: front_atlas_23
+  - first:
+      213: -2456324517300939152
+    second: front_atlas_24
+  - first:
+      213: 53179797789832703
+    second: front_atlas_25
+  - first:
+      213: -4428200227107876036
+    second: front_atlas_26
+  - first:
+      213: -4048595430216644793
+    second: front_atlas_27
+  - first:
+      213: -8834341902274841098
+    second: front_atlas_28
+  - first:
+      213: -5250668822837805732
+    second: front_atlas_29
+  - first:
+      213: 820489593225080199
+    second: front_atlas_30
+  - first:
+      213: 2731589191182473844
+    second: front_atlas_31
+  - first:
+      213: -4487808699483444359
+    second: front_atlas_32
+  - first:
+      213: 3792638272776898686
+    second: front_atlas_33
+  - first:
+      213: 6800545665674689024
+    second: front_atlas_34
+  - first:
+      213: 6963702775394605524
+    second: front_atlas_35
+  - first:
+      213: -5470733904265281919
+    second: front_atlas_36
+  - first:
+      213: 481269379294375034
+    second: front_atlas_37
+  - first:
+      213: -6405234019203052005
+    second: front_atlas_38
+  - first:
+      213: 5739501870612674325
+    second: front_atlas_39
+  - first:
+      213: 3244324488179520716
+    second: front_atlas_40
+  - first:
+      213: 556428694369984042
+    second: front_atlas_41
+  - first:
+      213: -3568696818437737081
+    second: front_atlas_42
+  - first:
+      213: -3657659445772070946
+    second: front_atlas_43
+  - first:
+      213: 7946003720330073467
+    second: front_atlas_44
+  - first:
+      213: 485811556912698599
+    second: front_atlas_45
+  - first:
+      213: -5787795398854544378
+    second: front_atlas_46
+  - first:
+      213: 280339606090573191
+    second: front_atlas_47
+  - first:
+      213: 4686993878143908833
+    second: front_atlas_48
+  - first:
+      213: 4743430247927480823
+    second: front_atlas_49
+  - first:
+      213: -3664577388724194057
+    second: front_atlas_50
+  - first:
+      213: 7764768623438427287
+    second: front_atlas_51
+  - first:
+      213: -707784134732389644
+    second: front_atlas_52
+  - first:
+      213: 8235060550702813098
+    second: front_atlas_53
+  - first:
+      213: 1026503414117615627
+    second: front_atlas_54
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: front_atlas_0
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 1234
+        width: 195
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f2351a31f2ae12a0800000000000000
+      internalID: -6764790433318620430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_1
+      rect:
+        serializedVersion: 2
+        x: 463
+        y: 1227
+        width: 209
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73014711c43639950800000000000000
+      internalID: 6454611869313536055
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_2
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 1216
+        width: 166
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04f4c20637e170c30800000000000000
+      internalID: 4325459447996239680
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_3
+      rect:
+        serializedVersion: 2
+        x: 1006
+        y: 1234
+        width: 87
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 19c56dc467171e0c0800000000000000
+      internalID: -4548229395758293871
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_4
+      rect:
+        serializedVersion: 2
+        x: 1035
+        y: 1227
+        width: 24
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6e5da39e57f9bf360800000000000000
+      internalID: 7204527357682177510
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_5
+      rect:
+        serializedVersion: 2
+        x: 1209
+        y: 1216
+        width: 95
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30433d7b7e91c8400800000000000000
+      internalID: 327665355903415299
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_6
+      rect:
+        serializedVersion: 2
+        x: 1279
+        y: 1212
+        width: 112
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd3d932c66ccac530800000000000000
+      internalID: 3876135171023033307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_7
+      rect:
+        serializedVersion: 2
+        x: 1389
+        y: 1219
+        width: 89
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47199be5e44cd8740800000000000000
+      internalID: 5155992989284798836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_8
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 823
+        width: 317
+        height: 120
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b4dff944d15bb920800000000000000
+      internalID: 3007087148416357553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_9
+      rect:
+        serializedVersion: 2
+        x: 318
+        y: 892
+        width: 34
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d5034aa1faef7e20800000000000000
+      internalID: 3350654971451475411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_10
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 825
+        width: 333
+        height: 118
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ee1c32343ac97930800000000000000
+      internalID: 4141563657873792741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_11
+      rect:
+        serializedVersion: 2
+        x: 793
+        y: 822
+        width: 333
+        height: 121
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d593a7512373612b0800000000000000
+      internalID: -5614239197222520483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_12
+      rect:
+        serializedVersion: 2
+        x: 1177
+        y: 809
+        width: 332
+        height: 134
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 968f033ddce417a00800000000000000
+      internalID: 752469258666047593
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_13
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 429
+        width: 332
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c7bb3d7066d2d2770800000000000000
+      internalID: 8587569980706634620
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_14
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 426
+        width: 328
+        height: 132
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3ff7004583af3cfe0800000000000000
+      internalID: -1169816358351765517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_15
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 516
+        width: 25
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 781bd2197f0c0b1e0800000000000000
+      internalID: -2184033649749544569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_16
+      rect:
+        serializedVersion: 2
+        x: 825
+        y: 535
+        width: 12
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d02684a036c90b80800000000000000
+      internalID: -8427987315426189098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_17
+      rect:
+        serializedVersion: 2
+        x: 848
+        y: 529
+        width: 24
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09977a3fea02889a0800000000000000
+      internalID: -6230694148682843760
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_18
+      rect:
+        serializedVersion: 2
+        x: 946
+        y: 431
+        width: 164
+        height: 125
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b560daeb0d96e8390800000000000000
+      internalID: -7814191958168107429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_19
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 531
+        width: 32
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51d4e827c9fcdd090800000000000000
+      internalID: -8008016291551097579
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_20
+      rect:
+        serializedVersion: 2
+        x: 1207
+        y: 513
+        width: 39
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c37b1cbcb1ec2ff90800000000000000
+      internalID: -6921243058537121988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_21
+      rect:
+        serializedVersion: 2
+        x: 1211
+        y: 546
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aae726f3cd6f268f0800000000000000
+      internalID: -548604778769121622
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_22
+      rect:
+        serializedVersion: 2
+        x: 1383
+        y: 481
+        width: 122
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dd43da8b771126eb0800000000000000
+      internalID: -4728197452888460067
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_23
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 434
+        width: 111
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b283319ae2ed6500800000000000000
+      internalID: 391218239737397943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_24
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 464
+        width: 138
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 076d13d9dd169edd0800000000000000
+      internalID: -2456324517300939152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_25
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 493
+        width: 31
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff57d7c8ebeecb000800000000000000
+      internalID: 53179797789832703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_26
+      rect:
+        serializedVersion: 2
+        x: 1184
+        y: 443
+        width: 66
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c335ee4ea5fdb82c0800000000000000
+      internalID: -4428200227107876036
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_27
+      rect:
+        serializedVersion: 2
+        x: 1252
+        y: 480
+        width: 60
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 747caa618ef70d7c0800000000000000
+      internalID: -4048595430216644793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_28
+      rect:
+        serializedVersion: 2
+        x: 1315
+        y: 473
+        width: 74
+        height: 43
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f53f82a8dc166580800000000000000
+      internalID: -8834341902274841098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_29
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 457
+        width: 31
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5db88d5680e127b0800000000000000
+      internalID: -5250668822837805732
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_30
+      rect:
+        serializedVersion: 2
+        x: 1090
+        y: 455
+        width: 31
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78de51a10f6f26b00800000000000000
+      internalID: 820489593225080199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_31
+      rect:
+        serializedVersion: 2
+        x: 1242
+        y: 440
+        width: 30
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47a5ab495ed88e520800000000000000
+      internalID: 2731589191182473844
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_32
+      rect:
+        serializedVersion: 2
+        x: 1374
+        y: 441
+        width: 99
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97ba167e3c918b1c0800000000000000
+      internalID: -4487808699483444359
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_33
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 147
+        width: 35
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e780b623a6822a430800000000000000
+      internalID: 3792638272776898686
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_34
+      rect:
+        serializedVersion: 2
+        x: 228
+        y: 105
+        width: 118
+        height: 68
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00abc598044606e50800000000000000
+      internalID: 6800545665674689024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_35
+      rect:
+        serializedVersion: 2
+        x: 426
+        y: 162
+        width: 17
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d91cc867ca04a060800000000000000
+      internalID: 6963702775394605524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_36
+      rect:
+        serializedVersion: 2
+        x: 609
+        y: 98
+        width: 106
+        height: 71
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18ef49fcf7c0414b0800000000000000
+      internalID: -5470733904265281919
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_37
+      rect:
+        serializedVersion: 2
+        x: 823
+        y: 147
+        width: 21
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7c2d1a53ffcda600800000000000000
+      internalID: 481269379294375034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_38
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 130
+        width: 47
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b1e872e88990c17a0800000000000000
+      internalID: -6405234019203052005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_39
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 130
+        width: 22
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 517fe89ca8ec6af40800000000000000
+      internalID: 5739501870612674325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_40
+      rect:
+        serializedVersion: 2
+        x: 1073
+        y: 126
+        width: 37
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc49a0ecee7260d20800000000000000
+      internalID: 3244324488179520716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_41
+      rect:
+        serializedVersion: 2
+        x: 1216
+        y: 146
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a2ed1ce03f4d8b700800000000000000
+      internalID: 556428694369984042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_42
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 91
+        width: 55
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 785b3f1c621797ec0800000000000000
+      internalID: -3568696818437737081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_43
+      rect:
+        serializedVersion: 2
+        x: 184
+        y: 90
+        width: 49
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: edf4769fc126d3dc0800000000000000
+      internalID: -3657659445772070946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_44
+      rect:
+        serializedVersion: 2
+        x: 445
+        y: 90
+        width: 55
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b75d43ea840e54e60800000000000000
+      internalID: 7946003720330073467
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_45
+      rect:
+        serializedVersion: 2
+        x: 1422
+        y: 127
+        width: 21
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e49f8d7903fdb600800000000000000
+      internalID: 485811556912698599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_46
+      rect:
+        serializedVersion: 2
+        x: 43
+        y: 66
+        width: 56
+        height: 56
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 60472a2ffbe9dafa0800000000000000
+      internalID: -5787795398854544378
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_47
+      rect:
+        serializedVersion: 2
+        x: 574
+        y: 96
+        width: 33
+        height: 22
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 785608de267f3e300800000000000000
+      internalID: 280339606090573191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_48
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 106
+        width: 40
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ebb233791c8b0140800000000000000
+      internalID: 4686993878143908833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_49
+      rect:
+        serializedVersion: 2
+        x: 1267
+        y: 106
+        width: 13
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f18f80cdac04d140800000000000000
+      internalID: 4743430247927480823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_50
+      rect:
+        serializedVersion: 2
+        x: 670
+        y: 75
+        width: 27
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f47a2dd74ec42dc0800000000000000
+      internalID: -3664577388724194057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_51
+      rect:
+        serializedVersion: 2
+        x: 957
+        y: 89
+        width: 21
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 794752b6ceff1cb60800000000000000
+      internalID: 7764768623438427287
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_52
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 58
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f26e9754127d26f0800000000000000
+      internalID: -707784134732389644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_53
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 50
+        width: 82
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aaf497c80ffc84270800000000000000
+      internalID: 8235060550702813098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: front_atlas_54
+      rect:
+        serializedVersion: 2
+        x: 487
+        y: 66
+        width: 16
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b08c43f9a6fde3e00800000000000000
+      internalID: 1026503414117615627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      front_atlas_0: -6764790433318620430
+      front_atlas_1: 6454611869313536055
+      front_atlas_10: 4141563657873792741
+      front_atlas_11: -5614239197222520483
+      front_atlas_12: 752469258666047593
+      front_atlas_13: 8587569980706634620
+      front_atlas_14: -1169816358351765517
+      front_atlas_15: -2184033649749544569
+      front_atlas_16: -8427987315426189098
+      front_atlas_17: -6230694148682843760
+      front_atlas_18: -7814191958168107429
+      front_atlas_19: -8008016291551097579
+      front_atlas_2: 4325459447996239680
+      front_atlas_20: -6921243058537121988
+      front_atlas_21: -548604778769121622
+      front_atlas_22: -4728197452888460067
+      front_atlas_23: 391218239737397943
+      front_atlas_24: -2456324517300939152
+      front_atlas_25: 53179797789832703
+      front_atlas_26: -4428200227107876036
+      front_atlas_27: -4048595430216644793
+      front_atlas_28: -8834341902274841098
+      front_atlas_29: -5250668822837805732
+      front_atlas_3: -4548229395758293871
+      front_atlas_30: 820489593225080199
+      front_atlas_31: 2731589191182473844
+      front_atlas_32: -4487808699483444359
+      front_atlas_33: 3792638272776898686
+      front_atlas_34: 6800545665674689024
+      front_atlas_35: 6963702775394605524
+      front_atlas_36: -5470733904265281919
+      front_atlas_37: 481269379294375034
+      front_atlas_38: -6405234019203052005
+      front_atlas_39: 5739501870612674325
+      front_atlas_4: 7204527357682177510
+      front_atlas_40: 3244324488179520716
+      front_atlas_41: 556428694369984042
+      front_atlas_42: -3568696818437737081
+      front_atlas_43: -3657659445772070946
+      front_atlas_44: 7946003720330073467
+      front_atlas_45: 485811556912698599
+      front_atlas_46: -5787795398854544378
+      front_atlas_47: 280339606090573191
+      front_atlas_48: 4686993878143908833
+      front_atlas_49: 4743430247927480823
+      front_atlas_5: 327665355903415299
+      front_atlas_50: -3664577388724194057
+      front_atlas_51: 7764768623438427287
+      front_atlas_52: -707784134732389644
+      front_atlas_53: 8235060550702813098
+      front_atlas_54: 1026503414117615627
+      front_atlas_6: 3876135171023033307
+      front_atlas_7: 5155992989284798836
+      front_atlas_8: 3007087148416357553
+      front_atlas_9: 3350654971451475411
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

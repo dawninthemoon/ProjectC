@@ -26,13 +26,73 @@ namespace ProjectC.Client
         private string _detailLanguage;
         private Vector2 _bodyPosition;
         private const float EffectTagClearance = 45f;
+        private const float SpellStatsClearance = 61f;
+        private RectTransform _divider;
+        private Vector2 _dividerPosition;
         private float _panelHeight, _viewportHeight, _insetHeight, _scrollbarHeight;
         private ScrollRect _scroll;
         bool bound;
         int _shownCardId, _shownDefinitionId;
         KeywordInfo _keyword;
 
+        private CardView _inspection, _effectCard;
+        private KeywordInfo _inspectionKeyword;
+        private float _inspectionScroll;
+        private bool _effectVisible;
+
         public void Show(CardView card)
+        {
+            if (_inspection?.Id != card?.Id || _inspection?.DefinitionId != card?.DefinitionId)
+            {
+                _inspectionKeyword = null;
+                _inspectionScroll = 1;
+            }
+            _inspection = card;
+            if (!_effectVisible)
+            {
+                Render(card);
+            }
+        }
+
+        internal void ShowEffect(CardView card, bool visible)
+        {
+            _effectCard = card;
+            SetEffectVisible(visible);
+        }
+
+        internal void SetEffectVisible(bool visible)
+        {
+            visible &= _effectCard != null;
+            if (visible && !_effectVisible)
+            {
+                _inspectionKeyword = _keyword;
+                _inspectionScroll = _scroll != null ? _scroll.verticalNormalizedPosition : 1;
+            }
+            bool changed = _effectVisible != visible;
+            _effectVisible = visible;
+            if (!visible && !changed)
+            {
+                return;
+            }
+            Render(visible ? _effectCard : _inspection);
+            if (!visible && _inspection != null)
+            {
+                _keyword = _inspectionKeyword;
+                Render(_inspection);
+                if (_scroll != null)
+                {
+                    _scroll.verticalNormalizedPosition = _inspectionScroll;
+                }
+            }
+        }
+
+        internal void ClearEffect()
+        {
+            SetEffectVisible(false);
+            _effectCard = null;
+        }
+
+        private void Render(CardView card)
         {
             if (!bound)
             {
@@ -55,6 +115,10 @@ namespace ProjectC.Client
                 this.Bind("DetailViewportImage", out _viewport);
                 this.Bind("DetailContentImage", out _content);
                 this.Bind("ReferenceEffectTagText", out _effectTag);
+                if (this.Bind("InspectorDivider", out _divider))
+                {
+                    _dividerPosition = _divider.anchoredPosition;
+                }
                 if (_viewport != null)
                 {
                     _bodyPosition = _viewport.anchoredPosition;
@@ -122,9 +186,14 @@ namespace ProjectC.Client
                 {
                     _effectTag.text = BattleText.Get("ui.battle.reference.on_summon");
                 }
-                float clearance = onSummon ? EffectTagClearance : 0;
-                _viewport.anchoredPosition = _bodyPosition - Vector2.up * (clearance * .5f);
-                _viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _viewportHeight - clearance);
+                float tag = onSummon ? EffectTagClearance : 0;
+                float reclaimedStats = card.CardType == 1 ? SpellStatsClearance : 0;
+                if (_divider != null)
+                {
+                    _divider.anchoredPosition = _dividerPosition + Vector2.up * reclaimedStats;
+                }
+                _viewport.anchoredPosition = _bodyPosition + Vector2.up * (reclaimedStats - tag * .5f);
+                _viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, _viewportHeight + reclaimedStats - tag);
             }
             string costs = card.Yakou || (ClientApp.Instance != null && !string.IsNullOrEmpty(ClientApp.Instance.Network.CatalogProblem))
                 ? "" : CardPresentation.Costs(definition);

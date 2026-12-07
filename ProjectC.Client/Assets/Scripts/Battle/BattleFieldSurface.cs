@@ -17,6 +17,7 @@ namespace ProjectC.Client
             }
         }
         private BattleFieldMesh[] _meshes;
+        private BattleFieldLabel[] _labels;
 
         public void SetQuad(Vector2[] quad)
         {
@@ -34,6 +35,11 @@ namespace ProjectC.Client
                     graphic.SetVerticesDirty();
                 }
             }
+            _labels ??= GetComponentsInChildren<BattleFieldLabel>(true);
+            foreach (var label in _labels)
+            {
+                label.Refresh();
+            }
         }
 
         internal Vector2 Project(Vector2 point)
@@ -46,10 +52,15 @@ namespace ProjectC.Client
             var rect = ((RectTransform)transform).rect;
             float u = (point.x - rect.xMin) / rect.width;
             float v = (rect.yMax - point.y) / rect.height;
-            Vector2 topLeft = _quad[0];
-            Vector2 topRight = _quad[1];
-            Vector2 bottomRight = _quad[2];
-            Vector2 bottomLeft = _quad[3];
+            return ProjectQuad(_quad, u, v);
+        }
+
+        internal static Vector2 ProjectQuad(Vector2[] quad, float u, float v)
+        {
+            Vector2 topLeft = quad[0];
+            Vector2 topRight = quad[1];
+            Vector2 bottomRight = quad[2];
+            Vector2 bottomLeft = quad[3];
             Vector2 right = topRight - bottomRight;
             Vector2 bottom = bottomLeft - bottomRight;
             Vector2 delta = topLeft - topRight + bottomRight - bottomLeft;
